@@ -8,6 +8,7 @@ interface TenantProfileRow {
   primary_segment: string | null;
   secondary_segments: string[];
   module_overrides: { key: string; enabled: boolean }[];
+  active_modules: string[];
   terminology: Partial<Terminology>;
   operational_profile: Record<string, unknown>;
   onboarding_step: number;
@@ -40,8 +41,9 @@ export function useTenantProfile(salonId: string | null | undefined): TenantView
     staleTime: 60_000,
     queryFn: async (): Promise<TenantView> => {
       const { data, error } = await callRpc<TenantProfileRow>(supabase, "get_tenant_profile", { p_salon: salonId });
-      if (isMissingRpc(error) || !data) return LEGACY_VIEW;
+      if (isMissingRpc(error)) return LEGACY_VIEW;
       if (error) throw error;
+      if (!data || !Array.isArray(data.active_modules)) throw new Error("Perfil de módulos indisponível");
       const profile: TenantProfile = {
         primarySegment: data.primary_segment,
         secondarySegments: data.secondary_segments ?? [],
@@ -49,7 +51,7 @@ export function useTenantProfile(salonId: string | null | undefined): TenantView
       };
       return {
         profile,
-        modules: activeModules(profile),
+        modules: new Set(data.active_modules),
         terms: { ...termsFor(data.primary_segment), ...(data.terminology ?? {}) },
         onboardingStep: data.onboarding_step ?? 0,
         onboardingCompleted: !!data.onboarding_completed,

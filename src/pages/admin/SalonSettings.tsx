@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Save, Upload, Building2, Link2, Copy, ExternalLink, Globe, Bell, Camera } from "lucide-react";
 import { NotificationSettings } from "@/components/pwa/NotificationPrompt";
 import { MyAppCard, type PwaFields } from "@/components/pwa/MyAppCard";
+import { useTenantProfile } from "@/features/segments/useTenantProfile";
 import { useMarkLinkShared } from "@/features/training/useFirstSteps";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { DEFAULT_TENANT_COLOR, publicOrigin, safeHexColor } from "@/config/brand";
@@ -115,6 +116,7 @@ const SalonSettings = () => {
   const navigate = useNavigate();
   const markLinkShared = useMarkLinkShared();
   const [salon, setSalon] = useState<SalonData>(defaultSalon);
+  const tenant = useTenantProfile(salon.id);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isNew, setIsNew] = useState(true);
@@ -475,6 +477,7 @@ const SalonSettings = () => {
           />
         </div>
 
+        {tenant.available && <Button variant="outline" onClick={() => navigate('/admin/onboarding')}>Configurar segmento e recursos</Button>}
         <Tabs value={activeTab[0]} onValueChange={aba => { stopCamera(); setParams({ aba }); }} className="min-w-0 space-y-5">
           <TabsList aria-label="Categorias de configurações" data-tour="settings-tabs" className="grid h-auto w-full grid-cols-2 gap-1 bg-muted p-1 sm:grid-cols-4 xl:grid-cols-7">
             {SETTINGS_TABS.map(([id, label]) => <TabsTrigger key={id} value={id} data-tour={`settings-tab-${id}`} className="min-h-11 whitespace-normal px-2 text-sm">{label}</TabsTrigger>)}

@@ -135,6 +135,11 @@ BEGIN
     EXIT WHEN NOT EXISTS (SELECT 1 FROM unnest(v_on) k JOIN module_dependencies d ON d.module_key = k WHERE NOT d.requires_key = ANY (v_on));
   END LOOP;
 
+  -- Regra no servidor: um segmento secundário regulado também protege a combinação.
+  IF EXISTS (SELECT 1 FROM tenant_segments t JOIN business_segments s ON s.key = t.segment_key
+             WHERE t.salon_id = p_salon AND s.regulated) THEN
+    v_on := ARRAY(SELECT k FROM unnest(v_on) k WHERE k NOT IN ('cupons','fidelidade','marketing','galeria'));
+  END IF;
   RETURN ARRAY(SELECT k FROM unnest(v_on) k JOIN business_modules m ON m.key = k WHERE m.status IN ('available','beta') ORDER BY k);
 END $$;
 
@@ -213,7 +218,7 @@ BEGIN
   -- Serviços sugeridos: só na primeira vez e só se o salão ainda não tem serviço com o mesmo nome. Preço 0 = definir.
   IF p_create_services AND (v_settings.provisioned_at IS NULL) THEN
     INSERT INTO services (salon_id, name, duration_minutes, price, icon, is_active, description)
-    SELECT p_salon, left(s->>'name', 120), (s->>'duration')::int, 0, nullif(s->>'icon', ''), true, 'Sugestão do modelo do segmento: revise nome, duração e preço.'
+    SELECT p_salon, left(s->>'name', 120), (s->>'duration')::int, 0, nullif(s->>'icon', ''), false, 'Sugestão do modelo do segmento: revise nome, duração e preço.'
       FROM jsonb_array_elements(coalesce(v_seg.config->'starter_services', '[]')) s
      WHERE (s->>'duration')::int BETWEEN 5 AND 480
        AND NOT EXISTS (SELECT 1 FROM services e WHERE e.salon_id = p_salon AND lower(e.name) = lower(s->>'name'));

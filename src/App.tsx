@@ -36,6 +36,7 @@ const ClientPortal = lazy(() => import("./pages/ClientPortal"));
 // Lazy loaded Admin Pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const SalonSettings = lazy(() => import("./pages/admin/SalonSettings"));
+const Onboarding = lazy(() => import("./pages/admin/Onboarding"));
 const Professionals = lazy(() => import("./pages/admin/Professionals"));
 const Services = lazy(() => import("./pages/admin/Services"));
 const Coupons = lazy(() => import("./pages/admin/Coupons"));
@@ -131,6 +132,13 @@ const App = () => (
                 <ProtectedRoute>
                   <Suspense fallback={<LoadingScreen />}>
                     <AdminDashboard />
+                  </Suspense>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/onboarding" element={
+                <ProtectedRoute>
+                  <Suspense fallback={<LoadingScreen />}>
+                    <Onboarding />
                   </Suspense>
                 </ProtectedRoute>
               } />

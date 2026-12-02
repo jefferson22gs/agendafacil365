@@ -38,6 +38,9 @@ export function activeModules(p: TenantProfile): Set<string> {
     changed = false;
     for (const k of [...on]) if (MODULE_BY_KEY[k].requires.some((r) => !on.has(r))) { on.delete(k); changed = true; }
   }
+  if ([p.primarySegment, ...p.secondarySegments].some(k => SEGMENT_BY_KEY[k]?.regulated)) {
+    PROMO_MODULES.forEach(k => on.delete(k));
+  }
   CORE_MODULES.forEach((k) => on.add(k));
   return new Set([...on].filter(isUsable));
 }

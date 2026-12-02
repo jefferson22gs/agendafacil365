@@ -25,7 +25,7 @@ export const MODULES: ModuleDef[] = [
   { key: "clientes", label: "Clientes", description: "Cadastro e histórico de clientes.", status: "available", requires: [], paths: ["/admin/clients"], core: true },
   { key: "equipe", label: "Equipe", description: "Profissionais, horários e comissões.", status: "available", requires: [], paths: ["/admin/professionals"], core: true },
   { key: "servicos", label: "Serviços", description: "Catálogo com preço e duração.", status: "available", requires: [], paths: ["/admin/services"], core: true },
-  { key: "configuracoes", label: "Configurações", description: "Dados, horários, link, assinatura e treinamento.", status: "available", requires: [], paths: ["/admin/settings", "/admin/subscription", "/admin/contract", "/admin/training"], core: true },
+  { key: "configuracoes", label: "Configurações", description: "Dados, horários, link, assinatura e treinamento.", status: "available", requires: [], paths: ["/admin/settings", "/admin/onboarding", "/admin/subscription", "/admin/contract", "/admin/training"], core: true },
   // Já existentes, opcionais por segmento.
   { key: "financeiro", label: "Financeiro", description: "Faturamento, comissões e relatórios.", status: "available", requires: ["agenda"], paths: ["/admin/financial", "/admin/analytics"] },
   { key: "retornos", label: "Retornos e lembretes", description: "Avisos de retorno por procedimento.", status: "available", requires: ["agenda", "servicos"], paths: ["/admin/returns"] },
