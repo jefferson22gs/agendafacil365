@@ -147,3 +147,12 @@ test('concorrência: dois provisionamentos simultâneos não duplicam serviços'
   ]);
   assert.equal(results.reduce((n, r) => n + r.services_created, 0), SEGMENT_BY_KEY.pet_shop.starterServices.length);
 });
+
+test('secundário regulado: salão de beleza + estética avançada desliga promoções (SQL = TS)', async () => {
+  const db = await setup();
+  await provision(db, OWNER_A, SALON_A, 'salao_beleza', ['estetica_avancada'], [], 'req-misto-0001', false);
+  const sql = (await db.as('service', `SELECT public.tenant_active_modules('${SALON_A}') m`)).rows[0].m;
+  for (const k of ['cupons', 'fidelidade', 'marketing', 'galeria']) assert(!sql.includes(k), k);
+  const ts = [...activeModules({ primarySegment: 'salao_beleza', secondarySegments: ['estetica_avancada'], moduleOverrides: [] })].sort();
+  assert.deepEqual([...sql].sort(), ts);
+});

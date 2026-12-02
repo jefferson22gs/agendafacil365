@@ -252,6 +252,11 @@ BEGIN
   SELECT * INTO m FROM business_modules WHERE key = p_module;
   IF NOT FOUND OR m.is_core THEN RAISE EXCEPTION 'invalid_module'; END IF;
   IF p_enabled AND m.status NOT IN ('available','beta') THEN RAISE EXCEPTION 'module_unavailable'; END IF;
+  -- Promoções ficam desligadas em atividade regulada (saúde): ligar aqui não teria efeito, então recusa com motivo claro.
+  IF p_enabled AND p_module IN ('cupons','fidelidade','marketing','galeria') AND EXISTS (
+    SELECT 1 FROM tenant_segments t JOIN business_segments s ON s.key = t.segment_key WHERE t.salon_id = p_salon AND s.regulated) THEN
+    RAISE EXCEPTION 'module_blocked_by_segment';
+  END IF;
   INSERT INTO tenant_modules (salon_id, module_key, enabled, updated_by) VALUES (p_salon, p_module, p_enabled, auth.uid())
   ON CONFLICT (salon_id, module_key) DO UPDATE SET enabled = excluded.enabled, updated_by = excluded.updated_by, updated_at = now();
   RETURN public.tenant_active_modules(p_salon);
