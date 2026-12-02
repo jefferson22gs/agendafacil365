@@ -121,6 +121,23 @@ export function activeNav(pathname: string, search = ""): { path: string; aba?: 
   return { path: clean };
 }
 
+/** Rótulos do menu que mudam com a terminologia do segmento (Clientes → Pacientes, Profissionais → Dentistas...). */
+export interface NavTerms { clients: string; professionals: string; appointments: string; services: string }
+const TERM_LABELS: Record<string, keyof NavTerms> = {
+  "/admin/appointments": "appointments", "/admin/clients": "clients",
+  "/admin/professionals": "professionals", "/admin/services": "services",
+};
+export function navWithTerms(groups: NavGroup[], terms: NavTerms): NavGroup[] {
+  return groups.map((g) => ({ ...g, items: g.items.map((item) => (TERM_LABELS[item.path] ? { ...item, label: terms[TERM_LABELS[item.path]] } : item)) }));
+}
+
+/** Menu filtrado pelos módulos ativos do estabelecimento (regra em features/segments/resolve.ts). Grupo vazio some. */
+export function navForModules(groups: NavGroup[], allowed: (path: string) => boolean): NavGroup[] {
+  return groups
+    .map((g) => ({ ...g, items: g.items.filter((item) => allowed(item.path)) }))
+    .filter((g) => g.items.length > 0);
+}
+
 const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
 
 /** Busca rápida do menu: nome ou palavra-chave, sem acento. Pai que casa mostra todas as abas; senão só as abas que casam. */

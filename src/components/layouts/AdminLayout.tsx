@@ -16,7 +16,10 @@ import { cn } from "@/lib/utils";
 import { HelpButton } from "@/features/training/HelpButton";
 import { useOptionalTraining } from "@/features/training/TrainingProvider";
 import { LAYOUT_IDS, isMenuTarget, sidebarId } from "@/features/training/tourIds";
-import { NAV_GROUPS, BOTTOM_NAV, WHATSAPP_PATH, activeNav, filterNav, pageTitle, whatsappTabHref } from "./adminNav";
+import { NAV_GROUPS, BOTTOM_NAV, WHATSAPP_PATH, activeNav, filterNav, navForModules, navWithTerms, pageTitle, whatsappTabHref } from "./adminNav";
+import { useTenantProfile } from "@/features/segments/useTenantProfile";
+import { pathAllowed } from "@/features/segments/resolve";
+import { ModuleDisabled } from "@/features/segments/ModuleGate";
 
 const COLLAPSED_KEY = "agendafacil365.sidebar.collapsed";
 const navClass = "flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-lg px-3 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring hover:bg-sidebar-accent";
@@ -47,7 +50,10 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const tourTarget = training?.active?.tour.steps[training.active.step]?.target;
   const tourNeedsMenu = isMenuTarget(tourTarget);
   const mini = desktop && collapsed && !tourNeedsMenu;
-  const groups = filterNav(NAV_GROUPS, tourNeedsMenu ? "" : query);
+  const tenant = useTenantProfile(salonId);
+  const allowed = (path: string) => pathAllowed(path, tenant.modules);
+  const groups = filterNav(navWithTerms(navForModules(NAV_GROUPS, allowed), tenant.terms), tourNeedsMenu ? "" : query);
+  const bottomNav = BOTTOM_NAV.filter((item) => allowed(item.path));
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Usuário";
 
   useEffect(() => {
@@ -175,11 +181,11 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </header>
         <SubscriptionWarningBanner />
-        <main className="min-w-0 flex-1 overflow-x-auto p-4 sm:p-6 lg:p-8" style={!desktop ? { paddingBottom: "calc(var(--admin-bottom-h) + 5rem)" } : undefined}>{children}</main>
+        <main className="min-w-0 flex-1 overflow-x-auto p-4 sm:p-6 lg:p-8" style={!desktop ? { paddingBottom: "calc(var(--admin-bottom-h) + 5rem)" } : undefined}>{allowed(location.pathname) ? children : <ModuleDisabled />}</main>
       </div>
       <nav ref={bottomRef} aria-label="Atalhos do painel" className="bottom-nav safe-left safe-right z-40 lg:hidden" data-tour={LAYOUT_IDS.bottomNav}>
         <div className="grid grid-cols-5 items-stretch gap-0.5 px-1 py-1">
-          {BOTTOM_NAV.map((item) => <Link key={item.path} to={item.path} data-tour={`bottom-${sidebarId(item.path)}`} aria-current={current.path === item.path ? "page" : undefined} className={cn("flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-xs focus-visible:ring-2 focus-visible:ring-ring", current.path === item.path ? "bg-secondary font-semibold text-foreground" : "text-muted-foreground")}><item.icon size={22} className="shrink-0" aria-hidden /><span className="max-w-full break-words">{item.label}</span></Link>)}
+          {bottomNav.map((item) => <Link key={item.path} to={item.path} data-tour={`bottom-${sidebarId(item.path)}`} aria-current={current.path === item.path ? "page" : undefined} className={cn("flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-center text-xs focus-visible:ring-2 focus-visible:ring-ring", current.path === item.path ? "bg-secondary font-semibold text-foreground" : "text-muted-foreground")}><item.icon size={22} className="shrink-0" aria-hidden /><span className="max-w-full break-words">{item.label}</span></Link>)}
           <button type="button" data-tour={LAYOUT_IDS.bottomMenu} onClick={(e) => openMenu(e.currentTarget)} aria-label="Abrir menu completo" aria-expanded={sidebarOpen} aria-controls="admin-sidebar" className="flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg py-1 text-xs text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"><Menu size={22} aria-hidden /><span>Menu</span></button>
         </div>
       </nav>
