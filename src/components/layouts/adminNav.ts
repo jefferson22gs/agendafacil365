@@ -22,6 +22,7 @@ import {
   GraduationCap,
   Home,
   Boxes,
+  CalendarOff,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -63,6 +64,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: Users, label: "Clientes", path: "/admin/clients" },
       { icon: UserCog, label: "Profissionais", path: "/admin/professionals", keywords: "equipe funcionarios" },
       { icon: ClipboardList, label: "Serviços", path: "/admin/services", keywords: "precos" },
+      { icon: CalendarOff, label: "Bloqueios e férias", path: "/admin/blocks", keywords: "feriado ferias folga ausencia fechado recesso" },
       { icon: Boxes, label: "Salas e equipamentos", path: "/admin/resources", keywords: "recurso sala cadeira box maca equipamento espaco" },
       { icon: CalendarClock, label: "Retornos & Lembretes", path: "/admin/returns", keywords: "retorno retoque manutencao recorrencia lembrete botox" },
     ],

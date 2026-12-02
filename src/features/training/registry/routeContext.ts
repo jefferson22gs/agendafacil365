@@ -14,6 +14,7 @@ const MAP: Record<string, RouteContext> = {
   "/admin": { tours: ["dashboard", "overview"], category: "start" },
   "/admin/onboarding": { tours: ["segment-onboarding"], category: "start" },
   "/admin/resources": { tours: ["resources"], category: "agenda" },
+  "/admin/blocks": { tours: ["schedule-blocks"], category: "agenda" },
   "/admin/appointments": { tours: ["appointments", "appointments-new"], category: "agenda" },
   "/admin/clients": { tours: ["clients"], category: "clients" },
   "/admin/professionals": { tours: ["professionals"], category: "team" },

@@ -40,7 +40,7 @@ async function setup() {
   await db.migrate('20261009000800_whatsapp_booking_domain.sql');
   await db.migrate('20261202000400_appointment_items.sql');
   // ordem real de produção: recursos depois dos itens (o envelope da grade multi não pode mudar o comportamento sem recursos)
-  for (const m of ['20261202000100_super_admin_by_table.sql','20261202000200_multisegment_core.sql','20261202000300_multisegment_seed.sql','20261202000700_resources.sql','20261202000800_resources_multi_service.sql']) await db.migrate(m);
+  for (const m of ['20261202000100_super_admin_by_table.sql','20261202000200_multisegment_core.sql','20261202000300_multisegment_seed.sql','20261202000700_resources.sql','20261202000800_resources_multi_service.sql', '20261202000900_schedule_blocks.sql']) await db.migrate(m);
   return db;
 }
 const slotsMulti = async (db, uid, prof, services, qty = null) =>

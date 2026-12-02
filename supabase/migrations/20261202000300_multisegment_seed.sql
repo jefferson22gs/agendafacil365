@@ -3,7 +3,7 @@
 BEGIN;
 
 -- Módulos
-INSERT INTO public.business_modules(key,label,description,status,is_core,sensitive,paths) VALUES ('agenda','Agenda','Agendamentos, calendário e link público.','available',true,false,ARRAY['/admin','/admin/appointments']::text[])
+INSERT INTO public.business_modules(key,label,description,status,is_core,sensitive,paths) VALUES ('agenda','Agenda','Agendamentos, calendário e link público.','available',true,false,ARRAY['/admin','/admin/appointments','/admin/blocks']::text[])
   ON CONFLICT (key) DO UPDATE SET label=excluded.label,description=excluded.description,status=excluded.status,is_core=excluded.is_core,sensitive=excluded.sensitive,paths=excluded.paths,updated_at=now();
 INSERT INTO public.business_modules(key,label,description,status,is_core,sensitive,paths) VALUES ('clientes','Clientes','Cadastro e histórico de clientes.','available',true,false,ARRAY['/admin/clients']::text[])
   ON CONFLICT (key) DO UPDATE SET label=excluded.label,description=excluded.description,status=excluded.status,is_core=excluded.is_core,sensitive=excluded.sensitive,paths=excluded.paths,updated_at=now();

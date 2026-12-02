@@ -21,7 +21,7 @@ export interface ModuleDef {
 
 export const MODULES: ModuleDef[] = [
   // Núcleo: o que todo estabelecimento já usa hoje.
-  { key: "agenda", label: "Agenda", description: "Agendamentos, calendário e link público.", status: "available", requires: [], paths: ["/admin", "/admin/appointments"], core: true },
+  { key: "agenda", label: "Agenda", description: "Agendamentos, calendário e link público.", status: "available", requires: [], paths: ["/admin", "/admin/appointments", "/admin/blocks"], core: true },
   { key: "clientes", label: "Clientes", description: "Cadastro e histórico de clientes.", status: "available", requires: [], paths: ["/admin/clients"], core: true },
   { key: "equipe", label: "Equipe", description: "Profissionais, horários e comissões.", status: "available", requires: [], paths: ["/admin/professionals"], core: true },
   { key: "servicos", label: "Serviços", description: "Catálogo com preço e duração.", status: "available", requires: [], paths: ["/admin/services"], core: true },

@@ -33,7 +33,7 @@ async function setup() {
   const db = await createDb(LEGACY);
   await db.addUser(OWNER, 'a@a.com');
   for (const f of ['20261009000800_whatsapp_booking_domain.sql', '20261202000400_appointment_items.sql', '20261202000500_reschedule_preserves_duration.sql',
-    '20261202000100_super_admin_by_table.sql', '20261202000200_multisegment_core.sql', '20261202000300_multisegment_seed.sql', '20261202000700_resources.sql', '20261202000800_resources_multi_service.sql']) await db.migrate(f);
+    '20261202000100_super_admin_by_table.sql', '20261202000200_multisegment_core.sql', '20261202000300_multisegment_seed.sql', '20261202000700_resources.sql', '20261202000800_resources_multi_service.sql', '20261202000900_schedule_blocks.sql']) await db.migrate(f);
   return db;
 }
 const bookMulti = async (db, date, start, key) => (await db.as(null, 'SELECT public.book_public_appointment($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) r',

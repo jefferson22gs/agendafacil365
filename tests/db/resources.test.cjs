@@ -121,3 +121,52 @@ test('vários serviços: o 2º serviço exige o laser e a grade/reserva respeita
   const rb = (await db.query('SELECT count(*)::int n FROM public.resource_bookings WHERE appointment_id=$1', [ok.id])).rows[0].n;
   assert.equal(rb, 1, 'laser alocado para o agendamento com dois serviços');
 });
+
+// ---- Bloqueios (20261202000900) --------------------------------------------------------------------------------
+async function withBlocks() { const db = await setup(); await db.migrate('20261202000800_resources_multi_service.sql'); await db.migrate('20261202000900_schedule_blocks.sql'); return db; }
+const block = (db, fields) => db.as(OWNER, `INSERT INTO public.schedule_blocks(salon_id, professional_id, resource_id, kind, start_date, end_date, start_time, end_time)
+  VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, [SALON, fields.prof ?? null, fields.res ?? null, fields.kind ?? 'bloqueio', fields.from ?? DAY, fields.to ?? DAY, fields.start ?? null, fields.end ?? null]);
+
+test('bloqueio: feriado fecha o dia para todos; férias só tiram a profissional', async () => {
+  const db = await withBlocks();
+  await block(db, { prof: ANA, kind: 'ferias' });
+  assert.deepEqual([...await slots(db, ANA, CONSULTA)], []);
+  assert((await slots(db, BIA, CONSULTA)).includes('10:00'));
+  await block(db, { kind: 'feriado' });
+  assert.deepEqual([...await slots(db, BIA, CONSULTA)], []);
+});
+
+test('bloqueio por faixa: reunião 12:00-14:00 tira só os horários que cruzam a faixa', async () => {
+  const db = await withBlocks();
+  await block(db, { prof: BIA, start: '12:00', end: '14:00' });
+  const bia = await slots(db, BIA, CONSULTA);
+  for (const t of ['12:00', '12:30', '13:00', '13:30']) assert(!bia.includes(t), t);
+  assert(bia.includes('11:30') && bia.includes('14:00'));
+});
+
+test('bloqueio: link público é recusado no banco; equipe ainda encaixa manualmente', async () => {
+  const db = await withBlocks();
+  await block(db, { kind: 'feriado' });
+  assert.match(await db.rejects(null, `INSERT INTO public.appointments(salon_id, service_id, professional_id, date, start_time, end_time, status)
+    VALUES ($1,$2,$3,$4,'10:00','10:30','pending')`, [SALON, CONSULTA, BIA, DAY]), /slot_blocked|slot_unavailable/);
+  await insertAppt(db, BIA, CONSULTA, '10:00', '10:30');
+});
+
+test('manutenção do recurso: laser bloqueado some da grade', async () => {
+  const db = await withBlocks();
+  const r = (await db.query('SELECT id FROM public.resources LIMIT 1')).rows[0].id;
+  await block(db, { res: r, kind: 'manutencao', start: '09:00', end: '12:00' });
+  const ana = await slots(db, ANA, LASER);
+  assert(!ana.includes('09:00') && !ana.includes('11:00') && ana.includes('12:00'));
+  assert((await slots(db, ANA, CONSULTA)).includes('09:00'), 'serviço sem recurso não é afetado');
+});
+
+test('bloqueio: validações e isolamento', async () => {
+  const db = await withBlocks();
+  assert.match(await db.rejects(OWNER, `INSERT INTO public.schedule_blocks(salon_id, start_date, end_date) VALUES ($1, $2, $2::date - 1)`, [SALON, DAY]), /check constraint/);
+  assert.match(await db.rejects(OWNER, `INSERT INTO public.schedule_blocks(salon_id, start_date, end_date, start_time) VALUES ($1, $2, $2, '10:00')`, [SALON, DAY]), /check constraint/);
+  await block(db, { kind: 'feriado' });
+  assert.equal((await db.as(OTHER, 'SELECT count(*)::int n FROM public.schedule_blocks')).rows[0].n, 0);
+  assert.match(await db.rejects(OTHER, `INSERT INTO public.schedule_blocks(salon_id, start_date, end_date) VALUES ($1, $2, $2)`, [SALON, DAY]), /row-level security/);
+  assert.match(await db.rejects(null, 'SELECT * FROM public.schedule_blocks'), /permission denied/);
+});
