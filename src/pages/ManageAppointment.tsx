@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { callRpc, isMissingRpc } from "@/lib/rpcFallback";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { toast } from "sonner";
@@ -116,7 +117,9 @@ export default function ManageAppointment() {
 
     setLoadingTimes(true);
     try {
-      const { data, error } = await supabase.rpc('get_available_time_slots', {
+      // Grade pela duração real do agendamento (vários serviços inclusos). Sem a migration nova, usa a RPC antiga.
+      const byToken = token ? await callRpc<string[]>(supabase, 'reschedule_slots_by_token', { p_token: token, p_date: format(date, 'yyyy-MM-dd') }) : null;
+      const { data, error } = byToken && !isMissingRpc(byToken.error) ? byToken : await supabase.rpc('get_available_time_slots', {
         p_salon_id: appointment.salon_id,
         p_professional_id: appointment.professional_id,
         p_service_id: appointment.service_id,
@@ -181,7 +184,7 @@ export default function ManageAppointment() {
 
       const result = data as any;
       if (!result.success) {
-        throw new Error(result.message || 'Erro ao reagendar');
+        throw new Error(result.message || result.error || 'Erro ao reagendar');
       }
 
       toast.success("Agendamento alterado com sucesso!");
