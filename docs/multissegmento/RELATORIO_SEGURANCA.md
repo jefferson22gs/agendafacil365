@@ -18,7 +18,7 @@ Data: 02/12/2026. Branch: `feat/multissegmento` (a partir de `main@97933e7`). Ne
 | S6 | Alta | Super admin por e-mail fixo no código e no banco (`is_super_admin()`, `SuperAdmin.tsx`, `super-admin-actions`); e-mail legado `admin@syshair.com` incluído | `super_admins` tem 1 linha **sem `user_id`** | Corrigido no branch (Fase 0.2): helper baseado na tabela `super_admins` + `user_id`; ver migration `20261202000100`. |
 | S7 | Média | `mercadopago-webhook` sem validação HMAC (`x-signature`) | código | Mitigado pela reconsulta à API do MP; HMAC entra na Fase 2 (financeiro). |
 | S8 | Média | Buckets públicos `gallery` (5 MB) e `status-media` (sem limite) | `storage/v1/bucket` | Não podem receber dados clínicos. Novos módulos clínicos usarão bucket privado próprio + URL assinada curta. `status-media` sem limite de tamanho: aplicar limite. |
-| S9 | Info | `.env.claude.local` com credenciais desta sessão | `git check-ignore` confirma que é ignorado | Será apagado ao final; tokens colados no chat devem ser revogados pelo dono. |
+| S9 | Info | `.env.claude.local` com credenciais desta sessão | Arquivo removido em 02/12 | Os tokens colados no chat continuam válidos até o dono revogá-los. |
 
 ## Credenciais recebidas nesta sessão (chat)
 - GitHub PAT `…hI1V`: válido, `push: true` no repositório. PAT `…RmKG`: **inválido** (401).

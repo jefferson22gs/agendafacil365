@@ -48,3 +48,7 @@ MEMORIA_SISTEMA.md
 
 # Agente: credenciais e temporários locais
 .claude/tmp/
+
+# Artefatos de teste E2E
+test-results/
+playwright-report/

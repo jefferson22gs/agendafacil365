@@ -55,7 +55,7 @@ Matriz em `MATRIZ_SEGMENTOS_MODULOS.md`. Ordem: Odontologia (estrutura o núcleo
 IA/WhatsApp por segmento, PWAs por perfil, Super Admin 2.0, landing pages e SEO, demos dos 24 segmentos, treinamento, homologação, publicação controlada. **PLANEJADO.**
 
 ## Estado atual
-Fase 0 concluída, exceto os itens bloqueados. Fase 1 em desenvolvimento.
+Checkpoint local de 02/12/2026 (prevalece sobre as estimativas da tabela acima): catálogo, seed, RPCs e menu implementados; validados em testes locais. Assistente pós-cadastro acessível em Configurações: seleção de atividade, perguntas pertinentes, revisão e aplicação. Identidade permanece no formulário existente. Playwright: 50/50 jornadas de configuração na demo (25 opções × desktop/celular Chromium). Não são 50 jornadas profissionais completas. Fase 2 iniciada: disponibilidade individual do hook compartilhado passou a consultar a RPC existente. Suíte final: 313/313. Sem homologação remota, push ou deploy. O arquivo temporário com credenciais foi removido; não enviar credenciais novas ao chat.
 
 ## Próxima ação
 Concluir a Fase 1 (catálogo + migrations + RPC + menu + onboarding), com testes PGlite e node; depois disso, Fase 2 / Agenda.
