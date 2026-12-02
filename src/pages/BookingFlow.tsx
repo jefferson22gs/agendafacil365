@@ -31,6 +31,8 @@ import {
   DollarSign
 } from "lucide-react";
 import { format, addDays, isBefore, startOfDay } from "date-fns";
+import { bookMultiService, multiServiceSlots, needsMultiGrid, newBookingKey } from "@/features/agenda/multiBooking";
+import { supabase } from "@/integrations/supabase/client";
 import { ptBR } from "date-fns/locale";
 
 interface CartItem {
@@ -156,6 +158,7 @@ const BookingFlow = () => {
   );
 
   const [submitting, setSubmitting] = useState(false);
+  const [bookingKey] = useState(newBookingKey);
 
   const steps = [
     { number: 1, label: "Serviço", icon: Scissors },
@@ -206,6 +209,8 @@ const BookingFlow = () => {
   
   // Get the first service for time slot calculation (uses max duration)
   const primaryServiceId = selectedServices.length > 0 ? selectedServices[0].service.id : null;
+  // Muda quando o carrinho de serviços muda (quantidades inclusas): recalcula a grade somada.
+  const servicesKey = selectedServices.map(i => `${i.service.id}x${i.quantity}`).join(",");
 
   useEffect(() => {
     let current = true;
@@ -213,12 +218,18 @@ const BookingFlow = () => {
     setAvailableSlots([]);
     if (!selectedDate || !primaryServiceId) { setLoadingSlots(false); return; }
     setLoadingSlots(true);
-    void getAvailableTimeSlots(selectedDate, primaryServiceId, selectedProfessional === "any" ? undefined : selectedProfessional || undefined)
+    const prof = selectedProfessional === "any" ? undefined : selectedProfessional || undefined;
+    const cart = selectedServices.map(i => ({ id: i.service.id, quantity: i.quantity }));
+    // Vários serviços: grade do servidor com a duração somada; sem a RPC no banco, grade do 1º serviço (antigo).
+    const load = needsMultiGrid(cart) && salon
+      ? multiServiceSlots(supabase, salon.id, prof ?? null, cart, selectedDate).then(m => m ?? getAvailableTimeSlots(selectedDate, primaryServiceId, prof))
+      : getAvailableTimeSlots(selectedDate, primaryServiceId, prof);
+    void load
       .then(slots => { if (current) setAvailableSlots(slots); })
       .catch(() => { if (current) toast.error("Erro ao buscar horários disponíveis"); })
       .finally(() => { if (current) setLoadingSlots(false); });
     return () => { current = false; };
-  }, [selectedDate, primaryServiceId, selectedProfessional, getAvailableTimeSlots]);
+  }, [selectedDate, primaryServiceId, selectedProfessional, getAvailableTimeSlots, servicesKey, salon]);
 
   // Debug: Log packages when they change
   useEffect(() => {
@@ -286,7 +297,14 @@ const BookingFlow = () => {
       // Create appointment for the first service (main service)
       const firstService = selectedServices[0];
 
-      const appointmentData = await createAppointment({
+      const cart = selectedServices.map(i => ({ id: i.service.id, quantity: i.quantity }));
+      // Vários serviços sem cupom: reserva atômica no servidor (duração e preço somados). Cupom segue o caminho atual.
+      const multi = needsMultiGrid(cart) && !couponApplied && salon ? await bookMultiService(supabase, {
+        salonId: salon.id, professionalId: selectedProfessional === "any" || !selectedProfessional ? null : selectedProfessional,
+        services: cart, date: selectedDate, start: selectedTime, clientName: clientName.trim(), clientPhone: clientPhone.trim(),
+        clientEmail: clientEmail.trim() || null, notes: null, requestKey: bookingKey,
+      }) : null;
+      const appointmentData = multi ?? await createAppointment({
         serviceId: firstService.service.id,
         professionalId: finalProfessionalId!,
         date: format(selectedDate, 'yyyy-MM-dd'),

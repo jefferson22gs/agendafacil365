@@ -31,9 +31,9 @@ async function createDb(extraSql = '') {
     /** Executa como usuário (role authenticated + claim sub) ou anon (userId null) e volta ao superusuário. */
     async as(userId, sql, params = []) {
       const role = userId === 'service' ? 'service_role' : userId ? 'authenticated' : 'anon';
-      await pg.exec(`SELECT set_config('request.jwt.claim.sub', '${userId && userId !== 'service' ? userId : ''}', false); SET ROLE ${role};`);
+      await pg.exec(`SELECT set_config('request.jwt.claim.sub', '${userId && userId !== 'service' ? userId : ''}', false), set_config('request.jwt.claim.role', '${role}', false); SET ROLE ${role};`);
       try { return await pg.query(sql, params); }
-      finally { await pg.exec(`RESET ROLE; SELECT set_config('request.jwt.claim.sub', '', false);`); }
+      finally { await pg.exec(`RESET ROLE; SELECT set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claim.role', '', false);`); }
     },
     /** Espera erro (RLS, permissão, exceção) e devolve a mensagem. */
     async rejects(userId, sql, params = []) {

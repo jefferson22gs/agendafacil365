@@ -17,7 +17,7 @@ function loadTs(rel) {
   const mod = { exports: {} };
   cache.set(file, mod);
   const req = (spec) => (spec.startsWith('.') || spec.startsWith('@/') ? loadTs(resolveFile(file, spec)) : {});
-  vm.runInNewContext(out, { exports: mod.exports, module: mod, require: req, URLSearchParams, console }, { filename: file });
+  vm.runInNewContext(out, { exports: mod.exports, module: mod, require: req, URLSearchParams, console, crypto: globalThis.crypto }, { filename: file });
   return mod.exports;
 }
 

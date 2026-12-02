@@ -232,7 +232,9 @@ async function rpc(name: string, args: Record<string, unknown> = {}) {
   let data: unknown = null;
   if (name === "get_salon_analytics") data = analytics(args.p_salon_id, String(args.p_period ?? "month"));
   else if (name === "get_my_ai_usage") data = [{ salon_id: args.p_salon_id ?? null, requests: 42, tokens: 18350, limit_requests: 500, limit_tokens: null, blocked: false, by_feature: { chatbot: 35, texto: 5, legenda: 2 } }];
-  else if (name.includes("time_slots")) data = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"];
+  else if (name.includes("time_slots") || name === "get_available_slots_multi") data = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"];
+  // Reserva multi-serviço: responde "RPC ausente" para o app usar o caminho já simulado (insert em memória).
+  else if (name === "book_public_appointment") return { data: null, error: { code: "PGRST202", message: "demo" }, count: null, status: 404, statusText: "Not Found" };
   else if (name.startsWith("push_")) data = pushDemoRpc(name, args);
   else if (name === "whatsapp_import_contacts") {
     const contacts = (args.p_contacts as DemoRow[]) ?? []; const clients = (db.clients ??= []); let imported = 0;

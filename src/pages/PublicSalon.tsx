@@ -44,6 +44,7 @@ import {
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { format, isBefore, startOfDay } from "date-fns";
+import { bookMultiService, multiServiceSlots, newBookingKey } from "@/features/agenda/multiBooking";
 import { ptBR } from "date-fns/locale";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
@@ -210,6 +211,8 @@ const PublicSalon = () => {
   const [showTerms, setShowTerms] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  // Chave estável por tentativa de reserva: duplo clique ou reenvio não cria dois agendamentos.
+  const [bookingKey] = useState(newBookingKey);
   // Segredo do link do agendamento: vincula o aparelho inscrito ao horário (lembrete/avaliação por push).
   const [bookedToken, setBookedToken] = useState<string | null>(null);
   // Status real devolvido pelo banco (confirmação automática do salão vira 'confirmed' no INSERT).
@@ -449,11 +452,24 @@ const PublicSalon = () => {
   const fetchAvailableSlots = async () => {
     if (!selectedDate || !hasBookableItems || !salon) return;
 
+    // Grade oficial do servidor com a duração somada de todos os serviços do carrinho (Agenda 2.0).
+    // Sem a migration 20261202000400 no banco (RPC ausente), segue o cálculo antigo abaixo.
+    if (cartServices.length > 0) {
+      setLoadingSlots(true);
+      try {
+        const slots = await multiServiceSlots(supabase, salon.id, selectedProfessional === "any" || !selectedProfessional ? null : selectedProfessional,
+          cartServices.map(s => ({ id: s.id, quantity: s.quantity || 1 })), selectedDate);
+        if (slots) { setAvailableSlots(slots); setLoadingSlots(false); return; }
+      } catch {
+        setAvailableSlots([]); setLoadingSlots(false); toast.error("Erro ao buscar horários"); return;
+      }
+    }
+
     setLoadingSlots(true);
     setSelectedTime("");
 
     try {
-      const dateStr = selectedDate.toISOString().split('T')[0];
+      const dateStr = format(selectedDate, 'yyyy-MM-dd');
       const dayOfWeek = selectedDate.getDay();
 
       let dayOpen = salon.opening_time;
@@ -808,7 +824,17 @@ const PublicSalon = () => {
       // Buscar nome do profissional
       const professionalName = professionals.find(p => p.id === finalProfessionalId)?.name || "Qualquer profissional";
 
-      const { data: appointmentData, error } = await supabase
+      // Vários serviços sem cupom/crédito/produto: reserva atômica no servidor (agendamento + itens, duração somada,
+      // preço do servidor). Cupom, crédito e produtos seguem no caminho atual até a RPC cobrir essas regras.
+      const multiOnly = cartServices.length > 1 && !couponApplied && !activeCredit && cartProducts.length === 0;
+      const multi = multiOnly ? await bookMultiService(supabase, {
+        salonId: salon.id, professionalId: selectedProfessional === "any" || !selectedProfessional ? null : selectedProfessional,
+        services: cartServices.map(s => ({ id: s.id, quantity: s.quantity || 1 })), date: selectedDate, start: selectedTime,
+        clientName: clientName.trim(), clientPhone: clientPhone.trim(), clientEmail: clientEmail.trim().toLowerCase(),
+        notes: notesArray.length > 0 ? notesArray.join(' | ') : null, requestKey: bookingKey,
+      }) : null;
+
+      const { data: appointmentData, error } = multi ? { data: multi, error: null } : await supabase
         .from('appointments')
         .insert({
           salon_id: salon.id,
