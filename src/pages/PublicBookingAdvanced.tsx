@@ -53,26 +53,16 @@ const PublicBookingAdvanced = () => {
 
     // Buscar horários disponíveis quando serviço, profissional ou data mudar
     useEffect(() => {
-        const fetchSlots = async () => {
-            if (!selectedService || !selectedDate || !salon) return;
-
-            setLoadingSlots(true);
-            try {
-                const slots = await getAvailableTimeSlots(
-                    selectedDate,
-                    selectedService.id,
-                    selectedProfessional?.id
-                );
-                setTimeSlots(slots);
-            } catch (error) {
-                console.error('Erro ao buscar horários:', error);
-                toast.error('Erro ao carregar horários disponíveis');
-            } finally {
-                setLoadingSlots(false);
-            }
-        };
-
-        fetchSlots();
+        let current = true;
+        setTimeSlots([]);
+        setSelectedTime('');
+        if (!selectedService || !selectedDate || !salon) { setLoadingSlots(false); return; }
+        setLoadingSlots(true);
+        void getAvailableTimeSlots(selectedDate, selectedService.id, selectedProfessional?.id)
+            .then(slots => { if (current) setTimeSlots(slots); })
+            .catch(() => { if (current) toast.error('Erro ao carregar horários disponíveis'); })
+            .finally(() => { if (current) setLoadingSlots(false); });
+        return () => { current = false; };
     }, [selectedService, selectedProfessional, selectedDate, salon, getAvailableTimeSlots]);
 
     // Calendar helpers

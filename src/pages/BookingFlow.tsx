@@ -208,10 +208,17 @@ const BookingFlow = () => {
   const primaryServiceId = selectedServices.length > 0 ? selectedServices[0].service.id : null;
 
   useEffect(() => {
-    if (selectedDate && primaryServiceId) {
-      fetchAvailableSlots();
-    }
-  }, [selectedDate, primaryServiceId, selectedProfessional]);
+    let current = true;
+    setSelectedTime("");
+    setAvailableSlots([]);
+    if (!selectedDate || !primaryServiceId) { setLoadingSlots(false); return; }
+    setLoadingSlots(true);
+    void getAvailableTimeSlots(selectedDate, primaryServiceId, selectedProfessional === "any" ? undefined : selectedProfessional || undefined)
+      .then(slots => { if (current) setAvailableSlots(slots); })
+      .catch(() => { if (current) toast.error("Erro ao buscar horários disponíveis"); })
+      .finally(() => { if (current) setLoadingSlots(false); });
+    return () => { current = false; };
+  }, [selectedDate, primaryServiceId, selectedProfessional, getAvailableTimeSlots]);
 
   // Debug: Log packages when they change
   useEffect(() => {
@@ -219,27 +226,6 @@ const BookingFlow = () => {
     console.log('📦 Packages is array?', Array.isArray(packages));
     console.log('📦 First package:', packages[0]);
   }, [packages]);
-
-  const fetchAvailableSlots = async () => {
-    if (!selectedDate || !primaryServiceId) return;
-
-    setLoadingSlots(true);
-    setSelectedTime("");
-
-    try {
-      const slots = await getAvailableTimeSlots(
-        selectedDate, 
-        primaryServiceId, 
-        selectedProfessional === "any" ? undefined : selectedProfessional || undefined
-      );
-      setAvailableSlots(slots);
-    } catch (err) {
-      console.error("Error fetching slots:", err);
-      toast.error("Erro ao buscar horários disponíveis");
-    } finally {
-      setLoadingSlots(false);
-    }
-  };
 
   const handleNext = () => {
     if (step < 4) setStep(step + 1);

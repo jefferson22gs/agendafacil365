@@ -13,7 +13,7 @@ function resolveFile(from, spec) {
 function loadTs(rel) {
   const file = path.isAbsolute(rel) ? rel : path.join(root, rel);
   if (cache.has(file)) return cache.get(file).exports;
-  const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), { fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const mod = { exports: {} };
   cache.set(file, mod);
   const req = (spec) => (spec.startsWith('.') || spec.startsWith('@/') ? loadTs(resolveFile(file, spec)) : {});

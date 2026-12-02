@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { availableSlotsForDay } from "@/features/agenda/availability";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Service {
@@ -339,78 +340,11 @@ export const useSalon = (salonId?: string) => {
     }
   };
 
-  const getAvailableTimeSlots = async (date: Date, serviceId: string, professionalId?: string): Promise<string[]> => {
-    if (!salon) return [];
-
-    const dateStr = date.toISOString().split('T')[0];
-    const dayOfWeek = date.getDay();
-
-    // Check if salon is open on this day
-    if (!salon.working_days.includes(dayOfWeek)) {
-      return [];
-    }
-
-    // Get service duration
-    const service = services.find(s => s.id === serviceId);
-    if (!service) return [];
-
-    const duration = service.duration_minutes;
-    console.log('🔍 Service:', service.name, '| Duration:', duration, 'minutes');
-
-    // Generate all possible time slots
-    const slots: string[] = [];
-    const [openHour, openMin] = salon.opening_time.split(':').map(Number);
-    const [closeHour, closeMin] = salon.closing_time.split(':').map(Number);
-
-    let currentTime = openHour * 60 + openMin;
-    const endTime = closeHour * 60 + closeMin - duration;
-
-    while (currentTime <= endTime) {
-      const hours = Math.floor(currentTime / 60);
-      const minutes = currentTime % 60;
-      slots.push(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`);
-      currentTime += duration; // Use service duration for intervals
-    }
-
-    // Get existing appointments for the date
-    let query = supabase
-      .from('appointments')
-      .select('start_time, end_time, professional_id')
-      .eq('salon_id', salon.id)
-      .eq('date', dateStr)
-      .in('status', ['pending', 'confirmed']);
-
-    if (professionalId) {
-      query = query.eq('professional_id', professionalId);
-    }
-
-    const { data: existingAppointments } = await query;
-
-    // Filter out busy slots
-    const availableSlots = slots.filter(slot => {
-      const slotStart = slot;
-      const slotMinutes = parseInt(slot.split(':')[0]) * 60 + parseInt(slot.split(':')[1]);
-      const slotEnd = `${Math.floor((slotMinutes + duration) / 60).toString().padStart(2, '0')}:${((slotMinutes + duration) % 60).toString().padStart(2, '0')}`;
-
-      // Check if this slot conflicts with any existing appointment
-      const hasConflict = existingAppointments?.some(apt => {
-        const aptStart = apt.start_time;
-        const aptEnd = apt.end_time;
-
-        // If we're looking for a specific professional, only check their appointments
-        if (professionalId && apt.professional_id !== professionalId) {
-          return false;
-        }
-
-        // Check for time overlap
-        return (slotStart < aptEnd && slotEnd > aptStart);
-      });
-
-      return !hasConflict;
-    });
-
-    return availableSlots;
-  };
+  const salonIdForSlots = salon?.id;
+  const getAvailableTimeSlots = useCallback(async (date: Date, serviceId: string, professionalId?: string): Promise<string[]> => {
+    if (!salonIdForSlots) return [];
+    return availableSlotsForDay(supabase, salonIdForSlots, serviceId, date, professionalId);
+  }, [salonIdForSlots]);
 
   const createAppointment = async (data: {
     serviceId: string;
