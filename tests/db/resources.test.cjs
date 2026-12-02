@@ -105,3 +105,19 @@ test('módulo desligado: dono não cadastra recurso novo', async () => {
   await db.as(OWNER, 'SELECT public.provision_tenant($1,$2,$3,$4,$5,$6,$7)', [SALON, 'barbearia', [], {}, '[{"key":"recursos","enabled":false}]', false, 'req-sem-recurso1']);
   assert.match(await db.rejects(OWNER, `INSERT INTO public.resources(salon_id, name) VALUES ($1, 'Cadeira 1')`, [SALON]), /row-level security/);
 });
+
+test('vários serviços: o 2º serviço exige o laser e a grade/reserva respeitam isso', async () => {
+  const db = await setup();
+  await db.migrate('20261202000800_resources_multi_service.sql');
+  // Ana usa o laser 10:00-11:00; Bia pede Consulta (sem recurso) + Laser às 10:00 => recusado; às 12:00 => aceito e aloca o laser.
+  await insertAppt(db, ANA, LASER, '10:00', '11:00');
+  const multi = (await db.as(null, 'SELECT public.get_available_slots_multi($1,$2,$3,$4,$5) s', [SALON, BIA, [CONSULTA, LASER], null, DAY])).rows[0].s;
+  assert(!multi.includes('10:00') && !multi.includes('09:00'), 'laser ocupado (com higienização) bloqueia o combo');
+  assert(multi.includes('12:00'));
+  const call = (start, key) => db.as(null, 'SELECT public.book_public_appointment($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) r',
+    [SALON, BIA, [CONSULTA, LASER], null, DAY, start, 'Cliente Teste', '(11) 90000-0000', null, null, key]);
+  await assert.rejects(call('10:00', 'chave-recurso-multi-01'), /slot_unavailable|resource_unavailable/);
+  const ok = (await call('12:00', 'chave-recurso-multi-02')).rows[0].r;
+  const rb = (await db.query('SELECT count(*)::int n FROM public.resource_bookings WHERE appointment_id=$1', [ok.id])).rows[0].n;
+  assert.equal(rb, 1, 'laser alocado para o agendamento com dois serviços');
+});

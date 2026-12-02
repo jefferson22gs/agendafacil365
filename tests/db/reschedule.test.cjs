@@ -11,7 +11,8 @@ CREATE TABLE public.salons(id uuid PRIMARY KEY, owner_id uuid, name text, is_act
   timezone text DEFAULT 'America/Sao_Paulo', working_hours jsonb, working_days int[] DEFAULT ARRAY[0,1,2,3,4,5,6],
   opening_time time DEFAULT '09:00', closing_time time DEFAULT '18:00', lunch_break_config jsonb);
 CREATE TABLE public.user_roles(id uuid DEFAULT gen_random_uuid(), user_id uuid, role text, salon_id uuid);
-CREATE TABLE public.services(id uuid PRIMARY KEY, salon_id uuid, name text, price numeric DEFAULT 0, duration_minutes int, is_active boolean DEFAULT true);
+CREATE TABLE public.services(id uuid PRIMARY KEY, salon_id uuid, name text, description text, icon text, price numeric DEFAULT 0, duration_minutes int, is_active boolean DEFAULT true);
+CREATE TABLE public.super_admins(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL, user_id uuid, created_at timestamptz DEFAULT now());
 CREATE TABLE public.professionals(id uuid PRIMARY KEY, salon_id uuid, name text, is_active boolean DEFAULT true, working_days int[]);
 CREATE TABLE public.professional_services(id uuid DEFAULT gen_random_uuid(), professional_id uuid, service_id uuid, custom_price numeric);
 CREATE TABLE public.clients(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), salon_id uuid, phone_normalized text, created_at timestamptz DEFAULT now());
@@ -22,6 +23,7 @@ CREATE TABLE public.appointments(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), 
   status public.appointment_status DEFAULT 'pending', price numeric, discount numeric DEFAULT 0, final_price numeric, notes text,
   can_be_modified boolean DEFAULT true, modified_at timestamptz, cancellation_token text DEFAULT md5(random()::text), updated_at timestamptz DEFAULT now());
 GRANT SELECT, INSERT ON public.appointments TO anon, authenticated;
+GRANT SELECT ON public.salons, public.services, public.professionals TO anon, authenticated;
 INSERT INTO public.salons(id, owner_id, name) VALUES ('${SALON}', '${OWNER}', 'Barbearia');
 INSERT INTO public.professionals(id, salon_id, name) VALUES ('${PRO}', '${SALON}', 'Ana');
 INSERT INTO public.services(id, salon_id, name, price, duration_minutes) VALUES ('${CORTE}', '${SALON}', 'Corte', 40, 30), ('${BARBA}', '${SALON}', 'Barba', 30, 30);`;
@@ -30,7 +32,8 @@ const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10
 async function setup() {
   const db = await createDb(LEGACY);
   await db.addUser(OWNER, 'a@a.com');
-  for (const f of ['20261009000800_whatsapp_booking_domain.sql', '20261202000400_appointment_items.sql', '20261202000500_reschedule_preserves_duration.sql']) await db.migrate(f);
+  for (const f of ['20261009000800_whatsapp_booking_domain.sql', '20261202000400_appointment_items.sql', '20261202000500_reschedule_preserves_duration.sql',
+    '20261202000100_super_admin_by_table.sql', '20261202000200_multisegment_core.sql', '20261202000300_multisegment_seed.sql', '20261202000700_resources.sql', '20261202000800_resources_multi_service.sql']) await db.migrate(f);
   return db;
 }
 const bookMulti = async (db, date, start, key) => (await db.as(null, 'SELECT public.book_public_appointment($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) r',
