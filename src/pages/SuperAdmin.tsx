@@ -96,10 +96,6 @@ import { StatCard } from "@/components/admin/StatCard";
 import { displayPlanName } from "@/config/brand";
 
 // Email do Super Admin (você!)
-const SUPER_ADMIN_EMAILS = [
-    "jefferson22gs@gmail.com",
-    "admin@syshair.com"
-];
 
 interface Salon {
     id: string;
@@ -177,8 +173,10 @@ const SuperAdmin = () => {
     const checkAuthorization = async () => {
         try {
             const { data: { user } } = await supabase.auth.getUser();
+            // Fonte da verdade no banco (tabela super_admins); a UI só reflete — as RLS/Functions validam de novo.
+            const { data: isSuper } = user ? await supabase.rpc("is_super_admin") : { data: false };
 
-            if (!user || !SUPER_ADMIN_EMAILS.includes(user.email || "")) {
+            if (!user || isSuper !== true) {
                 toast({
                     title: "Acesso negado",
                     description: "Você não tem permissão para acessar esta página.",

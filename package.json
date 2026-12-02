@@ -13,7 +13,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node -e \"const fs=require('fs'),p=require('path'),{spawnSync}=require('child_process');const f=['tests/whatsapp','tests/rebrand'].flatMap(d=>fs.readdirSync(d).filter(n=>n.endsWith('.test.cjs')).map(n=>p.join(d,n)));process.exit(spawnSync(process.execPath,['--test',...f],{stdio:'inherit'}).status)\""
+    "test": "node -e \"const fs=require('fs'),p=require('path'),{spawnSync}=require('child_process');const f=['tests/whatsapp','tests/rebrand','tests/db'].flatMap(d=>fs.readdirSync(d).filter(n=>n.endsWith('.test.cjs')).map(n=>p.join(d,n)));process.exit(spawnSync(process.execPath,['--test',...f],{stdio:'inherit'}).status)\""
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -74,6 +74,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
     "@types/node": "^22.16.5",

@@ -9,8 +9,6 @@ const corsHeaders = {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const SUPER_ADMIN_EMAILS = ["jefferson22gs@gmail.com", "admin@syshair.com"];
-
 interface ActionRequest {
     action: string;
     salonId?: string;
@@ -41,7 +39,12 @@ serve(async (req) => {
         const token = authHeader.replace("Bearer ", "");
         const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
 
-        if (authError || !user || !SUPER_ADMIN_EMAILS.includes(user.email || "")) {
+        // Super admin = linha ativa em public.super_admins com este user_id (sem lista de e-mails no código).
+        const { data: admin, error: adminError } = user
+            ? await supabaseAdmin.from("super_admins").select("id").eq("user_id", user.id).is("revoked_at", null).maybeSingle()
+            : { data: null, error: null };
+
+        if (authError || adminError || !user || !admin) {
             return new Response(JSON.stringify({ error: "Acesso negado" }), {
                 status: 403,
                 headers: { ...corsHeaders, "Content-Type": "application/json" },

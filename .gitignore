@@ -45,3 +45,6 @@ MEMORIA_SISTEMA.md
 /syshair-main/
 # Pacote de rebranding (assets já copiados para rebrand-assets/ e public/brand/)
 /agenda-facil-365/
+
+# Agente: credenciais e temporários locais
+.claude/tmp/
