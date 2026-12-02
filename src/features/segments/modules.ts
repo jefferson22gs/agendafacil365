@@ -39,7 +39,7 @@ export const MODULES: ModuleDef[] = [
   { key: "avaliacoes", label: "Avaliações", description: "Notas e comentários de clientes.", status: "available", requires: ["agenda"], paths: ["/admin/reviews"] },
   { key: "galeria", label: "Galeria pública", description: "Portfólio e antes/depois públicos.", status: "available", requires: [], paths: ["/admin/gallery"] },
   // Novos (planejados nas fases 2 e 3). Não aparecem no menu até ficarem "available".
-  { key: "recursos", label: "Salas, equipamentos e recursos", description: "Agenda por sala, cadeira, box ou equipamento.", status: "planned", requires: ["agenda"], paths: [] },
+  { key: "recursos", label: "Salas, equipamentos e recursos", description: "Agenda por sala, cadeira, box ou equipamento.", status: "available", requires: ["agenda"], paths: ["/admin/resources"] },
   { key: "turmas", label: "Turmas e capacidade", description: "Aulas coletivas com vagas e reposição.", status: "planned", requires: ["agenda"], paths: [] },
   { key: "recepcao", label: "Recepção e fila", description: "Check-in, fila de atendimento e painel de chamadas.", status: "planned", requires: ["agenda"], paths: [] },
   { key: "crm", label: "CRM e funil", description: "Funil Kanban, tarefas, tags e linha do tempo.", status: "planned", requires: ["clientes"], paths: [] },
