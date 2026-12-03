@@ -44,6 +44,25 @@ export async function bookMultiService(client: unknown, input: MultiBookingInput
   return data;
 }
 
+export interface SlotHold { held: boolean; expiresAt: string | null; reason?: string }
+/**
+ * Segura o horário escolhido por alguns minutos (opt-in do salão). `null` = RPC ausente: segue sem reserva.
+ * Horário tomado lança com a mensagem amigável; qualquer outro erro também lança (quem chama decide).
+ */
+export async function holdSlot(client: unknown, input: Omit<MultiBookingInput, 'clientName' | 'clientPhone' | 'clientEmail' | 'notes'>): Promise<SlotHold | null> {
+  const { data, error } = await callRpc<{ held: boolean; expires_at?: string; reason?: string }>(client, 'hold_public_slot', {
+    p_salon_id: input.salonId, p_professional_id: input.professionalId, p_services: input.services.map((s) => s.id),
+    p_quantities: input.services.map((s) => s.quantity ?? 1), p_date: civil(input.date), p_start: input.start, p_key: input.requestKey,
+  });
+  if (isMissingRpc(error)) return null;
+  if (error) throw new Error(bookingMessage(error.message));
+  return { held: !!data?.held, expiresAt: data?.expires_at ?? null, reason: data?.reason };
+}
+/** Libera a reserva da chave (antes do caminho antigo de gravação). Nunca lança: falha só deixa expirar. */
+export async function releaseSlot(client: unknown, salonId: string, requestKey: string): Promise<void> {
+  try { await callRpc<boolean>(client, 'release_public_slot', { p_salon_id: salonId, p_key: requestKey }); } catch { /* expira sozinha */ }
+}
+
 /** Mensagens do servidor traduzidas para o cliente final (sem detalhes técnicos). */
 export function bookingMessage(code: string | undefined): string {
   if (!code) return 'Não foi possível concluir o agendamento.';

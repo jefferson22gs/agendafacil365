@@ -1,17 +1,17 @@
 # HANDOFF — como continuar
 
-**Atualizado:** 02/12/2026, após a entrega da lista de espera inteligente.
+**Atualizado:** 02/12/2026, após a entrega da reserva temporária.
 
 ## Estado
-- Branch `feat/multissegmento`. Último commit = entrega da lista de espera (ver `git log -1`). Árvore limpa exceto `.claude/` (arquivos do agente, ignorar).
-- Testes: `npm test` 370/370 · `npx playwright test` 62/62 · `tsc` ok · `training:check` ok · `npm run build` ok.
-- Migrations novas (não aplicadas em nenhum banco real), nesta ordem: `20261202000100` … `0900`, `20261202001000` (turmas), `20261202001100` (recepção), `20261202001200` (lista de espera).
+- Branch `feat/multissegmento`. Último commit = entrega da reserva temporária (ver `git log -1`). Árvore limpa exceto `.claude/` (arquivos do agente, ignorar).
+- Testes: `npm test` 380/380 · `npx playwright test` 66/66 · `tsc` ok · `training:check` ok · `npm run build` ok.
+- Migrations novas (não aplicadas em nenhum banco real), nesta ordem: `20261202000100` … `0900`, `20261202001000` (turmas), `20261202001100` (recepção), `20261202001200` (lista de espera), `20261202001300` (reserva temporária; renomeia `book_public_appointment` para `book_public_appointment_base` e recria os envelopes de grade com `filter_slots_by_holds` por fora).
 
 ## Última tarefa concluída
-Lista de espera inteligente: `supabase/migrations/20261202001200_waitlist_offers.sql` (tabela `waitlist_offers`; RPCs `waitlist_overview`, `offer_waitlist_slot`, `respond_waitlist_offer`, `set_waitlist_auto_offer`; trigger `appointments_waitlist_offer` só com `feature_flags waitlist.auto_offer` ligado), novo módulo `lista_espera` (sugerido em todos os segmentos via `base`/`health`; legado já recebe por ser available), tela `src/pages/admin/Waitlist.tsx` (reaproveita `RealWaitlistManager`), demo `src/features/training/demo/waitlist.ts`, tour/artigo `waitlist-offers`, `tests/db/waitlist-offers.test.cjs` (9), `tests/e2e/segments/waitlist.spec.ts`. Nenhuma mensagem é enviada: a oferta é registro para a equipe avisar o cliente.
+Reserva temporária: `supabase/migrations/20261202001300_slot_holds.sql` (tabela `slot_holds`; `hold_public_slot`, `release_public_slot`, `set_slot_hold`; cadeia de grade agora `filter_slots_by_holds` → groups → blocks → resource → base; `book_public_appointment` consome a reserva da chave), `src/features/agenda/useSlotHold.ts` + `holdSlot`/`releaseSlot` em `multiBooking.ts`, integração em `BookingFlow.tsx` e `PublicSalon.tsx` (caminho antigo libera antes de gravar), interruptor `SlotHoldSetting` em Configurações → Agendamento, artigo `slot-hold`, `tests/db/slot-holds.test.cjs` (9), `tests/e2e/segments/slot-hold.spec.ts`.
 
 ## Próxima tarefa exata
-`NEXT_TASKS.md` item 3 — **Reserva temporária com expiração**: segurar o horário por N minutos durante o checkout público. Começar por: ler `book_public_appointment` em `supabase/migrations/20261202000400_appointment_items.sql` e a cadeia `get_available_time_slots` → `filter_slots_by_*` (0700–1000); criar `supabase/migrations/20261202001300_slot_holds.sql` (tabela `slot_holds` com `expires_at`, RPC `hold_public_slot` idempotente por chave, novo envelope que remove horários segurados por outra chave, `book_public_appointment` consumindo o hold) + `tests/db/slot-holds.test.cjs`. Manter o mesmo contrato público das RPCs de grade.
+`NEXT_TASKS.md` item 4 — **CRM 2.0**: tags, tarefas, linha do tempo unificada, funil Kanban configurável, dependentes/responsáveis. Começar por: ler o cadastro legado (`src/pages/admin/Clients.tsx`, tabela `clients` em `src/integrations/supabase/types.ts`, migrations que criam `clients`/tags se houver) e o módulo `crm`/`clientes` em `modules.ts`; fatiar em entregas pequenas, começando por `supabase/migrations/20261202001400_crm_tags_tasks.sql` (tags por salão + vínculo cliente-tag + tarefas com responsável e prazo, RLS por `salon_staff_can_read`/`tenant_can_manage` e módulo) + `tests/db/crm.test.cjs`.
 
 ## Como validar
 Ver `CLAUDE.md`. Cada migration nova entra na lista de `setup()` dos testes de banco que dependem dela (ex.: `tests/db/reception.test.cjs` aplica todas até 1100).

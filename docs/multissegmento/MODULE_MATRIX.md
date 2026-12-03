@@ -13,7 +13,7 @@ Status conforme `ACCEPTANCE_CRITERIA.md`. "Legado" = já existia antes da missã
 | A4 | Agenda: salas/equipamentos/recursos, capacidade, higienização | TESTADO | `resources.test.cjs`, E2E `/admin/resources` |
 | A5 | Agenda: bloqueios (feriado, férias, folga, manutenção) | TESTADO | `resources.test.cjs` (5 de bloqueio), E2E `/admin/blocks` |
 | A6 | Agenda: turmas com vagas e recorrência semanal | TESTADO | `group-sessions.test.cjs` (7), E2E `/admin/groups` |
-| A7 | Agenda: reserva temporária com expiração | PENDENTE | — |
+| A7 | Agenda: reserva temporária com expiração | TESTADO | `slot-holds.test.cjs` (9), unitário `holdSlot`, E2E página pública + configuração; opt-in por salão (`agenda.slot_hold`), 10 min, some da grade de todos os canais |
 | A8 | Agenda: lista de espera inteligente (oferta de vaga com prazo) | TESTADO | `waitlist-offers.test.cjs` (9), E2E `/admin/waitlist`; sem envio de mensagem (registro para a equipe avisar); automático opt-in por salão |
 | A9 | Agenda: preparação/deslocamento por serviço; serviços simultâneos | PENDENTE | higienização só por recurso |
 | A10 | Agenda: visão por recurso/profissional/unidade (calendário) | PENDENTE | calendário legado por profissional |

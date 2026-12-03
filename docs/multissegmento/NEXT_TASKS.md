@@ -4,7 +4,7 @@ Pegue sempre a primeira não concluída. Cada item: migration + RPC + tela + dem
 
 1. ~~Recepção e check-in~~ — FEITO (`20261202001100`). Restante: totem/QR do cliente.
 2. ~~Lista de espera inteligente~~ — FEITO (`20261202001200`). Restante: envio da oferta por WhatsApp e link de aceite pelo cliente (depende do motor de automações e de consentimento).
-3. **Reserva temporária com expiração** (segurar horário por N minutos durante o checkout público).
+3. ~~Reserva temporária com expiração~~ — FEITO (`20261202001300`). Restante: reserva no fluxo do WhatsApp; prazo configurável.
 4. **CRM 2.0** — tags, tarefas, linha do tempo unificada, funil Kanban configurável, dependentes/responsáveis.
 5. **Formulários dinâmicos** (construtor versionado, envio por link seguro, registro de aceite).
 6. **Orçamentos → contratos → ordens de serviço** (itens, versões, aprovação por link, conversão em agendamento/OS).

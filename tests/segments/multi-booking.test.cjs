@@ -29,3 +29,18 @@ test('reserva: mensagens amigáveis, sem detalhe técnico', async () => {
   assert.equal(ok.id, 'x');
   assert.match(m.newBookingKey(), /^web_[0-9a-f]{32}$/);
 });
+
+test('reserva temporária: envia dia civil e chave; RPC ausente = null; ocupado vira mensagem; liberar nunca lança', async () => {
+  const input = { salonId: 's', professionalId: null, services: [{ id: 'a' }, { id: 'b', quantity: 2 }], date: new Date(2026, 11, 31, 23, 30), start: '10:00', requestKey: 'web_k' };
+  const rpc = async (name, args) => {
+    assert.equal(name, 'hold_public_slot');
+    assert.deepEqual({ ...args, p_services: [...args.p_services], p_quantities: [...args.p_quantities] },
+      { p_salon_id: 's', p_professional_id: null, p_services: ['a', 'b'], p_quantities: [1, 2], p_date: '2026-12-31', p_start: '10:00', p_key: 'web_k' });
+    return { data: { held: true, expires_at: 'x' }, error: null };
+  };
+  assert.deepEqual({ ...await m.holdSlot({ rpc }, input) }, { held: true, expiresAt: 'x', reason: undefined });
+  assert.equal(await m.holdSlot({ rpc: async () => ({ data: null, error: { code: 'PGRST202' } }) }, input), null);
+  await assert.rejects(m.holdSlot({ rpc: async () => ({ data: null, error: { message: 'slot_unavailable' } }) }, input), /acabou de ser ocupado/);
+  assert.equal((await m.holdSlot({ rpc: async () => ({ data: { held: false, reason: 'disabled' }, error: null }) }, input)).held, false);
+  await m.releaseSlot({ rpc: async () => { throw new Error('rede'); } }, 's', 'web_k');
+});

@@ -45,6 +45,7 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { format, isBefore, startOfDay } from "date-fns";
 import { bookMultiService, multiServiceSlots, newBookingKey } from "@/features/agenda/multiBooking";
+import { useSlotHold } from "@/features/agenda/useSlotHold";
 import { ptBR } from "date-fns/locale";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
@@ -213,6 +214,7 @@ const PublicSalon = () => {
   const [submitting, setSubmitting] = useState(false);
   // Chave estável por tentativa de reserva: duplo clique ou reenvio não cria dois agendamentos.
   const [bookingKey] = useState(newBookingKey);
+  const slotHold = useSlotHold(supabase, salon?.id, bookingKey);
   // Segredo do link do agendamento: vincula o aparelho inscrito ao horário (lembrete/avaliação por push).
   const [bookedToken, setBookedToken] = useState<string | null>(null);
   // Status real devolvido pelo banco (confirmação automática do salão vira 'confirmed' no INSERT).
@@ -433,6 +435,20 @@ const PublicSalon = () => {
   };
 
   const cartServices = cart.filter(c => c.type === 'service');
+  // Escolher horário tenta segurá-lo (salões com reserva temporária ligada); ocupado = some da grade.
+  const chooseTime = async (time: string) => {
+    setSelectedTime(time);
+    if (!selectedDate || cartServices.length === 0) return;
+    const r = await slotHold.pick({
+      professionalId: selectedProfessional === "any" || !selectedProfessional ? null : selectedProfessional,
+      services: cartServices.map(s => ({ id: s.id, quantity: s.quantity || 1 })), date: selectedDate, start: time,
+    });
+    if (!r.ok) {
+      toast.error(r.message);
+      setSelectedTime(t => (t === time ? "" : t));
+      setAvailableSlots(s => s.filter(x => x !== time));
+    }
+  };
   const cartProducts = cart.filter(c => c.type === 'product');
   const cartPackages = cart.filter(c => c.type === 'package');
   const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -833,6 +849,7 @@ const PublicSalon = () => {
         clientName: clientName.trim(), clientPhone: clientPhone.trim(), clientEmail: clientEmail.trim().toLowerCase(),
         notes: notesArray.length > 0 ? notesArray.join(' | ') : null, requestKey: bookingKey,
       }) : null;
+      if (!multi) await slotHold.release(); // caminho antigo não conhece a reserva: libera a própria antes de gravar
 
       const { data: appointmentData, error } = multi ? { data: multi, error: null } : await supabase
         .from('appointments')
@@ -1722,7 +1739,7 @@ const PublicSalon = () => {
                           type="button"
                           key={slot}
                           aria-pressed={selectedTime === slot}
-                          onClick={() => setSelectedTime(slot)}
+                          onClick={() => void chooseTime(slot)}
                           className="py-3 px-2 rounded-lg text-sm font-medium transition-all"
                           style={{
                             backgroundColor: selectedTime === slot ? primaryColor : 'hsl(var(--secondary))',
@@ -1733,6 +1750,9 @@ const PublicSalon = () => {
                         </button>
                       ))}
                     </div>
+                  )}
+                  {slotHold.hold?.held && selectedTime && (
+                    <p className="mt-3 text-sm text-muted-foreground" role="status">Horário das {selectedTime} reservado para você por 10 minutos.</p>
                   )}
                 </div>
               )}

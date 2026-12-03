@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { format, addDays, isBefore, startOfDay } from "date-fns";
 import { bookMultiService, multiServiceSlots, needsMultiGrid, newBookingKey } from "@/features/agenda/multiBooking";
+import { useSlotHold } from "@/features/agenda/useSlotHold";
 import { supabase } from "@/integrations/supabase/client";
 import { ptBR } from "date-fns/locale";
 
@@ -159,6 +160,21 @@ const BookingFlow = () => {
 
   const [submitting, setSubmitting] = useState(false);
   const [bookingKey] = useState(newBookingKey);
+  const slotHold = useSlotHold(supabase, salon?.id, bookingKey);
+  // Escolher horário tenta segurá-lo (salões com reserva temporária ligada); ocupado = some da grade.
+  const chooseTime = async (time: string) => {
+    setSelectedTime(time);
+    if (!selectedDate) return;
+    const r = await slotHold.pick({
+      professionalId: selectedProfessional === "any" || !selectedProfessional ? null : selectedProfessional,
+      services: selectedServices.map(i => ({ id: i.service.id, quantity: i.quantity })), date: selectedDate, start: time,
+    });
+    if (!r.ok) {
+      toast.error(r.message);
+      setSelectedTime(t => (t === time ? "" : t));
+      setAvailableSlots(s => s.filter(x => x !== time));
+    }
+  };
 
   const steps = [
     { number: 1, label: "Serviço", icon: Scissors },
@@ -304,6 +320,7 @@ const BookingFlow = () => {
         services: cart, date: selectedDate, start: selectedTime, clientName: clientName.trim(), clientPhone: clientPhone.trim(),
         clientEmail: clientEmail.trim() || null, notes: null, requestKey: bookingKey,
       }) : null;
+      if (!multi) await slotHold.release(); // caminho antigo não conhece a reserva: libera a própria antes de gravar
       const appointmentData = multi ?? await createAppointment({
         serviceId: firstService.service.id,
         professionalId: finalProfessionalId!,
@@ -921,7 +938,7 @@ const BookingFlow = () => {
                           type="button"
                           key={time}
                           aria-pressed={selectedTime === time}
-                          onClick={() => setSelectedTime(time)}
+                          onClick={() => void chooseTime(time)}
                           className={`
                             py-3 rounded-lg font-medium transition-all
                             ${selectedTime === time 
@@ -934,6 +951,9 @@ const BookingFlow = () => {
                         </button>
                       ))}
                     </div>
+                  )}
+                  {slotHold.hold?.held && selectedTime && (
+                    <p className="mt-3 text-sm text-muted-foreground" role="status">Horário das {selectedTime} reservado para você por 10 minutos.</p>
                   )}
                 </div>
               )}

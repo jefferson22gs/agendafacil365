@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PaymentSettingsCard } from "@/components/whatsapp/PaymentSettingsCard";
+import { SlotHoldSetting } from "@/components/admin/SlotHoldSetting";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -555,6 +556,7 @@ const SalonSettings = () => {
                   />
                 </div>
               </div>
+              <SlotHoldSetting salonId={salon.id || undefined} />
             </CardContent>
           </Card>
         )}

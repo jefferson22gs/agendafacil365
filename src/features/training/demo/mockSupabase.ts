@@ -243,6 +243,10 @@ async function rpc(name: string, args: Record<string, unknown> = {}) {
   else if (name === "get_my_ai_usage") data = [{ salon_id: args.p_salon_id ?? null, requests: 42, tokens: 18350, limit_requests: 500, limit_tokens: null, blocked: false, by_feature: { chatbot: 35, texto: 5, legenda: 2 } }];
   else if (name.includes("time_slots") || name === "get_available_slots_multi" || name === "reschedule_slots_by_token") data = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"];
   // Reserva multi-serviço: responde "RPC ausente" para o app usar o caminho já simulado (insert em memória).
+  // Reserva temporária: interruptor do painel em memória; a página pública da demo segura sempre (sem efeito na grade fixa).
+  else if (name === "set_slot_hold") { const s = ((db.slot_hold_settings ??= [{ id: "x", enabled: false }])[0]); if (typeof args.p_enabled === "boolean") s.enabled = args.p_enabled; persist(); data = s.enabled; }
+  else if (name === "hold_public_slot") data = { held: true, expires_at: new Date(Date.now() + 600_000).toISOString(), minutes: 10 };
+  else if (name === "release_public_slot") data = true;
   else if (name === "book_public_appointment") return { data: null, error: { code: "PGRST202", message: "demo" }, count: null, status: 404, statusText: "Not Found" };
   else if (name.startsWith("push_")) data = pushDemoRpc(name, args);
   else if (name === "whatsapp_import_contacts") {
