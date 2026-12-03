@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { CalendarCheck, CheckCircle2, ClipboardList, ConciergeBell, Hourglass, ListChecks, Tag, UserPlus } from "lucide-react";
+import { CalendarCheck, CheckCircle2, ClipboardList, ConciergeBell, Hourglass, ListChecks, PhoneOff, Tag, UserPlus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ const KIND: Record<string, { icon: LucideIcon; label: string }> = {
   task_done: { icon: CheckCircle2, label: "Tarefa" },
   tag: { icon: Tag, label: "Etiqueta" },
   client_created: { icon: UserPlus, label: "Cadastro" },
+  phone_ambiguous: { icon: PhoneOff, label: "Conferência necessária" },
 };
 const STATUS: Record<string, string> = {
   pending: "Pendente", confirmed: "Confirmado", completed: "Concluído", cancelled: "Cancelado", no_show: "Não compareceu",

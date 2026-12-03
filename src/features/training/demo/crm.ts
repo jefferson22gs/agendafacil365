@@ -3,16 +3,22 @@
 import { SALON_ID, type DemoDb, type DemoRow } from "./fixtures";
 
 type R = { data: unknown; error: { message: string } | null };
-const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "").slice(-11);
+// Mesma chave de produção (portal_phone_key): só dígitos, sem zeros à esquerda e sem DDI 55.
+const digits = (v: unknown) => {
+  const d = String(v ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  return (d.length === 12 || d.length === 13) && d.startsWith("55") ? d.slice(2) : d;
+};
 
 export function crmDemoRpc(db: DemoDb, name: string, args: Record<string, unknown>): R | null {
   if (name !== "crm_client_timeline") return null;
   if (args.p_salon !== SALON_ID) return { data: null, error: { message: "forbidden" } };
   const c = (db.clients ?? []).find((x) => x.id === args.p_client && x.salon_id === SALON_ID);
   if (!c) return { data: null, error: { message: "client_not_found" } };
-  const phone = digits(c.phone);
+  const key = digits(c.phone);
+  const owners = (db.clients ?? []).filter((x) => x.salon_id === SALON_ID && digits(x.phone) === key).length;
+  const phone = /^[1-9]\d{9,10}$/.test(key) && owners === 1 ? key : ""; // telefone compartilhado: não associa
   const mine = (r: DemoRow, idKey = "client_id", phoneKey = "client_phone") =>
-    r[idKey] === c.id || (!r[idKey] && phone.length >= 10 && digits(r[phoneKey]) === phone);
+    r[idKey] === c.id || (!r[idKey] && !!phone && digits(r[phoneKey]) === phone);
   const nameOf = (t: string, id: unknown) => (db[t] ?? []).find((x) => x.id === id)?.name as string | undefined;
   const br = (d: unknown) => String(d ?? "").split("-").reverse().join("/");
   const ev: { occurred_at: string; kind: string; title: string; detail: string | null; status: string | null; ref_id: string | null }[] = [];

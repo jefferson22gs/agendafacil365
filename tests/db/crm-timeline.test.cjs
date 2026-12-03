@@ -1,6 +1,10 @@
 // CRM — linha do tempo do cliente (20261202001500). Rodar: node --test tests/db/crm-timeline.test.cjs
 const test = require('node:test'), assert = require('node:assert/strict');
-const { createDb } = require('./harness.cjs');
+const fs = require('node:fs'), path = require('node:path');
+const { createDb, root } = require('./harness.cjs');
+// Mesma normalização de telefone de produção (20261112000100_client_portal.sql), extraída do arquivo.
+const PHONE_KEY = (() => { const s = fs.readFileSync(path.join(root, 'supabase/migrations/20261112000100_client_portal.sql'), 'utf8');
+  const i = s.indexOf('CREATE OR REPLACE FUNCTION public.portal_phone_key'); return s.slice(i, s.indexOf('$;', i) + 3); })();
 
 const OWNER = 'aaaaaaaa-0000-0000-0000-000000000001', OTHER = 'bbbbbbbb-0000-0000-0000-000000000002', PRO_USER = 'cccccccc-0000-0000-0000-000000000003';
 const CLIENT_USER = 'dddddddd-0000-0000-0000-000000000004';
@@ -36,7 +40,7 @@ INSERT INTO public.clients(id, salon_id, name, phone, created_at) VALUES
   ('${JOAO_B}', '${SALON_B}', 'João', '(11) 98888-0000', '2026-01-01');`;
 
 async function setup() {
-  const db = await createDb(LEGACY);
+  const db = await createDb(LEGACY + PHONE_KEY);
   for (const [id, e] of [[OWNER, 'a@a.com'], [OTHER, 'b@b.com'], [PRO_USER, 'p@a.com'], [CLIENT_USER, 'c@a.com']]) await db.addUser(id, e);
   for (const f of ['20261009000800_whatsapp_booking_domain.sql', '20261202000100_super_admin_by_table.sql', '20261202000200_multisegment_core.sql',
     '20261202000300_multisegment_seed.sql', '20261202000400_appointment_items.sql', '20261202000500_reschedule_preserves_duration.sql',
@@ -96,4 +100,21 @@ test('telefone curto ou vazio não puxa agendamentos de outros pelo telefone', a
   await db.query(`UPDATE public.clients SET phone='123' WHERE id=$1`, [MARIA]);
   const rows = await timeline(db, OWNER);
   assert.equal(rows.filter((r) => r.kind === 'appointment').length, 1, 'só o vinculado por client_id');
+});
+
+test('telefone compartilhado por dois clientes: nada antigo é associado e o histórico pede conferência', async () => {
+  const db = await setup();
+  await db.query(`UPDATE public.clients SET phone='+55 (11) 98888-0000' WHERE id=$1`, [JOSE]); // José passa a usar o mesmo número
+  const rows = await timeline(db, OWNER);
+  assert.equal(rows.filter((r) => r.kind === 'appointment').length, 1, 'só o vinculado por client_id');
+  const warn = rows.find((r) => r.kind === 'phone_ambiguous');
+  assert(warn, 'aviso de conferência');
+  assert.match(warn.detail, /^1 registro/);
+});
+
+test('DDI 55, zeros e máscara não impedem o vínculo inequívoco; outro salão nunca entra', async () => {
+  const db = await setup();
+  const rows = await timeline(db, OWNER);
+  assert(rows.some((r) => r.kind === 'appointment' && r.detail.startsWith('10/02/2026')), '+55 11 98888-0000 = (11) 98888-0000');
+  assert(!rows.some((r) => r.kind === 'phone_ambiguous'), 'João do outro salão tem o mesmo número, mas não conta');
 });
