@@ -1,0 +1,25 @@
+# PROGRESS
+
+Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). Só local: sem push, deploy ou migration remota.
+
+| Data | Commit | Entrega | Testes | Migrations |
+|---|---|---|---|---|
+| 02/12 | `d2bfc04` | Fase 0: super admin pela tabela, remoção de JWT antigo, harness PGlite, diagnóstico | 288/288 | 0100 |
+| 02/12 | `a3aafbd` | Núcleo: catálogo 25 segmentos/7 famílias/34 módulos, perfil do tenant, menu dinâmico | 311/311 | 0200, 0300 |
+| 02/12 | `3b09dd4` | Onboarding por segmento, demo, treinamento | 311 + E2E 50/50 | — |
+| 02/12 | `b9a0703` | Grade de 1 serviço só no servidor | 313/313 | — |
+| 02/12 | `dd0bb6a` | Vários serviços: duração somada, itens, reserva atômica | 325 + E2E 52 | 0400 |
+| 02/12 | `ead3f88` | Remarcação preservando duração e validando grade | 330 | 0500 |
+| 02/12 | `7072425` | Trava de escrita por módulo | 336 | 0600 |
+| 02/12 | `a0dbc5e` | Salas, equipamentos, recursos | 342 + E2E 54 | 0700 |
+| 02/12 | `8d96d7e` | Recursos para todos os serviços do agendamento | 343 | 0800 |
+| 02/12 | `e7892a8` | Bloqueios: feriados, férias, folgas, manutenção | 348 + E2E 56 | 0900 |
+| 02/12 | `2500f15` | Docs de progresso | — | — |
+| 02/12 | `29b7dbe` | **Turmas com vagas e recorrência semanal** (`/admin/groups`) | 355 + E2E 58 | 1000 |
+| 02/12 | (este) | Memória persistente: 12 docs + `CLAUDE.md` + matriz gerada | — | — |
+
+## Auditoria de retomada (02/12, 22 h)
+Conferido no checkout: branch `feat/multissegmento`, HEAD `2500f15`, árvore limpa (só `.claude/`), 9 migrations `202612020001..0900`, 348/348 antes desta retomada. Fluxos reauditados por teste executado: motor de segmentos, onboarding, menu/terminologia, trava de módulo, super admin, agenda (1 e vários serviços), remarcação, recursos, bloqueios — todos verdes na suíte completa.
+
+## Estado por área
+Ver `MODULE_MATRIX.md` (módulos), `SEGMENT_MATRIX.md` (25 × 21), `SECURITY_MATRIX.md`, `TEST_MATRIX.md`. Nenhum segmento concluído pelos critérios de `ACCEPTANCE_CRITERIA.md`.

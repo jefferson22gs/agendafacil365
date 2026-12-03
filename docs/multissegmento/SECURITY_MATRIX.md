@@ -1,0 +1,23 @@
+# SECURITY_MATRIX
+
+Detalhes e evidências do diagnóstico em `RELATORIO_SEGURANCA.md`.
+
+| Item | Status | Evidência / ação |
+|---|---|---|
+| Repositório público com chaves antigas e ~2.131 contatos no histórico | BLOQUEADO (dono) | tornar privado; reescrita de histórico é irreversível e exige autorização |
+| Credenciais coladas no chat desta conversa (GitHub, Supabase, Meta) | BLOQUEADO (dono) | revogar e emitir novas fora do chat; arquivo local apagado |
+| Chaves antigas Google/Groq/OpenAI/Mercado Pago/Meta no histórico | BLOQUEADO (dono) | revogar nos consoles |
+| Scripts com JWT do projeto Supabase antigo | TESTADO (removidos do HEAD) | commit `d2bfc04`; continuam no histórico |
+| Super admin por e-mail fixo | TESTADO (corrigido localmente) | `20261202000100`; aguarda aplicação |
+| Isolamento entre salões nas tabelas novas | TESTADO | testes "outro dono/anônimo" em todos os `tests/db/*` novos |
+| Módulo desligado não grava pela API | TESTADO | `module_guard_*` |
+| Promoções desligadas em saúde (inclusive segmento secundário) | TESTADO | SQL e TS |
+| Agenda: anônimo/bot não burla grade, bloqueio ou turma | TESTADO | triggers + testes |
+| Webhook Mercado Pago sem HMAC | PENDENTE | mitigado por reconsulta à API |
+| Buckets públicos `gallery`/`status-media` (não usar para dado clínico) | PENDENTE | limite de tamanho em `status-media`; módulos clínicos usarão bucket privado |
+| MFA para perfis privilegiados | PENDENTE | |
+| Auditoria de leitura/alteração (prontuário) | PENDENTE / BLOQUEADO (regulatório) | |
+| RBAC granular | PENDENTE | |
+| Backups e teste de restauração | BLOQUEADO | sem acesso de gerenciamento ao projeto |
+| Prova de concorrência multi-conexão | BLOQUEADO | sem Postgres real local |
+| Conformidade por conselho (CFO, CFM, CFP, COFFITO, CFN, CFMV) e LGPD saúde | BLOQUEADO (especialista) | nenhuma declaração de conformidade feita |
