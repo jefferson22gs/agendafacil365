@@ -16,3 +16,15 @@ Pegue sempre a primeira não concluída. Cada item: migration + RPC + tela + dem
 12. Especializações por segmento (pets e veículos primeiro: não clínicos), dashboards por segmento, WhatsApp/IA por segmento, Super Admin 2.0, landing/SEO, demos dos 24.
 
 Pendências da agenda que não bloqueiam a fila: turma com recurso (A11), preparação/deslocamento por serviço (A9), calendário por recurso/unidade (A10), vários serviços pelo WhatsApp (A13), prova multi-conexão (B6).
+
+## Operação Master (prompt do dono, 03/12) — itens novos ou reforçados
+Mesma missão, sem reduzir escopo. Além da fila acima:
+- Lista de espera: envio da oferta por WhatsApp (via outbox, com consentimento), aceite por link seguro e pelo WhatsApp.
+- Reserva temporária no chatbot; limites por sessão.
+- Agenda: recorrências de agendamento individual, serviços simultâneos/sequenciais, deslocamento, prova de concorrência.
+- Módulos universais 1–58 do prompt (inclui campos personalizados, multiunidades, MFA, auditoria, BI, portal do cliente, integrações fiscais).
+- Matriz 25 segmentos × 24 critérios (adicionar Relatórios, Testes, Segurança, Homologação ao gerador `scripts/gen-segment-matrix.cjs`).
+- Motor de automações com outbox/filas/idempotência + Minha Rotina com rotinas por segmento (não reutilizar o mesmo template).
+- Super Admin com as 25 abas; suporte com acesso temporário auditável.
+- Landing pages e demos dos 24 segmentos; treinamento por segmento e por perfil.
+- Plano de rotação de credenciais (sem executar) e ambiente de homologação separado.

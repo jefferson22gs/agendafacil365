@@ -4,7 +4,7 @@ Resultados reais da última execução (02/12/2026, após a entrega da reserva t
 
 | Suíte | Comando | Resultado |
 |---|---|---|
-| Unitários + banco (PGlite) | `npm test` | **380/380** |
+| Unitários + banco (PGlite) | `npm test` | **385/385** |
 | E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **66/66** |
 | Tipos | `npx tsc -p tsconfig.app.json --noEmit` | sem erros |
 | Treinamento | `npm run training:check` | verde |
@@ -22,6 +22,7 @@ Resultados reais da última execução (02/12/2026, após a entrega da reserva t
 | `tests/db/group-sessions.test.cjs` | 7 | série atômica, ocupação em todos os canais, vagas, segurança |
 | `tests/db/reception.test.cjs` | 6 | etapas, reflexo no status legado, idempotência, fila, painel com iniciais, permissões, módulo |
 | `tests/db/waitlist-offers.test.cjs` | 9 | ordem por prioridade/antiguidade, compatibilidade com grade oficial, aceite idempotente sem duplo agendamento, recusa→próximo, expiração, automático opt-in, isolamento, módulo |
+| `tests/db/crm.test.cjs` | 5 | etiquetas (dono cria, equipe aplica), tarefas (responsável da equipe, carimbo de conclusão, só dono apaga), isolamento, módulo |
 | `tests/db/slot-holds.test.cjs` | 9 | desligado não muda a grade, horário segurado some (1/vários serviços, "qualquer"), outra chave não reserva, consumo pela reserva pública, caminho antigo libera antes, expiração, equipe não bloqueada, limite por salão, só dono configura |
 
 ## E2E
