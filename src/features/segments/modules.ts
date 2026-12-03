@@ -42,6 +42,7 @@ export const MODULES: ModuleDef[] = [
   { key: "recursos", label: "Salas, equipamentos e recursos", description: "Agenda por sala, cadeira, box ou equipamento.", status: "available", requires: ["agenda"], paths: ["/admin/resources"] },
   { key: "turmas", label: "Turmas e capacidade", description: "Aulas coletivas com vagas e reposição.", status: "available", requires: ["agenda", "clientes"], paths: ["/admin/groups"] },
   { key: "recepcao", label: "Recepção e fila", description: "Check-in, fila de atendimento e painel de chamadas.", status: "available", requires: ["agenda"], paths: ["/admin/reception"] },
+  { key: "lista_espera", label: "Lista de espera inteligente", description: "Oferece horários cancelados a quem espera, com prazo de resposta.", status: "available", requires: ["agenda", "clientes"], paths: ["/admin/waitlist"] },
   { key: "crm", label: "CRM e funil", description: "Funil Kanban, tarefas, tags e linha do tempo.", status: "planned", requires: ["clientes"], paths: [] },
   { key: "formularios", label: "Formulários", description: "Construtor de formulários e anamneses.", status: "planned", requires: ["clientes"], paths: [] },
   { key: "documentos", label: "Documentos", description: "Modelos, termos, recibos e assinatura.", status: "planned", requires: ["clientes"], paths: [] },

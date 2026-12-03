@@ -12,7 +12,7 @@ Abaixo, o que já existe no sistema (legado, verificado no código) e o que a mi
 | Relatórios e alertas ao dono (Insights) | LEGADO | `insights-reports` (cron 15 min) |
 | Push ao dono/cliente por evento | LEGADO | `push_outbox` + `send-push-notification` |
 | Bloqueio/turma/recurso refletindo na agenda de todos os canais | TESTADO (novo) | triggers e grade oficial |
-| Lista de espera oferece vaga liberada | PENDENTE | |
+| Lista de espera oferece vaga liberada | TESTADO (sem envio) | `20261202001200`: oferta registrada com prazo, recusa/expiração passam ao próximo; automático ao cancelar opt-in por salão (`feature_flags waitlist.auto_offer`). Envio por WhatsApp e aceite pelo cliente via link: PENDENTE |
 | Cobranças, parcelas, mensalidades | PENDENTE | depende do Financeiro 2.0 |
 | Orçamentos/documentos pendentes, OS, estoque baixo, validade | PENDENTE | dependem dos módulos |
 | Rotinas diária/semanal/mensal (Minha Rotina) | PENDENTE | |

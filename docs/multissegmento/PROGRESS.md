@@ -18,6 +18,7 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 | 02/12 | `29b7dbe` | **Turmas com vagas e recorrência semanal** (`/admin/groups`) | 355 + E2E 58 | 1000 |
 | 02/12 | `08aacca` | Memória persistente: 12 docs + `CLAUDE.md` + matriz gerada | — | — |
 | 02/12 | `9a10398` | **Recepção e check-in**: fila do dia, etapas, tempo de espera/atraso, painel de chamada com iniciais (`/admin/reception`) | 361 + E2E 60 | 1100 |
+| 02/12 | (este) | **Lista de espera inteligente**: vaga cancelada oferecida ao próximo compatível (prioridade, antiguidade, grade oficial), prazo de resposta, aceite cria agendamento, recusa/expiração passam adiante, automático opt-in (`/admin/waitlist`) | 370 + E2E 62 | 1200 |
 
 ## Auditoria de retomada (02/12, 22 h)
 Conferido no checkout: branch `feat/multissegmento`, HEAD `2500f15`, árvore limpa (só `.claude/`), 9 migrations `202612020001..0900`, 348/348 antes desta retomada. Fluxos reauditados por teste executado: motor de segmentos, onboarding, menu/terminologia, trava de módulo, super admin, agenda (1 e vários serviços), remarcação, recursos, bloqueios — todos verdes na suíte completa.

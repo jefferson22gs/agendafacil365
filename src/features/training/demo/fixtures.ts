@@ -215,7 +215,8 @@ export function createFixtures(now = new Date()): DemoDb {
     })),
     waitlist: [[5, 3, 2, "waiting"], [8, 0, 0, "waiting"], [11, 4, 3, "notified"], [16, 1, 1, "waiting"]].map(([c, s, p, status], i) => ({
       id: uid(700 + i), salon_id: SALON_ID, client_id: clients[c as number].id, client_name: clients[c as number].name, client_phone: clients[c as number].phone,
-      service_id: services[s as number].id, professional_id: professionals[p as number].id, preferred_date: ymd(addDays(today, 1 + i)), preferred_time: null,
+      // A 2ª entrada aceita qualquer profissional e data (candidata a toda vaga liberada na demo da lista de espera).
+      service_id: services[s as number].id, professional_id: i === 1 ? null : professionals[p as number].id, preferred_date: i === 1 ? null : ymd(addDays(today, 1 + i)), preferred_time: null,
       notes: i === 0 ? "Pode ser qualquer horário à tarde." : null, status, priority: 4 - i, created_at: addDays(today, -i - 1).toISOString(),
     })),
     goals: [["revenue", "Faturamento do mês", 15000], ["appointments", "Atendimentos do mês", 180], ["new_clients", "Novos clientes", 10]].map(([type, name, target_value], i) => ({

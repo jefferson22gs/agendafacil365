@@ -13,6 +13,7 @@ Detalhes e evidências do diagnóstico em `RELATORIO_SEGURANCA.md`.
 | Módulo desligado não grava pela API | TESTADO | `module_guard_*` |
 | Promoções desligadas em saúde (inclusive segmento secundário) | TESTADO | SQL e TS |
 | Agenda: anônimo/bot não burla grade, bloqueio ou turma | TESTADO | triggers + testes |
+| Lista de espera: oferta/aceite só pela equipe do salão, horário revalidado na grade oficial, escrita direta bloqueada, falha da oferta automática não impede cancelamento | TESTADO | `waitlist-offers.test.cjs` |
 | Webhook Mercado Pago sem HMAC | PENDENTE | mitigado por reconsulta à API |
 | Buckets públicos `gallery`/`status-media` (não usar para dado clínico) | PENDENTE | limite de tamanho em `status-media`; módulos clínicos usarão bucket privado |
 | MFA para perfis privilegiados | PENDENTE | |

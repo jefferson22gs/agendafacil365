@@ -3,7 +3,7 @@
 Pegue sempre a primeira não concluída. Cada item: migration + RPC + tela + demo + tour/artigo + testes PGlite + E2E + PROGRESS/HANDOFF.
 
 1. ~~Recepção e check-in~~ — FEITO (`20261202001100`). Restante: totem/QR do cliente.
-2. **Lista de espera inteligente** — ao cancelar/liberar horário, oferecer à fila (registro de oferta + expiração), sem envio real em teste.
+2. ~~Lista de espera inteligente~~ — FEITO (`20261202001200`). Restante: envio da oferta por WhatsApp e link de aceite pelo cliente (depende do motor de automações e de consentimento).
 3. **Reserva temporária com expiração** (segurar horário por N minutos durante o checkout público).
 4. **CRM 2.0** — tags, tarefas, linha do tempo unificada, funil Kanban configurável, dependentes/responsáveis.
 5. **Formulários dinâmicos** (construtor versionado, envio por link seguro, registro de aceite).

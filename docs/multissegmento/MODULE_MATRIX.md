@@ -14,7 +14,7 @@ Status conforme `ACCEPTANCE_CRITERIA.md`. "Legado" = já existia antes da missã
 | A5 | Agenda: bloqueios (feriado, férias, folga, manutenção) | TESTADO | `resources.test.cjs` (5 de bloqueio), E2E `/admin/blocks` |
 | A6 | Agenda: turmas com vagas e recorrência semanal | TESTADO | `group-sessions.test.cjs` (7), E2E `/admin/groups` |
 | A7 | Agenda: reserva temporária com expiração | PENDENTE | — |
-| A8 | Agenda: lista de espera inteligente (oferta automática de vaga) | PENDENTE | lista de espera legada existe |
+| A8 | Agenda: lista de espera inteligente (oferta de vaga com prazo) | TESTADO | `waitlist-offers.test.cjs` (9), E2E `/admin/waitlist`; sem envio de mensagem (registro para a equipe avisar); automático opt-in por salão |
 | A9 | Agenda: preparação/deslocamento por serviço; serviços simultâneos | PENDENTE | higienização só por recurso |
 | A10 | Agenda: visão por recurso/profissional/unidade (calendário) | PENDENTE | calendário legado por profissional |
 | A11 | Agenda: turma com recurso (sala/aparelho) | BLOQUEADO (técnico) | recusada de propósito (falha fechada) |

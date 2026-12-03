@@ -6,6 +6,7 @@ import { seedWhatsAppDemo, whatsappDemoFunction, whatsappDemoRpc } from "./whats
 import { segmentDemoRpc } from "./segments";
 import { groupsDemoRpc } from "./groups";
 import { receptionDemoRpc } from "./reception";
+import { waitlistDemoRpc } from "./waitlist";
 
 /**
  * SupabaseClient falso dos modos demo/training (alias em vite.isolation.ts; produção nunca importa este arquivo).
@@ -227,6 +228,8 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
+  const waitlist = waitlistDemoRpc(db, name, args);
+  if (waitlist) { persist(); return { ...waitlist, count: null, status: waitlist.error ? 400 : 200, statusText: waitlist.error ? "Bad Request" : "OK" }; }
   const reception = receptionDemoRpc(db, name, args);
   if (reception) { persist(); return { ...reception, count: null, status: reception.error ? 400 : 200, statusText: reception.error ? "Bad Request" : "OK" }; }
   const group = groupsDemoRpc(db, name, args);

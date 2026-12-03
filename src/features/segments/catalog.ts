@@ -56,9 +56,9 @@ export interface Segment {
   starterServices: { name: string; duration: number; icon?: string }[];
 }
 
-const base = ["financeiro", "whatsapp", "avaliacoes"];
+const base = ["financeiro", "whatsapp", "avaliacoes", "lista_espera"];
 const beauty = [...base, "retornos", "pacotes", "cupons", "produtos", "fidelidade", "marketing", "galeria", "recursos", "estoque"];
-const health = ["financeiro", "whatsapp", "retornos", "pacotes", "formularios", "documentos", "prontuario", "recursos"];
+const health = ["financeiro", "whatsapp", "lista_espera", "retornos", "pacotes", "formularios", "documentos", "prontuario", "recursos"];
 const patient: Partial<Terminology> = { client: "Paciente", clients: "Pacientes", appointment: "Consulta", appointments: "Consultas", service: "Procedimento", services: "Procedimentos" };
 const student: Partial<Terminology> = { client: "Aluno", clients: "Alunos", appointment: "Aula", appointments: "Aulas", professional: "Instrutor", professionals: "Instrutores" };
 const Q_HEALTH: ProfileQuestion[] = ["team", "physical", "remote", "multi_unit", "shared_resources", "billing_model", "records", "insurance"];

@@ -131,7 +131,8 @@ export const RealWaitlistManager = ({ salonId }: RealWaitlistManagerProps) => {
     const handleNotify = async (item: WaitlistItem) => {
         try {
             await waitlistService.updateStatus(item.id, 'notified');
-            toast.success(`${item.client_name} foi notificado!`);
+            // Só registra: nenhuma mensagem é enviada por aqui.
+            toast.success(`${item.client_name} marcado como avisado`);
             loadData();
         } catch (error) {
             toast.error('Erro ao notificar cliente');
