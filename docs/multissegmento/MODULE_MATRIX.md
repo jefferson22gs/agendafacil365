@@ -20,8 +20,8 @@ Status conforme `ACCEPTANCE_CRITERIA.md`. "Legado" = já existia antes da missã
 | A11 | Agenda: turma com recurso (sala/aparelho) | BLOQUEADO (técnico) | recusada de propósito (falha fechada) |
 | A12 | Prova de concorrência com 2 conexões Postgres reais | BLOQUEADO | sem Postgres real local (PGlite = 1 conexão) |
 | A13 | Agenda: canais WhatsApp usando o mesmo motor | PARCIAL | WhatsApp já usa `get_available_time_slots` (agora com recursos/bloqueios/turmas); vários serviços pelo bot não |
-| 1 | Central de recepção | PENDENTE | próximo |
-| 2 | Check-in e fila | PENDENTE | QR check-in legado existe |
+| 1 | Central de recepção | TESTADO | `reception.test.cjs` (6), E2E `/admin/reception` |
+| 2 | Check-in e fila | TESTADO | etapas, espera/atraso, painel de chamada só com iniciais; totem de autoatendimento e QR do cliente: PENDENTE |
 | 3 | CRM universal 2.0 | PENDENTE | cadastro legado de clientes |
 | 4 | Formulários dinâmicos | PENDENTE | |
 | 5 | Central de documentos | PENDENTE | contrato Autentique legado (SaaS) |

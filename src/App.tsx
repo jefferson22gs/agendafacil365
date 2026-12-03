@@ -40,6 +40,7 @@ const Onboarding = lazy(() => import("./pages/admin/Onboarding"));
 const Resources = lazy(() => import("./pages/admin/Resources"));
 const ScheduleBlocks = lazy(() => import("./pages/admin/ScheduleBlocks"));
 const GroupSessions = lazy(() => import("./pages/admin/GroupSessions"));
+const Reception = lazy(() => import("./pages/admin/Reception"));
 const Professionals = lazy(() => import("./pages/admin/Professionals"));
 const Services = lazy(() => import("./pages/admin/Services"));
 const Coupons = lazy(() => import("./pages/admin/Coupons"));
@@ -135,6 +136,13 @@ const App = () => (
                 <ProtectedRoute>
                   <Suspense fallback={<LoadingScreen />}>
                     <AdminDashboard />
+                  </Suspense>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/reception" element={
+                <ProtectedRoute>
+                  <Suspense fallback={<LoadingScreen />}>
+                    <Reception />
                   </Suspense>
                 </ProtectedRoute>
               } />

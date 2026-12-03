@@ -5,6 +5,7 @@ import { createFixtures, USER_ID, type DemoDb, type DemoRow } from "./fixtures";
 import { seedWhatsAppDemo, whatsappDemoFunction, whatsappDemoRpc } from "./whatsapp";
 import { segmentDemoRpc } from "./segments";
 import { groupsDemoRpc } from "./groups";
+import { receptionDemoRpc } from "./reception";
 
 /**
  * SupabaseClient falso dos modos demo/training (alias em vite.isolation.ts; produção nunca importa este arquivo).
@@ -226,6 +227,8 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
+  const reception = receptionDemoRpc(db, name, args);
+  if (reception) { persist(); return { ...reception, count: null, status: reception.error ? 400 : 200, statusText: reception.error ? "Bad Request" : "OK" }; }
   const group = groupsDemoRpc(db, name, args);
   if (group) { persist(); return { ...group, count: null, status: group.error ? 400 : 200, statusText: group.error ? "Bad Request" : "OK" }; }
   const segment = segmentDemoRpc(db, name, args);

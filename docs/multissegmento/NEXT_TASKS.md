@@ -2,7 +2,8 @@
 
 Pegue sempre a primeira não concluída. Cada item: migration + RPC + tela + demo + tour/artigo + testes PGlite + E2E + PROGRESS/HANDOFF.
 
-1. **Recepção e check-in (fila do dia)** — estados operacionais complementares sem tocar no enum legado (`appointment_status`): tabela `appointment_checkins` (chegou, aguardando, em atendimento, aguardando pagamento, finalizado) com horários, RPCs `checkin_appointment`/`advance_reception_status`, tela `/admin/reception` com fila do dia, tempo de espera, ações rápidas; tela pública de chamada sem nome completo (só iniciais) para segmentos clínicos.
+1. ~~Recepção e check-in~~ — FEITO (`20261202001100`). Restante: totem/QR do cliente.
+1b. **(antigo 1)** — estados operacionais complementares sem tocar no enum legado (`appointment_status`): tabela `appointment_checkins` (chegou, aguardando, em atendimento, aguardando pagamento, finalizado) com horários, RPCs `checkin_appointment`/`advance_reception_status`, tela `/admin/reception` com fila do dia, tempo de espera, ações rápidas; tela pública de chamada sem nome completo (só iniciais) para segmentos clínicos.
 2. **Lista de espera inteligente** — ao cancelar/liberar horário, oferecer à fila (registro de oferta + expiração), sem envio real em teste.
 3. **Reserva temporária com expiração** (segurar horário por N minutos durante o checkout público).
 4. **CRM 2.0** — tags, tarefas, linha do tempo unificada, funil Kanban configurável, dependentes/responsáveis.
