@@ -1,11 +1,11 @@
 # TEST_MATRIX
 
-Resultados reais da última execução (02/12/2026, após a tela do CRM). Todos locais; nenhum contra produção.
+Resultados reais da última execução (02/12/2026, após a linha do tempo do CRM). Todos locais; nenhum contra produção.
 
 | Suíte | Comando | Resultado |
 |---|---|---|
-| Unitários + banco (PGlite) | `npm test` | **385/385** |
-| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **68/68** |
+| Unitários + banco (PGlite) | `npm test` | **389/389** |
+| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **70/70** |
 | Tipos | `npx tsc -p tsconfig.app.json --noEmit` | sem erros |
 | Treinamento | `npm run training:check` | verde |
 | Build | `npm run build` | ok (avisos pré-existentes de `@import` e tamanho de chunk) |
@@ -23,6 +23,7 @@ Resultados reais da última execução (02/12/2026, após a tela do CRM). Todos 
 | `tests/db/reception.test.cjs` | 6 | etapas, reflexo no status legado, idempotência, fila, painel com iniciais, permissões, módulo |
 | `tests/db/waitlist-offers.test.cjs` | 9 | ordem por prioridade/antiguidade, compatibilidade com grade oficial, aceite idempotente sem duplo agendamento, recusa→próximo, expiração, automático opt-in, isolamento, módulo |
 | `tests/db/crm.test.cjs` | 5 | etiquetas (dono cria, equipe aplica), tarefas (responsável da equipe, carimbo de conclusão, só dono apaga), isolamento, módulo |
+| `tests/db/crm-timeline.test.cjs` | 4 | eventos de todas as fontes, vínculo antigo por telefone (≥10 dígitos), ordem decrescente e limite, só equipe, cliente de outro salão recusado |
 | `tests/db/slot-holds.test.cjs` | 9 | desligado não muda a grade, horário segurado some (1/vários serviços, "qualquer"), outra chave não reserva, consumo pela reserva pública, caminho antigo libera antes, expiração, equipe não bloqueada, limite por salão, só dono configura |
 
 ## E2E

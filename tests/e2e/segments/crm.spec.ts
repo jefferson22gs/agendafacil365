@@ -38,3 +38,17 @@ test('CRM: cria tarefa, conclui, cria etiqueta e aplica a um cliente', async ({ 
   await page.getByRole('button', { name: 'Salvar alterações' }).click();
   await expect(page.getByRole('group', { name: 'Etiquetas do cliente' }).getByRole('button', { name: 'Retorno anual' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('CRM: histórico do cliente reúne agendamentos, etiquetas, tarefas e cadastro', async ({ page }) => {
+  await page.route('**/*', (route) => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
+  await page.goto('/admin/crm');
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await page.getByRole('combobox', { name: 'Cliente' }).click();
+  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  const timeline = page.locator('[data-tour="crm-timeline"]');
+  await expect(timeline.getByText('Etiqueta aplicada: VIP')).toBeVisible();
+  await expect(timeline.getByText('Cadastro do cliente')).toBeVisible();
+  await expect(timeline.getByText(/· Agendamento$/).first()).toBeVisible();
+  // ordem decrescente: o cadastro é o evento mais antigo
+  await expect(timeline.locator('> li').last()).toContainText('Cadastro do cliente');
+});

@@ -7,6 +7,7 @@ import { segmentDemoRpc } from "./segments";
 import { groupsDemoRpc } from "./groups";
 import { receptionDemoRpc } from "./reception";
 import { waitlistDemoRpc } from "./waitlist";
+import { crmDemoRpc } from "./crm";
 
 /**
  * SupabaseClient falso dos modos demo/training (alias em vite.isolation.ts; produção nunca importa este arquivo).
@@ -228,6 +229,8 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
+  const crm = crmDemoRpc(db, name, args);
+  if (crm) return { ...crm, count: null, status: crm.error ? 400 : 200, statusText: crm.error ? "Bad Request" : "OK" };
   const waitlist = waitlistDemoRpc(db, name, args);
   if (waitlist) { persist(); return { ...waitlist, count: null, status: waitlist.error ? 400 : 200, statusText: waitlist.error ? "Bad Request" : "OK" }; }
   const reception = receptionDemoRpc(db, name, args);

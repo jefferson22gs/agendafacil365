@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
+import { ClientTimeline } from "@/features/crm/ClientTimeline";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -150,6 +151,7 @@ export default function CrmPage() {
           <TabsList>
             <TabsTrigger value="tarefas">Tarefas{openCount > 0 && <Badge variant="secondary" className="ml-2">{openCount}</Badge>}</TabsTrigger>
             <TabsTrigger value="etiquetas">Etiquetas</TabsTrigger>
+            <TabsTrigger value="historico">Histórico</TabsTrigger>
           </TabsList>
 
           <TabsContent value="tarefas" className="space-y-4">
@@ -235,6 +237,10 @@ export default function CrmPage() {
                 )}
               </section>
             )}
+          </TabsContent>
+
+          <TabsContent value="historico">
+            <ClientTimeline salonId={salonId} clients={d.clients} />
           </TabsContent>
         </Tabs>
       )}
