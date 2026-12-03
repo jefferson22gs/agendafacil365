@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test';
+
+// CRM na demo isolada. Regras reais (RLS por papel, isolamento, módulo) em tests/db/crm.test.cjs.
+test('CRM: cria tarefa, conclui, cria etiqueta e aplica a um cliente', async ({ page }) => {
+  await page.route('**/*', (route) => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
+  await page.goto('/admin/crm');
+  await expect(page.getByRole('main').getByRole('heading', { name: 'CRM' })).toBeVisible();
+  const tasks = page.locator('[data-tour="crm-tasks"] > li');
+  await expect(tasks).toHaveCount(3);
+  await expect(page.getByText(/^Atrasada/).first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Nova tarefa' }).click();
+  await page.getByLabel('O que fazer').fill('Agendar retorno da Mariana');
+  await page.getByRole('button', { name: 'Criar tarefa' }).click();
+  await expect(page.getByText('Tarefa criada.')).toBeVisible();
+  await expect(tasks).toHaveCount(4);
+
+  await page.getByRole('button', { name: 'Concluir: Agendar retorno da Mariana' }).click();
+  await expect(page.getByText('Tarefa concluída.')).toBeVisible();
+  await expect(tasks).toHaveCount(3);
+  await page.getByRole('button', { name: 'Concluídas' }).click();
+  await expect(page.getByText('Agendar retorno da Mariana')).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Etiquetas' }).click();
+  await page.getByRole('button', { name: 'Nova etiqueta' }).click();
+  await page.getByLabel('Nome').fill('Aniversariante');
+  await page.getByRole('button', { name: 'Criar etiqueta' }).click();
+  await expect(page.locator('[data-tour="crm-tags"]').getByText('Aniversariante')).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Cliente' }).click();
+  await page.getByRole('option', { name: 'João Pereira' }).click();
+  const apply = page.getByRole('group', { name: 'Etiquetas do cliente' }).getByRole('button', { name: 'Aniversariante' });
+  await expect(apply).toHaveAttribute('aria-pressed', 'false');
+  await apply.click();
+  await expect(apply).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Editar etiqueta Aniversariante' }).click();
+  await page.getByLabel('Nome', { exact: true }).fill('Retorno anual');
+  await page.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(page.getByRole('group', { name: 'Etiquetas do cliente' }).getByRole('button', { name: 'Retorno anual' })).toHaveAttribute('aria-pressed', 'true');
+});

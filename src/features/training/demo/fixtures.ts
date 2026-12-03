@@ -219,6 +219,22 @@ export function createFixtures(now = new Date()): DemoDb {
       service_id: services[s as number].id, professional_id: i === 1 ? null : professionals[p as number].id, preferred_date: i === 1 ? null : ymd(addDays(today, 1 + i)), preferred_time: null,
       notes: i === 0 ? "Pode ser qualquer horário à tarde." : null, status, priority: 4 - i, created_at: addDays(today, -i - 1).toISOString(),
     })),
+    // CRM fictício: etiquetas e tarefas de acompanhamento (uma atrasada).
+    crm_tags: [["VIP", "violet"], ["Indicação", "green"], ["Retorno pendente", "amber"]].map(([name, color], i) => ({
+      id: uid(800 + i), salon_id: SALON_ID, name, color, created_at: addDays(today, -30).toISOString(),
+    })),
+    crm_client_tags: [[0, 0], [2, 0], [3, 1], [5, 2]].map(([c, t]) => ({
+      salon_id: SALON_ID, client_id: clients[c].id, tag_id: uid(800 + t), created_at: addDays(today, -10).toISOString(),
+    })),
+    crm_tasks: [
+      ["Ligar para confirmar o orçamento de coloração", 1, USER_ID, -1, "high"],
+      ["Enviar fotos do resultado para a cliente", 2, USER_ID, 1, "normal"],
+      ["Oferecer pacote de manutenção", 4, null, 3, "low"],
+    ].map(([title, c, who, days, priority], i) => ({
+      id: uid(810 + i), salon_id: SALON_ID, client_id: clients[c as number].id, title, notes: null, assigned_to: who,
+      due_at: new Date(addDays(today, days as number).setHours(15, 0, 0, 0)).toISOString(), priority, status: "open", done_at: null,
+      created_by: USER_ID, created_at: addDays(today, -2).toISOString(), updated_at: addDays(today, -2).toISOString(),
+    })),
     goals: [["revenue", "Faturamento do mês", 15000], ["appointments", "Atendimentos do mês", 180], ["new_clients", "Novos clientes", 10]].map(([type, name, target_value], i) => ({
       id: uid(750 + i), salon_id: SALON_ID, type, name, target_value, current_value: 0, period: "monthly", start_date: ymd(monthStart), end_date: ymd(monthEnd),
       professional_id: null, status: "active", completed_at: null, created_at: monthStart.toISOString(),

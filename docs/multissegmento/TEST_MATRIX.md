@@ -1,11 +1,11 @@
 # TEST_MATRIX
 
-Resultados reais da última execução (02/12/2026, após a entrega da reserva temporária). Todos locais; nenhum contra produção.
+Resultados reais da última execução (02/12/2026, após a tela do CRM). Todos locais; nenhum contra produção.
 
 | Suíte | Comando | Resultado |
 |---|---|---|
 | Unitários + banco (PGlite) | `npm test` | **385/385** |
-| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **66/66** |
+| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **68/68** |
 | Tipos | `npx tsc -p tsconfig.app.json --noEmit` | sem erros |
 | Treinamento | `npm run training:check` | verde |
 | Build | `npm run build` | ok (avisos pré-existentes de `@import` e tamanho de chunk) |
@@ -26,7 +26,7 @@ Resultados reais da última execução (02/12/2026, após a entrega da reserva t
 | `tests/db/slot-holds.test.cjs` | 9 | desligado não muda a grade, horário segurado some (1/vários serviços, "qualquer"), outra chave não reserva, consumo pela reserva pública, caminho antigo libera antes, expiração, equipe não bloqueada, limite por salão, só dono configura |
 
 ## E2E
-`onboarding.spec.ts` (25 segmentos × 2), `multi-service.spec.ts`, `resources.spec.ts`, `schedule-blocks.spec.ts`, `group-sessions.spec.ts`, `reception.spec.ts`, `waitlist.spec.ts`, `slot-hold.spec.ts` (× 2 cada).
+`onboarding.spec.ts` (25 segmentos × 2), `multi-service.spec.ts`, `resources.spec.ts`, `schedule-blocks.spec.ts`, `group-sessions.spec.ts`, `reception.spec.ts`, `waitlist.spec.ts`, `slot-hold.spec.ts` e `crm.spec.ts` (desktop e celular).
 
 ## Lacunas conhecidas
 - Concorrência real com 2 conexões (PGlite tem 1). Travas existem (`pg_advisory_xact_lock`), não provadas sob disputa real.

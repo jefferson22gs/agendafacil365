@@ -22,7 +22,7 @@ Status conforme `ACCEPTANCE_CRITERIA.md`. "Legado" = já existia antes da missã
 | A13 | Agenda: canais WhatsApp usando o mesmo motor | PARCIAL | WhatsApp já usa `get_available_time_slots` (agora com recursos/bloqueios/turmas); vários serviços pelo bot não |
 | 1 | Central de recepção | TESTADO | `reception.test.cjs` (6), E2E `/admin/reception` |
 | 2 | Check-in e fila | TESTADO | etapas, espera/atraso, painel de chamada só com iniciais; totem de autoatendimento e QR do cliente: PENDENTE |
-| 3 | CRM universal 2.0 | PARCIAL (banco) | etiquetas e tarefas: `20261202001400`, `crm.test.cjs` (5); módulo `crm` em beta com rota `/admin/crm` reservada; tela, demo, tour e E2E PENDENTES; funil, linha do tempo e dependentes PENDENTES |
+| 3 | CRM universal 2.0 | PARCIAL | Tarefas e etiquetas testadas no banco (1400) e na demo (`crm.spec.ts`, desktop e celular). Tela local `/admin/crm`; linha do tempo, funil e dependentes pendentes. |
 | 4 | Formulários dinâmicos | PENDENTE | |
 | 5 | Central de documentos | PENDENTE | contrato Autentique legado (SaaS) |
 | 6 | Prontuário profissional modular | BLOQUEADO (regulatório) | `restricted` |

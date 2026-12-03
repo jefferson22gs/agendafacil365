@@ -26,6 +26,7 @@ import {
   UsersRound,
   ConciergeBell,
   ListChecks,
+  ListTodo,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -68,6 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: UserCog, label: "Profissionais", path: "/admin/professionals", keywords: "equipe funcionarios" },
       { icon: ClipboardList, label: "Serviços", path: "/admin/services", keywords: "precos" },
       { icon: ConciergeBell, label: "Recepção", path: "/admin/reception", keywords: "check-in chegada fila espera chamada atendimento" },
+      { icon: ListTodo, label: "CRM", path: "/admin/crm", keywords: "tarefa etiqueta tag follow-up acompanhamento funil relacionamento" },
       { icon: ListChecks, label: "Lista de espera", path: "/admin/waitlist", keywords: "fila espera vaga cancelamento encaixe desistencia" },
       { icon: UsersRound, label: "Turmas e aulas", path: "/admin/groups", keywords: "turma aula grupo vagas pilates recorrente semanal" },
       { icon: CalendarOff, label: "Bloqueios e férias", path: "/admin/blocks", keywords: "feriado ferias folga ausencia fechado recesso" },

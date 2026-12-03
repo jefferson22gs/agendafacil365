@@ -42,6 +42,7 @@ const ScheduleBlocks = lazy(() => import("./pages/admin/ScheduleBlocks"));
 const GroupSessions = lazy(() => import("./pages/admin/GroupSessions"));
 const Reception = lazy(() => import("./pages/admin/Reception"));
 const Waitlist = lazy(() => import("./pages/admin/Waitlist"));
+const Crm = lazy(() => import("./pages/admin/Crm"));
 const Professionals = lazy(() => import("./pages/admin/Professionals"));
 const Services = lazy(() => import("./pages/admin/Services"));
 const Coupons = lazy(() => import("./pages/admin/Coupons"));
@@ -151,6 +152,13 @@ const App = () => (
                 <ProtectedRoute>
                   <Suspense fallback={<LoadingScreen />}>
                     <Waitlist />
+                  </Suspense>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/crm" element={
+                <ProtectedRoute>
+                  <Suspense fallback={<LoadingScreen />}>
+                    <Crm />
                   </Suspense>
                 </ProtectedRoute>
               } />
