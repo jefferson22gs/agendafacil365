@@ -4,8 +4,8 @@ Resultados reais da última execução (02/12/2026, após a linha do tempo do CR
 
 | Suíte | Comando | Resultado |
 |---|---|---|
-| Unitários + banco (PGlite) | `npm test` | **391/391** |
-| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **70/70** |
+| Unitários + banco (PGlite) | `npm test` | **397/397** |
+| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **72/72** |
 | Tipos | `npx tsc -p tsconfig.app.json --noEmit` | sem erros |
 | Treinamento | `npm run training:check` | verde |
 | Build | `npm run build` | ok (avisos pré-existentes de `@import` e tamanho de chunk) |
@@ -24,6 +24,7 @@ Resultados reais da última execução (02/12/2026, após a linha do tempo do CR
 | `tests/db/waitlist-offers.test.cjs` | 9 | ordem por prioridade/antiguidade, compatibilidade com grade oficial, aceite idempotente sem duplo agendamento, recusa→próximo, expiração, automático opt-in, isolamento, módulo |
 | `tests/db/crm.test.cjs` | 5 | etiquetas (dono cria, equipe aplica), tarefas (responsável da equipe, carimbo de conclusão, só dono apaga), isolamento, módulo |
 | `tests/db/crm-timeline.test.cjs` | 6 | eventos de todas as fontes, vínculo antigo por telefone só quando inequívoco (chave de produção, dono único; compartilhado gera aviso), DDI/máscara, ordem decrescente e limite, só equipe, cliente de outro salão recusado |
+| `tests/db/crm-pipeline.test.cjs` | 6 | etapas padrão idempotentes, mover com histórico, ganho/perdido carimbam fechamento, motivo obrigatório, etapa só muda pela RPC, só dono configura e apaga etapa vazia, isolamento de etapa/cliente/responsável, linha do tempo, módulo |
 | `tests/db/slot-holds.test.cjs` | 9 | desligado não muda a grade, horário segurado some (1/vários serviços, "qualquer"), outra chave não reserva, consumo pela reserva pública, caminho antigo libera antes, expiração, equipe não bloqueada, limite por salão, só dono configura |
 
 ## E2E

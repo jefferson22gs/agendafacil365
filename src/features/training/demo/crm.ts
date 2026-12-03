@@ -9,7 +9,36 @@ const digits = (v: unknown) => {
   return (d.length === 12 || d.length === 13) && d.startsWith("55") ? d.slice(2) : d;
 };
 
+const DEFAULT_STAGES: [string, string, string][] = [
+  ["Novo contato", "slate", "open"], ["Em conversa", "blue", "open"], ["Proposta enviada", "amber", "open"], ["Ganho", "green", "won"], ["Perdido", "red", "lost"],
+];
+
+function pipelineDemoRpc(db: DemoDb, name: string, args: Record<string, unknown>): R | null {
+  if (name !== "crm_pipeline_ensure" && name !== "crm_move_deal") return null;
+  if (args.p_salon !== SALON_ID) return { data: null, error: { message: "forbidden" } };
+  const stages = (db.crm_pipeline_stages ??= []);
+  if (name === "crm_pipeline_ensure") {
+    if (stages.some((s) => s.salon_id === SALON_ID)) return { data: 0, error: null };
+    DEFAULT_STAGES.forEach(([n, color, kind], i) => stages.push({ id: crypto.randomUUID(), salon_id: SALON_ID, name: n, position: i + 1, color, kind, created_at: new Date().toISOString() }));
+    return { data: DEFAULT_STAGES.length, error: null };
+  }
+  const d = (db.crm_deals ?? []).find((x) => x.id === args.p_deal && x.salon_id === SALON_ID);
+  if (!d) return { data: null, error: { message: "deal_not_found" } };
+  const to = stages.find((s) => s.id === args.p_stage && s.salon_id === SALON_ID);
+  if (!to) return { data: null, error: { message: "stage_not_found" } };
+  if (d.stage_id === to.id) return { data: { stage_id: to.id, unchanged: true }, error: null };
+  const reason = String(args.p_lost_reason ?? "").trim();
+  if (to.kind === "lost" && !reason) return { data: null, error: { message: "lost_reason_required" } };
+  const from = stages.find((s) => s.id === d.stage_id);
+  const now = new Date().toISOString();
+  Object.assign(d, { stage_id: to.id, closed_at: to.kind === "open" ? null : now, lost_reason: to.kind === "lost" ? reason.slice(0, 300) : null, updated_at: now });
+  (db.crm_deal_events ??= []).push({ id: crypto.randomUUID(), deal_id: d.id, salon_id: SALON_ID, from_stage: from?.name ?? null, to_stage: to.name, created_at: now });
+  return { data: { stage_id: to.id, kind: to.kind }, error: null };
+}
+
 export function crmDemoRpc(db: DemoDb, name: string, args: Record<string, unknown>): R | null {
+  const pipeline = pipelineDemoRpc(db, name, args);
+  if (pipeline) return pipeline;
   if (name !== "crm_client_timeline") return null;
   if (args.p_salon !== SALON_ID) return { data: null, error: { message: "forbidden" } };
   const c = (db.clients ?? []).find((x) => x.id === args.p_client && x.salon_id === SALON_ID);
@@ -44,6 +73,13 @@ export function crmDemoRpc(db: DemoDb, name: string, args: Record<string, unknow
   }
   for (const ct of (db.crm_client_tags ?? []).filter((x) => x.client_id === c.id)) {
     ev.push({ occurred_at: String(ct.created_at), kind: "tag", title: `Etiqueta aplicada: ${nameOf("crm_tags", ct.tag_id) ?? ""}`, detail: null, status: null, ref_id: String(ct.tag_id) });
+  }
+  for (const dl of (db.crm_deals ?? []).filter((x) => x.salon_id === SALON_ID && x.client_id === c.id)) {
+    const st = (db.crm_pipeline_stages ?? []).find((s) => s.id === dl.stage_id);
+    ev.push({ occurred_at: String(dl.created_at), kind: "deal", title: `Negócio: ${dl.title}`,
+      detail: [dl.value != null ? `R$ ${Number(dl.value).toFixed(2).replace(".", ",")}` : null, st?.name].filter(Boolean).join(" · ") || null, status: String(st?.kind ?? ""), ref_id: String(dl.id) });
+    for (const e of (db.crm_deal_events ?? []).filter((x) => x.deal_id === dl.id))
+      ev.push({ occurred_at: String(e.created_at), kind: "deal_moved", title: `Negócio movido: ${dl.title}`, detail: `${e.from_stage} → ${e.to_stage}`, status: null, ref_id: String(dl.id) });
   }
   ev.push({ occurred_at: String(c.created_at), kind: "client_created", title: "Cadastro do cliente", detail: null, status: null, ref_id: String(c.id) });
   ev.sort((x, y) => y.occurred_at.localeCompare(x.occurred_at));

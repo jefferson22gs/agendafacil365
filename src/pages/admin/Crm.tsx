@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { ClientTimeline } from "@/features/crm/ClientTimeline";
+import { PipelineBoard } from "@/features/crm/PipelineBoard";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -150,6 +151,7 @@ export default function CrmPage() {
         <Tabs defaultValue="tarefas" className="space-y-4">
           <TabsList>
             <TabsTrigger value="tarefas">Tarefas{openCount > 0 && <Badge variant="secondary" className="ml-2">{openCount}</Badge>}</TabsTrigger>
+            <TabsTrigger value="funil">Funil</TabsTrigger>
             <TabsTrigger value="etiquetas">Etiquetas</TabsTrigger>
             <TabsTrigger value="historico">Histórico</TabsTrigger>
           </TabsList>
@@ -237,6 +239,10 @@ export default function CrmPage() {
                 )}
               </section>
             )}
+          </TabsContent>
+
+          <TabsContent value="funil">
+            <PipelineBoard salonId={salonId} isOwner={isOwner} clients={d.clients} people={people} meId={user?.id} />
           </TabsContent>
 
           <TabsContent value="historico">

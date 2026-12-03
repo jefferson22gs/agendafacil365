@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { CalendarCheck, CheckCircle2, ClipboardList, ConciergeBell, Hourglass, ListChecks, PhoneOff, Tag, UserPlus } from "lucide-react";
+import { CalendarCheck, CheckCircle2, ClipboardList, ConciergeBell, Hourglass, Handshake, ListChecks, PhoneOff, Tag, UserPlus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,11 +23,13 @@ const KIND: Record<string, { icon: LucideIcon; label: string }> = {
   tag: { icon: Tag, label: "Etiqueta" },
   client_created: { icon: UserPlus, label: "Cadastro" },
   phone_ambiguous: { icon: PhoneOff, label: "Conferência necessária" },
+  deal: { icon: Handshake, label: "Negócio" },
+  deal_moved: { icon: Handshake, label: "Funil" },
 };
 const STATUS: Record<string, string> = {
   pending: "Pendente", confirmed: "Confirmado", completed: "Concluído", cancelled: "Cancelado", no_show: "Não compareceu",
   waiting: "Aguardando", notified: "Avisado", scheduled: "Agendado", expired: "Expirado", accepted: "Aceita", declined: "Recusada",
-  open: "Aberta", done: "Concluída", arrived: "Chegou", in_service: "Em atendimento", awaiting_payment: "Aguardando pagamento",
+  open: "Aberta", done: "Concluída", won: "Ganho", lost: "Perdido", arrived: "Chegou", in_service: "Em atendimento", awaiting_payment: "Aguardando pagamento",
 };
 const errorText = (m = "") => /forbidden/.test(m) ? "Sem permissão para ver o histórico." : /client_not_found/.test(m) ? "Cliente não encontrado." : "Não foi possível carregar o histórico.";
 

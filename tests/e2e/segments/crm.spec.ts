@@ -52,3 +52,39 @@ test('CRM: histórico do cliente reúne agendamentos, etiquetas, tarefas e cadas
   // ordem decrescente: o cadastro é o evento mais antigo
   await expect(timeline.locator('> li').last()).toContainText('Cadastro do cliente');
 });
+
+test('CRM: funil cria negócio, move entre etapas, exige motivo ao perder e mostra no histórico', async ({ page }) => {
+  await page.route('**/*', (route) => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
+  await page.goto('/admin/crm');
+  await page.getByRole('tab', { name: 'Funil' }).click();
+  const board = page.locator('[data-tour="crm-pipeline"]');
+  await expect(board.getByRole('heading', { name: 'Novo contato' })).toBeVisible();
+  await expect(board.getByRole('heading', { name: 'Perdido' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Novo negócio' }).click();
+  await page.getByLabel('Título').fill('Pacote noiva');
+  await page.getByLabel('Valor (R$)').fill('1.250,50');
+  await page.getByRole('combobox', { name: 'Cliente' }).click();
+  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  await page.getByRole('button', { name: 'Criar negócio' }).click();
+  await expect(page.getByText('Negócio criado.')).toBeVisible();
+  await expect(board.getByText('R$ 1.250,50').first()).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Mover Pacote noiva' }).click();
+  await page.getByRole('option', { name: 'Proposta enviada' }).click();
+  await expect(page.getByText('Negócio movido.')).toBeVisible();
+  await expect(page.getByRole('listitem', { name: /Proposta enviada: 1 negócio/ })).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Mover Pacote noiva' }).click();
+  await page.getByRole('option', { name: 'Perdido' }).click();
+  const confirm = page.getByRole('button', { name: 'Marcar como perdido' });
+  await expect(confirm).toBeDisabled();
+  await page.getByLabel('Motivo da perda').fill('Escolheu outra data');
+  await confirm.click();
+  await expect(page.getByText('Motivo: Escolheu outra data')).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await page.getByRole('combobox', { name: 'Cliente' }).click();
+  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  await expect(page.locator('[data-tour="crm-timeline"]').getByText('Proposta enviada → Perdido')).toBeVisible();
+});
