@@ -22,6 +22,13 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 | 02/12 | `022ab5c` | **Reserva temporária**: horário escolhido no link fica segurado 10 min e some da grade de todos os canais; reserva pública consome; opt-in em Configurações → Agendamento | 380 + E2E 66 | 1300 |
 | 03/12 | (este) | **CRM 2.0 parte 1 (só banco)**: etiquetas de clientes e tarefas com responsável/prazo, RLS por papel e módulo | 385 | 1400 |
 
+## Aplicação em produção (03/12, ~00h35–00h45, autorizada pelo dono)
+- Backup lógico completo antes (Management API, sem pg_dump/Docker): 99 tabelas / 10.819 linhas com contagem conferida, 223 funções, 56 triggers, 180 políticas, grants, cron (17), índices, constraints — em `C:UsersJefferson Santosackupsagendafacil3656-12-03T03-35-32` (fora do repositório). Não há backups diários no plano (API: lista vazia, PITR desligado).
+- Pré-checagem: as 5 funções que as migrations substituem eram idênticas às do repositório (sem divergência de produção); tabelas novas inexistentes; `super_admins` com 1 linha ainda sem `user_id` e conta confirmada (a 0100 vinculou).
+- Aplicadas uma a uma, todas OK: `20261202000100`…`20261202001400` (14).
+- Pós-checagem: grade oficial dos próximos 7 dias de todos os salões × profissionais × serviços **idêntica** antes/depois (8.331 horários, hash por salão igual); 100 agendamentos inalterados; 10/10 salões em modo legado com cupons/produtos/pacotes/fidelidade/galeria/retornos ativos; nenhuma flag ligada (lista de espera automática e reserva temporária desligadas); super admin vinculado (1); funções internas sem acesso anon; fila do pg_net vazia.
+- **Não feito:** deploy do front (a interface nova segue só na branch). Rollback por migration está comentado em cada arquivo.
+
 ## Auditoria de retomada (02/12, 22 h)
 Conferido no checkout: branch `feat/multissegmento`, HEAD `2500f15`, árvore limpa (só `.claude/`), 9 migrations `202612020001..0900`, 348/348 antes desta retomada. Fluxos reauditados por teste executado: motor de segmentos, onboarding, menu/terminologia, trava de módulo, super admin, agenda (1 e vários serviços), remarcação, recursos, bloqueios — todos verdes na suíte completa.
 

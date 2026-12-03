@@ -52,3 +52,6 @@ MEMORIA_SISTEMA.md
 # Artefatos de teste E2E
 test-results/
 playwright-report/
+
+# Supabase CLI (estado local)
+supabase/.temp/
