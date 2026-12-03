@@ -5,6 +5,7 @@
 ## Estado
 - Branch `feat/multissegmento`. Último commit = CRM parte 1 (ver `git log -1`). Árvore limpa exceto `.claude/`.
 - Testes: `npm test` 385/385 · `npx playwright test` 66/66 (última execução antes do CRM; CRM ainda sem tela) · `tsc` ok.
+- **Publicado em produção em 03/12**: `main` = `3603e7f` (Vercel). Novos commits ficam locais até novo pedido do dono.
 - Migrations novas — **APLICADAS EM PRODUÇÃO em 03/12** (ver PROGRESS "Aplicação em produção"); novas a partir de 001500 ainda exigem autorização. Ordem: `20261202000100` … `0900`, `20261202001000` (turmas), `20261202001100` (recepção), `20261202001200` (lista de espera), `20261202001300` (reserva temporária; renomeia `book_public_appointment` para `book_public_appointment_base` e recria os envelopes de grade com `filter_slots_by_holds` por fora). `20261202001400` (CRM etiquetas e tarefas).
 
 ## Última tarefa concluída

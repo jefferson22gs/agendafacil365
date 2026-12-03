@@ -8,7 +8,7 @@
 | B4 | Sem projeto Supabase de homologação | Nenhuma coluna HOMOLOGADO | Dono: criar staging |
 | B5 | Validação regulatória (conselhos, LGPD saúde, TISS) | Prontuário, odontograma, convênios, planos de tratamento ficam `restricted` | Especialista jurídico/regulatório |
 | B6 | Sem Postgres real local para teste com 2 conexões | Concorrência provada só por desenho, não por teste | Dono: instalar Docker/Postgres ou usar staging; teste pronto para escrever |
-| B7 | Envio ao GitHub | Branch só local | Dono: token novo com escopo mínimo, fora do chat |
+| B7 | ~~Envio ao GitHub~~ — RESOLVIDO 03/12: branch e `main` publicadas com credencial já salva no Windows (dono autorizou "publicar") | — | Novos pushes/deploys continuam exigindo pedido do dono |
 | B8 | Subagentes com worktree falham nesta sessão ("not in a git repository") | Trabalho sequencial | Sem impacto em correção; só em velocidade |
 
 Nenhum destes impede o desenvolvimento local dos próximos módulos.
