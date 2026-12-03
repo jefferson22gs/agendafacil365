@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
-import { CalendarCheck, CheckCircle2, ClipboardList, ConciergeBell, Hourglass, Handshake, ListChecks, PhoneOff, Tag, UserPlus } from "lucide-react";
+import { CalendarCheck, CheckCircle2, ClipboardList, ConciergeBell, Hourglass, Handshake, ListChecks, PhoneOff, Tag, UserPlus, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { callRpc } from "@/lib/rpcFallback";
+import { ClientRelationships } from "./ClientRelationships";
 
 export interface TimelineEvent { occurred_at: string; kind: string; title: string; detail: string | null; status: string | null; ref_id: string | null }
 
@@ -24,6 +25,7 @@ const KIND: Record<string, { icon: LucideIcon; label: string }> = {
   client_created: { icon: UserPlus, label: "Cadastro" },
   phone_ambiguous: { icon: PhoneOff, label: "Conferência necessária" },
   deal: { icon: Handshake, label: "Negócio" },
+  relationship: { icon: Users, label: "Vínculo" },
   deal_moved: { icon: Handshake, label: "Funil" },
 };
 const STATUS: Record<string, string> = {
@@ -34,7 +36,7 @@ const STATUS: Record<string, string> = {
 const errorText = (m = "") => /forbidden/.test(m) ? "Sem permissão para ver o histórico." : /client_not_found/.test(m) ? "Cliente não encontrado." : "Não foi possível carregar o histórico.";
 
 /** Linha do tempo unificada (RPC crm_client_timeline, só leitura, validada no banco). */
-export function ClientTimeline({ salonId, clients }: { salonId: string; clients: { id: string; name: string }[] }) {
+export function ClientTimeline({ salonId, clients, isOwner = false }: { salonId: string; clients: { id: string; name: string }[]; isOwner?: boolean }) {
   const [client, setClient] = useState("");
   const q = useQuery({
     queryKey: ["crm-timeline", salonId, client], enabled: !!client,
@@ -53,6 +55,7 @@ export function ClientTimeline({ salonId, clients }: { salonId: string; clients:
           <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
         </Select>
       </div>
+      {client && <ClientRelationships salonId={salonId} client={client} clients={clients} isOwner={isOwner} />}
       {!client ? <p className="text-sm text-muted-foreground">Escolha um cliente para ver tudo o que aconteceu com ele: agendamentos, chegadas, lista de espera, tarefas e etiquetas.</p>
       : q.isLoading ? <div className="space-y-2" role="status" aria-label="Carregando">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}</div>
       : q.isError ? <div className="space-y-2"><p className="text-sm text-destructive">{errorText((q.error as Error).message)}</p>

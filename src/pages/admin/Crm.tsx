@@ -246,7 +246,7 @@ export default function CrmPage() {
           </TabsContent>
 
           <TabsContent value="historico">
-            <ClientTimeline salonId={salonId} clients={d.clients} />
+            <ClientTimeline salonId={salonId} clients={d.clients} isOwner={isOwner} />
           </TabsContent>
         </Tabs>
       )}

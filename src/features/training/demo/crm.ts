@@ -81,6 +81,13 @@ export function crmDemoRpc(db: DemoDb, name: string, args: Record<string, unknow
     for (const e of (db.crm_deal_events ?? []).filter((x) => x.deal_id === dl.id))
       ev.push({ occurred_at: String(e.created_at), kind: "deal_moved", title: `Negócio movido: ${dl.title}`, detail: `${e.from_stage} → ${e.to_stage}`, status: null, ref_id: String(dl.id) });
   }
+  const KINDS: Record<string, string> = { legal_guardian: "Responsável legal", dependent: "Dependente", spouse: "Cônjuge", emergency_contact: "Contato de emergência", other: "Outro" };
+  for (const r of (db.client_relationships ?? []).filter((x) => x.salon_id === SALON_ID && (x.client_id === c.id || x.related_client_id === c.id))) {
+    const mineSide = r.client_id === c.id;
+    const other = nameOf("clients", mineSide ? r.related_client_id : r.client_id) ?? "cliente";
+    ev.push({ occurred_at: String(r.created_at), kind: "relationship", title: mineSide ? `Vínculo adicionado: ${other}` : `Vinculado a ${other}`,
+      detail: KINDS[String(r.kind)] ?? "Outro", status: String(r.kind), ref_id: String(r.id) });
+  }
   ev.push({ occurred_at: String(c.created_at), kind: "client_created", title: "Cadastro do cliente", detail: null, status: null, ref_id: String(c.id) });
   ev.sort((x, y) => y.occurred_at.localeCompare(x.occurred_at));
   return { data: ev.slice(0, Number(args.p_limit ?? 100)), error: null };
