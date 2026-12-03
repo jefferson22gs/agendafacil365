@@ -4,9 +4,9 @@
 
 ## Estado
 - Branch `feat/multissegmento`. Entrega local: tela CRM (ver `git log -1`).
-- Testes locais: 389/389 Node + PGlite, 70/70 Playwright; TypeScript, treinamento, build e lint dos arquivos novos aprovados.
-- **Publicado em produção em 03/12**: `main` = `3603e7f` (Vercel). Novos commits ficam locais até novo pedido do dono.
-- Migrations novas — **APLICADAS EM PRODUÇÃO em 03/12** (ver PROGRESS "Aplicação em produção"); novas a partir de 001500 ainda exigem autorização. Ordem: `20261202000100` … `0900`, `20261202001000` (turmas), `20261202001100` (recepção), `20261202001200` (lista de espera), `20261202001300` (reserva temporária; renomeia `book_public_appointment` para `book_public_appointment_base` e recria os envelopes de grade com `filter_slots_by_holds` por fora). `20261202001400` (CRM etiquetas e tarefas). **Ainda NÃO aplicada:** `20261202001500` (linha do tempo, só função de leitura) — precisa de autorização do dono.
+- Testes locais: 391/391 Node + PGlite, 70/70 Playwright; TypeScript, treinamento, build e lint dos arquivos novos aprovados.
+- **Publicado em produção em 03/12** (2ª vez ~07h): `main` = `0d2b9f5`. Novos commits ficam locais até novo pedido do dono.
+- Migrations novas — **APLICADAS EM PRODUÇÃO em 03/12** (ver PROGRESS "Aplicação em produção"); novas a partir de 001500 ainda exigem autorização. Ordem: `20261202000100` … `0900`, `20261202001000` (turmas), `20261202001100` (recepção), `20261202001200` (lista de espera), `20261202001300` (reserva temporária; renomeia `book_public_appointment` para `book_public_appointment_base` e recria os envelopes de grade com `filter_slots_by_holds` por fora). `20261202001400` (CRM etiquetas e tarefas). `20261202001500` (linha do tempo) **aplicada em 03/12 ~07h**. Próximas (1600+) exigem nova autorização; podem ser agrupadas para homologação.
 
 ## Última tarefa concluída
 Linha do tempo do cliente: `supabase/migrations/20261202001500_crm_client_timeline.sql` (RPC `crm_client_timeline(p_salon, p_client, p_limit)`, só leitura, equipe do salão; agendamentos por `client_id` ou, se ausente, pelos últimos 11 dígitos do telefone com mínimo de 10; recepção, lista de espera e ofertas, tarefas, etiquetas, cadastro), `src/features/crm/ClientTimeline.tsx` na aba Histórico de `/admin/crm`, demo `src/features/training/demo/crm.ts`, tour/artigo v2, `tests/db/crm-timeline.test.cjs` (4), E2E em `crm.spec.ts`.

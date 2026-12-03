@@ -14,7 +14,7 @@ Detalhes e evidências do diagnóstico em `RELATORIO_SEGURANCA.md`.
 | Promoções desligadas em saúde (inclusive segmento secundário) | TESTADO | SQL e TS |
 | Agenda: anônimo/bot não burla grade, bloqueio ou turma | TESTADO | triggers + testes |
 | Lista de espera: oferta/aceite só pela equipe do salão, horário revalidado na grade oficial, escrita direta bloqueada, falha da oferta automática não impede cancelamento | TESTADO | `waitlist-offers.test.cjs` |
-| CRM: linha do tempo só para a equipe do salão (SECURITY DEFINER com `salon_staff_can_read`), cliente de outro salão recusado, telefone curto não puxa histórico alheio, sem dado clínico | TESTADO | `crm-timeline.test.cjs` |
+| CRM: linha do tempo só para a equipe do salão (SECURITY DEFINER com `salon_staff_can_read`), cliente de outro salão recusado, telefone só associa quando pertence a um único cliente do salão (compartilhado/reutilizado gera aviso de conferência), nunca entre salões, sem dado clínico | TESTADO | `crm-timeline.test.cjs` |
 | Reserva temporária: tabela sem acesso direto, chave aleatória do navegador (só quem tem libera/usa), limite de 20 reservas ativas por salão contra abuso, base da reserva pública não executável por anon | TESTADO | `slot-holds.test.cjs` |
 | Webhook Mercado Pago sem HMAC | PENDENTE | mitigado por reconsulta à API |
 | Buckets públicos `gallery`/`status-media` (não usar para dado clínico) | PENDENTE | limite de tamanho em `status-media`; módulos clínicos usarão bucket privado |

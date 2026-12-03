@@ -22,7 +22,7 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 | 02/12 | `022ab5c` | **Reserva temporária**: horário escolhido no link fica segurado 10 min e some da grade de todos os canais; reserva pública consome; opt-in em Configurações → Agendamento | 380 + E2E 66 | 1300 |
 | 03/12 | `e0eae69` | **CRM 2.0 parte 1 (só banco)**: etiquetas de clientes e tarefas com responsável/prazo, RLS por papel e módulo | 385 | 1400 |
 | 03/12 | local | **Tela CRM** `/admin/crm`: tarefas, etiquetas, vínculo com clientes, demo e treinamento. Sem deploy. | 385 + E2E 68 | — |
-| 03/12 | `a0f84e8` | **CRM linha do tempo**: aba Histórico em `/admin/crm` com agendamentos, recepção, lista de espera, tarefas e etiquetas (RPC só leitura) | 389 + E2E 70 | 1500 (não aplicada) |
+| 03/12 | `a0f84e8` | **CRM linha do tempo**: aba Histórico em `/admin/crm` com agendamentos, recepção, lista de espera, tarefas e etiquetas (RPC só leitura) | 389 + E2E 70 | 1500 |
 
 ## Aplicação em produção (03/12, ~00h35–00h45, autorizada pelo dono)
 - Backup lógico completo antes (Management API, sem pg_dump/Docker): 99 tabelas / 10.819 linhas com contagem conferida, 223 funções, 56 triggers, 180 políticas, grants, cron (17), índices, constraints — em `C:UsersJefferson Santosackupsagendafacil3656-12-03T03-35-32` (fora do repositório). Não há backups diários no plano (API: lista vazia, PITR desligado).
@@ -31,6 +31,13 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 - Pós-checagem: grade oficial dos próximos 7 dias de todos os salões × profissionais × serviços **idêntica** antes/depois (8.331 horários, hash por salão igual); 100 agendamentos inalterados; 10/10 salões em modo legado com cupons/produtos/pacotes/fidelidade/galeria/retornos ativos; nenhuma flag ligada (lista de espera automática e reserva temporária desligadas); super admin vinculado (1); funções internas sem acesso anon; fila do pg_net vazia.
 - **Publicação do front (03/12, autorizada pelo dono):** branch enviada ao GitHub; pré-visualização Vercel OK; `main` avançada por fast-forward de `97933e7` para `3603e7f` (sem merge commit); deploy de produção Vercel OK; `agendafacil365.com.br` e `demo.agendafacil365.com.br/admin` respondem 200 com o bundle novo; grade oficial idêntica e 100 agendamentos inalterados após o deploy. Antes: npm test 385/385, Playwright 66/66, tsc, training:check, build ok; lint geral com 168 erros já existentes na main (arquivos novos da branch sem erro).
 - Rollback do front: na Vercel, "Promote" do deploy anterior (`97933e7`) ou `git revert` na main. Rollback do banco: comentários no fim de cada migration.
+
+## Segunda aplicação e publicação (03/12 ~07h, autorizada pelo dono: "aplicar e publicar")
+- Correção antes de aplicar (`0d2b9f5`): vínculo de registros antigos pelo telefone só quando a chave normalizada de produção (`portal_phone_key`) pertence a UM único cliente do salão; telefone compartilhado (7 casos em produção) não associa e gera aviso de conferência; nunca cruza salões. Testes 6/6.
+- Backup lógico novo: 122 tabelas / 11.155 linhas, 280 funções, sem falha — `C:\Users\Jefferson Santos\backups\agendafacil365\2026-12-03T10-08-18\`.
+- Aplicada só `20261202001500` (função de leitura). Grade oficial idêntica antes/depois (8.331 horários), 100 agendamentos inalterados, anon sem acesso à função.
+- Validação local antes do envio: npm test 391/391, Playwright 70/70, tsc, training:check, build, lint dos arquivos do CRM; varredura de segredos no diff: 0.
+- Publicação: `main` avançada por fast-forward de `3603e7f` para `0d2b9f5` (Vercel publica a partir da main).
 
 ## Auditoria de retomada (02/12, 22 h)
 Conferido no checkout: branch `feat/multissegmento`, HEAD `2500f15`, árvore limpa (só `.claude/`), 9 migrations `202612020001..0900`, 348/348 antes desta retomada. Fluxos reauditados por teste executado: motor de segmentos, onboarding, menu/terminologia, trava de módulo, super admin, agenda (1 e vários serviços), remarcação, recursos, bloqueios — todos verdes na suíte completa.
