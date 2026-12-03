@@ -24,7 +24,7 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 | 03/12 | local | **Tela CRM** `/admin/crm`: tarefas, etiquetas, vínculo com clientes, demo e treinamento. Sem deploy. | 385 + E2E 68 | — |
 | 03/12 | `a0f84e8` | **CRM linha do tempo**: aba Histórico em `/admin/crm` com agendamentos, recepção, lista de espera, tarefas e etiquetas (RPC só leitura) | 389 + E2E 70 | 1500 |
 | 03/12 | `927c55e` | **CRM funil Kanban**: aba Funil em `/admin/crm` com etapas configuráveis, negócios, mover com histórico e motivo de perda; eventos no histórico do cliente | 397 + E2E 72 | 1600 (não aplicada) |
-| 03/12 | (este) | **CRM vínculos**: responsáveis legais, dependentes, cônjuges e contatos na aba Histórico, com permissões de agendar/receber avisos | 401 + E2E 74 | 1700 (não aplicada) |
+| 03/12 | `af66913` | **CRM vínculos**: responsáveis legais, dependentes, cônjuges e contatos na aba Histórico, com permissões de agendar/receber avisos | 401 + E2E 74 | 1700 (não aplicada) |
 
 ## Aplicação em produção (03/12, ~00h35–00h45, autorizada pelo dono)
 - Backup lógico completo antes (Management API, sem pg_dump/Docker): 99 tabelas / 10.819 linhas com contagem conferida, 223 funções, 56 triggers, 180 políticas, grants, cron (17), índices, constraints — em `C:UsersJefferson Santosackupsagendafacil3656-12-03T03-35-32` (fora do repositório). Não há backups diários no plano (API: lista vazia, PITR desligado).
