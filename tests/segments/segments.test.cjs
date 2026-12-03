@@ -37,7 +37,7 @@ test('legado: salão sem segmento continua com todos os módulos de hoje', () =>
   for (const k of ['agenda', 'clientes', 'financeiro', 'whatsapp', 'cupons', 'fidelidade', 'galeria', 'marketing', 'produtos', 'multiunidades', 'retornos', 'pacotes', 'avaliacoes']) assert(on.has(k), k);
   for (const p of ['/admin', '/admin/coupons', '/admin/whatsapp', '/admin/advanced', '/admin/gallery', '/admin/training/abc']) assert(pathAllowed(p, on), p);
   // Planejados e restritos nunca liberam rota, nem no legado.
-  assert(!on.has('prontuario') && !on.has('turmas'), 'planejados e restritos ficam fora');
+  assert(!on.has('prontuario') && !on.has('crm') && !on.has('recepcao'), 'planejados e restritos ficam fora');
   // Módulo novo e disponível (recursos) aparece também no legado: sem cadastro, a agenda não muda.
   assert(on.has('recursos'));
 });

@@ -37,7 +37,7 @@ INSERT INTO public.business_modules(key,label,description,status,is_core,sensiti
   ON CONFLICT (key) DO UPDATE SET label=excluded.label,description=excluded.description,status=excluded.status,is_core=excluded.is_core,sensitive=excluded.sensitive,paths=excluded.paths,updated_at=now();
 INSERT INTO public.business_modules(key,label,description,status,is_core,sensitive,paths) VALUES ('recursos','Salas, equipamentos e recursos','Agenda por sala, cadeira, box ou equipamento.','available',false,false,ARRAY['/admin/resources']::text[])
   ON CONFLICT (key) DO UPDATE SET label=excluded.label,description=excluded.description,status=excluded.status,is_core=excluded.is_core,sensitive=excluded.sensitive,paths=excluded.paths,updated_at=now();
-INSERT INTO public.business_modules(key,label,description,status,is_core,sensitive,paths) VALUES ('turmas','Turmas e capacidade','Aulas coletivas com vagas e reposição.','planned',false,false,ARRAY[]::text[])
+INSERT INTO public.business_modules(key,label,description,status,is_core,sensitive,paths) VALUES ('turmas','Turmas e capacidade','Aulas coletivas com vagas e reposição.','available',false,false,ARRAY['/admin/groups']::text[])
   ON CONFLICT (key) DO UPDATE SET label=excluded.label,description=excluded.description,status=excluded.status,is_core=excluded.is_core,sensitive=excluded.sensitive,paths=excluded.paths,updated_at=now();
 INSERT INTO public.business_modules(key,label,description,status,is_core,sensitive,paths) VALUES ('recepcao','Recepção e fila','Check-in, fila de atendimento e painel de chamadas.','planned',false,false,ARRAY[]::text[])
   ON CONFLICT (key) DO UPDATE SET label=excluded.label,description=excluded.description,status=excluded.status,is_core=excluded.is_core,sensitive=excluded.sensitive,paths=excluded.paths,updated_at=now();
@@ -85,6 +85,7 @@ INSERT INTO public.module_dependencies(module_key,requires_key) VALUES ('marketi
 INSERT INTO public.module_dependencies(module_key,requires_key) VALUES ('avaliacoes','agenda') ON CONFLICT DO NOTHING;
 INSERT INTO public.module_dependencies(module_key,requires_key) VALUES ('recursos','agenda') ON CONFLICT DO NOTHING;
 INSERT INTO public.module_dependencies(module_key,requires_key) VALUES ('turmas','agenda') ON CONFLICT DO NOTHING;
+INSERT INTO public.module_dependencies(module_key,requires_key) VALUES ('turmas','clientes') ON CONFLICT DO NOTHING;
 INSERT INTO public.module_dependencies(module_key,requires_key) VALUES ('recepcao','agenda') ON CONFLICT DO NOTHING;
 INSERT INTO public.module_dependencies(module_key,requires_key) VALUES ('crm','clientes') ON CONFLICT DO NOTHING;
 INSERT INTO public.module_dependencies(module_key,requires_key) VALUES ('formularios','clientes') ON CONFLICT DO NOTHING;

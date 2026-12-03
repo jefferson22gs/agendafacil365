@@ -4,6 +4,7 @@ import { DEMO_STORAGE_KEY, DEMO_UNAVAILABLE } from "@/config/demo";
 import { createFixtures, USER_ID, type DemoDb, type DemoRow } from "./fixtures";
 import { seedWhatsAppDemo, whatsappDemoFunction, whatsappDemoRpc } from "./whatsapp";
 import { segmentDemoRpc } from "./segments";
+import { groupsDemoRpc } from "./groups";
 
 /**
  * SupabaseClient falso dos modos demo/training (alias em vite.isolation.ts; produção nunca importa este arquivo).
@@ -225,6 +226,8 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
+  const group = groupsDemoRpc(db, name, args);
+  if (group) { persist(); return { ...group, count: null, status: group.error ? 400 : 200, statusText: group.error ? "Bad Request" : "OK" }; }
   const segment = segmentDemoRpc(db, name, args);
   if (segment) { persist(); return { ...segment, count: null, status: segment.error ? 403 : 200, statusText: segment.error ? 'Forbidden' : 'OK' }; }
   const wa = whatsappDemoRpc(db, name, args);
