@@ -23,10 +23,10 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 | 03/12 | `e0eae69` | **CRM 2.0 parte 1 (só banco)**: etiquetas de clientes e tarefas com responsável/prazo, RLS por papel e módulo | 385 | 1400 |
 | 03/12 | local | **Tela CRM** `/admin/crm`: tarefas, etiquetas, vínculo com clientes, demo e treinamento. Sem deploy. | 385 + E2E 68 | — |
 | 03/12 | `a0f84e8` | **CRM linha do tempo**: aba Histórico em `/admin/crm` com agendamentos, recepção, lista de espera, tarefas e etiquetas (RPC só leitura) | 389 + E2E 70 | 1500 |
-| 03/12 | `927c55e` | **CRM funil Kanban**: aba Funil em `/admin/crm` com etapas configuráveis, negócios, mover com histórico e motivo de perda; eventos no histórico do cliente | 397 + E2E 72 | 1600 (não aplicada) |
-| 03/12 | `af66913` | **CRM vínculos**: responsáveis legais, dependentes, cônjuges e contatos na aba Histórico, com permissões de agendar/receber avisos | 401 + E2E 74 | 1700 (não aplicada) |
-| 03/12 | `ee93105` | **CRM lote**: campos personalizados, importação CSV/XLSX/VCF com prévia, cadastros de animais e veículos com ativação por salão; teste de cadeia completa; E2E do histórico estabilizado no celular | 423 + E2E 80 | 1800, 1900, 2000 (não aplicadas) |
-| 04/12 | `43ca62a` | **Delegação verificada**: autorização para agir em nome (agendar / receber avisos) com pedido, revisão, código de uso único, aceite pela conta, revogação e auditoria; área "Pessoas que você representa" no perfil do cliente | 430 + E2E 82 | 2100 (não aplicada) |
+| 03/12 | `927c55e` | **CRM funil Kanban**: aba Funil em `/admin/crm` com etapas configuráveis, negócios, mover com histórico e motivo de perda; eventos no histórico do cliente | 397 + E2E 72 | 1600 |
+| 03/12 | `af66913` | **CRM vínculos**: responsáveis legais, dependentes, cônjuges e contatos na aba Histórico, com permissões de agendar/receber avisos | 401 + E2E 74 | 1700 |
+| 03/12 | `ee93105` | **CRM lote**: campos personalizados, importação CSV/XLSX/VCF com prévia, cadastros de animais e veículos com ativação por salão; teste de cadeia completa; E2E do histórico estabilizado no celular | 423 + E2E 80 | 1800, 1900, 2000 |
+| 04/12 | `43ca62a` | **Delegação verificada**: autorização para agir em nome (agendar / receber avisos) com pedido, revisão, código de uso único, aceite pela conta, revogação e auditoria; área "Pessoas que você representa" no perfil do cliente | 430 + E2E 82 | 2100 |
 
 ## Aplicação em produção (03/12, ~00h35–00h45, autorizada pelo dono)
 - Backup lógico completo antes (Management API, sem pg_dump/Docker): 99 tabelas / 10.819 linhas com contagem conferida, 223 funções, 56 triggers, 180 políticas, grants, cron (17), índices, constraints — em `C:UsersJefferson Santosackupsagendafacil3656-12-03T03-35-32` (fora do repositório). Não há backups diários no plano (API: lista vazia, PITR desligado).
@@ -42,6 +42,15 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 - Aplicada só `20261202001500` (função de leitura). Grade oficial idêntica antes/depois (8.331 horários), 100 agendamentos inalterados, anon sem acesso à função.
 - Validação local antes do envio: npm test 391/391, Playwright 70/70, tsc, training:check, build, lint dos arquivos do CRM; varredura de segredos no diff: 0.
 - Publicação: `main` avançada por fast-forward de `3603e7f` para `0d2b9f5` (Vercel publica a partir da main).
+
+## Terceira aplicação e publicação (04/12 ~09h, autorizada pelo dono: "aplicar e publicar")
+- Conferência: só as 6 migrations novas no diff (`001600`…`002100`), nenhuma aplicada alterada; varredura de segredos no diff (4.233 linhas novas): 0; seed em dia.
+- Pré-checagem em produção: tabelas do lote inexistentes; âncora de patch da linha do tempo presente; `portal_phone_key`, `tenant_segments`, `sha256` disponíveis; `clients` sem par (salon_id, id) duplicado (índice único de 2000 seguro); `pets`/`veiculos` em `planned`.
+- Backup lógico novo: 122 tabelas / 11.218 linhas, 281 funções, 245 políticas, 17 crons, sem falha — `C:\Users\Jefferson Santos\backups\agendafacil365\2026-12-04T12-02-29\`.
+- Aplicadas uma a uma, todas OK: 1600, 1700, 1800, 1900, 2000, 2100.
+- Pós-checagem: 12 tabelas novas com RLS ligada, todas vazias; linha do tempo com funil e vínculos; anônimo sem acesso a tabelas e RPCs novas; funções internas sem acesso de `authenticated`; cadastros de animais/veículos desligados em todos os salões; 2.208 clientes e 100 agendamentos inalterados; consentimento de marketing 0 antes e depois (igual ao backup); 17 crons ativos; grade oficial idêntica (8.331 horários) antes, depois da aplicação e depois do deploy.
+- Publicação: `main` por fast-forward de `0d2b9f5` para `7cc09f4`; deploy de produção Vercel OK; `/`, `/admin/crm`, `/profile` e a demo respondem 200; código do CRM e da área de autorizações presente nos arquivos publicados.
+- Validação local do commit publicado (04/12): npm test 430/430, Playwright 82/82, tsc, training:check, build ok.
 
 ## Auditoria de retomada (02/12, 22 h)
 Conferido no checkout: branch `feat/multissegmento`, HEAD `2500f15`, árvore limpa (só `.claude/`), 9 migrations `202612020001..0900`, 348/348 antes desta retomada. Fluxos reauditados por teste executado: motor de segmentos, onboarding, menu/terminologia, trava de módulo, super admin, agenda (1 e vários serviços), remarcação, recursos, bloqueios — todos verdes na suíte completa.

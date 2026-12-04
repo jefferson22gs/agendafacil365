@@ -8,11 +8,11 @@ Estados: **TESTADO** (teste automatizado executado nesta branch, local) · **PAR
 | Item | Estado | Evidência / próxima ação |
 |---|---|---|
 | Branch / último commit local | `feat/multissegmento` | ver `git log -1` |
-| `main` no GitHub (produção Vercel) | `0d2b9f5` | consulta remota em 04/12 |
-| Migrations em produção | 0100…1500 aplicadas | 1600, 1700, 1800, 1900, 2000, 2100 **não aplicadas** (consulta às tabelas em 04/12) |
-| Token Supabase colado no chat | **ainda válido** (API respondeu 200 em 04/12) | dono: revogar em Supabase → Account → Access Tokens; depois apagar `C:\Users\Jefferson Santos\.config\agendafacil365\supabase.env` |
+| `main` no GitHub (produção Vercel) | `7cc09f4` | publicado e verificado em 04/12 (deploy OK, páginas 200, grade idêntica) |
+| Migrations em produção | 0100…2100 aplicadas | lote 1600–2100 aplicado em 04/12 com backup e conferência (ver PROGRESS) |
+| Token Supabase colado no chat | **ainda válido** (API respondeu 200 em 04/12, após a publicação) | dono: revogar em Supabase → Account → Access Tokens; depois apagar `C:\Users\Jefferson Santos\.config\agendafacil365\supabase.env` |
 | Repositório GitHub | **público** (API em 04/12) | dono: tornar privado (não revoga credenciais já expostas) |
-| Autorização de publicação | não há para 1600+ | pedido explícito do dono por lote |
+| Autorização de publicação | usada para 1600–2100 em 04/12 | próximas (2200+) exigem novo pedido do dono |
 
 ## CRM
 | Requisito | Estado | Evidência |
