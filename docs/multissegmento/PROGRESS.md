@@ -27,7 +27,7 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 | 03/12 | `af66913` | **CRM vínculos**: responsáveis legais, dependentes, cônjuges e contatos na aba Histórico, com permissões de agendar/receber avisos | 401 + E2E 74 | 1700 |
 | 03/12 | `ee93105` | **CRM lote**: campos personalizados, importação CSV/XLSX/VCF com prévia, cadastros de animais e veículos com ativação por salão; teste de cadeia completa; E2E do histórico estabilizado no celular | 423 + E2E 80 | 1800, 1900, 2000 |
 | 04/12 | `43ca62a` | **Delegação verificada**: autorização para agir em nome (agendar / receber avisos) com pedido, revisão, código de uso único, aceite pela conta, revogação e auditoria; área "Pessoas que você representa" no perfil do cliente | 430 + E2E 82 | 2100 |
-| 04/12 | (este) | **Fusão auditável de duplicados** (aba Duplicados do CRM) + `docs/PLANO_MULTISSEGMENTOS.md` | 439 + E2E 84 | 2200 (não aplicada) |
+| 04/12 | `4119a17` | **Fusão auditável de duplicados** (aba Duplicados do CRM) + `docs/PLANO_MULTISSEGMENTOS.md` | 439 + E2E 84 | 2200 (não aplicada) |
 
 ## Aplicação em produção (03/12, ~00h35–00h45, autorizada pelo dono)
 - Backup lógico completo antes (Management API, sem pg_dump/Docker): 99 tabelas / 10.819 linhas com contagem conferida, 223 funções, 56 triggers, 180 políticas, grants, cron (17), índices, constraints — em `C:UsersJefferson Santosackupsagendafacil3656-12-03T03-35-32` (fora do repositório). Não há backups diários no plano (API: lista vazia, PITR desligado).
