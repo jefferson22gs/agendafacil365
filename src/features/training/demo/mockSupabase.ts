@@ -9,6 +9,7 @@ import { receptionDemoRpc } from "./reception";
 import { waitlistDemoRpc } from "./waitlist";
 import { crmDemoRpc } from "./crm";
 import { crmExtraDemoRpc } from "./crmExtra";
+import { contactPreferencesDemoRpc } from "./contactPreferences";
 import { delegationsDemoRpc } from "./delegations";
 import { mergeDemoRpc } from "./merge";
 import { cnpjIsValid, cnpjNormalize } from "@/features/crm/cnpj";
@@ -246,11 +247,11 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
-  const extra = crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args) ?? mergeDemoRpc(db, name, args);
+  const extra = contactPreferencesDemoRpc(db, name, args) ?? crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args) ?? mergeDemoRpc(db, name, args);
   if (extra) {
     if (!extra.error && !["crm_get_custom_fields", "crm_client_assets", "crm_import_preview", "crm_delegations_for_client", "my_delegations",
       "delegated_services", "delegated_slots", "delegated_upcoming", "delegated_notices", "crm_merge_candidates", "crm_merge_preview",
-      "crm_merge_history"].includes(name)) persist();
+      "crm_merge_history", "crm_contact_preferences_get"].includes(name)) persist();
     return { ...extra, count: null, status: extra.error ? 400 : 200, statusText: extra.error ? "Bad Request" : "OK" };
   }
   const crm = crmDemoRpc(db, name, args);

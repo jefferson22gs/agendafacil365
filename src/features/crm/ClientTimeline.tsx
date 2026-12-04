@@ -14,6 +14,7 @@ import { ClientRelationships } from "./ClientRelationships";
 import { CustomFields } from "./CustomFields";
 import { DelegationReview } from "./DelegationReview";
 import { ClientAssets } from "./ClientAssets";
+import { ContactPreferences } from "./ContactPreferences";
 
 export interface TimelineEvent { occurred_at: string; kind: string; title: string; detail: string | null; status: string | null; ref_id: string | null }
 
@@ -58,6 +59,7 @@ export function ClientTimeline({ salonId, clients, isOwner = false }: { salonId:
           <SelectContent>{clients.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
         </Select>
       </div>
+      {client && <ContactPreferences key={`${salonId}-${client}`} salonId={salonId} client={client} />}
       {client && <ClientRelationships salonId={salonId} client={client} clients={clients} isOwner={isOwner} />}
       {client && <DelegationReview salonId={salonId} client={client} clients={clients} isOwner={isOwner} />}
       {client && <CustomFields salonId={salonId} client={client} isOwner={isOwner} />}
