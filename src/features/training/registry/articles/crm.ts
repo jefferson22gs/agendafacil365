@@ -1,7 +1,7 @@
 import type { Article } from "../../types";
 
 export const crmArticles: Article[] = [{
-  id: "crm-tasks-tags", version: 5, category: "clients", difficulty: "fácil", minutes: 3,
+  id: "crm-tasks-tags", version: 6, category: "clients", difficulty: "fácil", minutes: 3,
   title: "Como usar tarefas, funil, etiquetas e histórico no CRM",
   summary: "Organize o acompanhamento dos clientes com tarefas com prazo e etiquetas.",
   route: "/admin/crm", tourId: "crm",
@@ -13,11 +13,12 @@ export const crmArticles: Article[] = [{
     { text: "O dono pode criar etapas (elas entram antes de Ganho e Perdido) e apagar etapas vazias." },
     { text: "Na aba Etiquetas, crie marcadores (ex.: VIP, Indicação). Em Etiquetar cliente, escolha o cliente e clique nas etiquetas para aplicar ou remover." },
     { text: "Para ligar um responsável legal, dependente ou contato: na aba Histórico, escolha o cliente e clique em Adicionar vínculo. Defina se a pessoa pode agendar em nome do cliente e se recebe os avisos." },
+    { text: "Para autorizar alguém a agendar ou receber avisos em nome do cliente: marque isso no vínculo, depois, em Autorizações para agir em nome, clique em Pedir autorização, descreva a comprovação (ex.: documento conferido) e o prazo. O gestor aprova e recebe um código que aparece uma única vez; entregue-o pessoalmente. A pessoa entra com a própria conta, abre o perfil e informa o código." },
     { text: "Em Informações adicionais, o dono cria campos próprios (texto, número, data, sim/não ou lista de opções). A equipe preenche e salva; o sistema recusa valores no formato errado." },
     { text: "Em Cadastros vinculados, registre os animais do tutor e os veículos do proprietário (a placa é conferida)." },
     { text: "Para trazer clientes de outra ferramenta, use a aba Importar: escolha o arquivo, confira as colunas, gere a prévia e importe só os selecionados. Clientes já cadastrados não são duplicados." },
     { text: "Na aba Histórico, escolha o cliente para ver tudo o que aconteceu com ele, inclusive agendamentos antigos feitos só com o telefone, quando esse telefone pertence a um único cliente. Se o número for de mais de um cadastro, nada é ligado automaticamente e aparece um aviso para conferir." },
   ],
   notes: ["Só o dono cria e apaga etiquetas e tarefas; profissionais criam, concluem e aplicam etiquetas.", "O histórico só mostra informações administrativas; prontuário não aparece aqui.", "Todo movimento no funil aparece no histórico do cliente."],
-  keywords: ["crm", "tarefa", "etiqueta", "tag", "acompanhamento", "follow-up", "cliente", "prazo", "histórico", "linha do tempo", "funil", "negócio", "venda", "kanban", "dependente", "responsável legal", "vínculo", "família", "importar", "planilha", "csv", "excel", "vcf", "campos personalizados", "animal", "pet", "veículo", "placa"],
+  keywords: ["crm", "tarefa", "etiqueta", "tag", "acompanhamento", "follow-up", "cliente", "prazo", "histórico", "linha do tempo", "funil", "negócio", "venda", "kanban", "dependente", "responsável legal", "vínculo", "família", "importar", "planilha", "csv", "excel", "vcf", "campos personalizados", "animal", "pet", "veículo", "placa", "autorização", "responsável", "menor", "agendar em nome", "delegação"],
 }];

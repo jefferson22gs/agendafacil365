@@ -11,6 +11,7 @@ import { Logo } from "@/components/icons/Logo";
 import { EmptyState } from "@/components/ui/page-header";
 import { AppointmentStatusBadge } from "@/components/admin/AppointmentStatusBadge";
 import { toast } from "sonner";
+import { DelegatedAgenda } from "@/features/crm/DelegatedAgenda";
 import { 
   User,
   Calendar,
@@ -352,6 +353,7 @@ const ClientProfile = () => {
             </CardContent>
           </Card>
         )}
+        <div className="mt-6"><DelegatedAgenda /></div>
       </main>
     </div>
   );

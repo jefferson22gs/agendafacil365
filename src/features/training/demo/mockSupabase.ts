@@ -9,6 +9,7 @@ import { receptionDemoRpc } from "./reception";
 import { waitlistDemoRpc } from "./waitlist";
 import { crmDemoRpc } from "./crm";
 import { crmExtraDemoRpc } from "./crmExtra";
+import { delegationsDemoRpc } from "./delegations";
 import { crmImportDemoRpc } from "@/features/crm/import/demo";
 
 /**
@@ -231,9 +232,10 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
-  const extra = crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args);
+  const extra = crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args);
   if (extra) {
-    if (!extra.error && name !== "crm_get_custom_fields" && name !== "crm_client_assets" && name !== "crm_import_preview") persist();
+    if (!extra.error && !["crm_get_custom_fields", "crm_client_assets", "crm_import_preview", "crm_delegations_for_client", "my_delegations",
+      "delegated_services", "delegated_slots", "delegated_upcoming", "delegated_notices"].includes(name)) persist();
     return { ...extra, count: null, status: extra.error ? 400 : 200, statusText: extra.error ? "Bad Request" : "OK" };
   }
   const crm = crmDemoRpc(db, name, args);

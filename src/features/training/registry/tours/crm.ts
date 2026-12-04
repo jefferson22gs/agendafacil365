@@ -1,7 +1,7 @@
 import type { TourDef } from "../../types";
 
 export const crmTour: TourDef = {
-  id: "crm", version: 5, title: "CRM",
+  id: "crm", version: 6, title: "CRM",
   description: "Tarefas, funil de vendas, etiquetas e histórico de cada cliente.",
   category: "clients", route: "/admin/crm",
   steps: [
@@ -10,6 +10,7 @@ export const crmTour: TourDef = {
     { title: "Funil", body: "Na aba Funil, cada coluna é uma etapa da venda. Crie um negócio com valor e responsável e mude a etapa pelo seletor do cartão. Ao marcar como perdido, informe o motivo." },
     { title: "Etiquetas", body: "Na aba Etiquetas, crie marcadores como VIP ou Indicação e aplique aos clientes. Só o dono cria e apaga; a equipe aplica." },
     { title: "Vínculos", body: "Na aba Histórico, ao escolher um cliente, a seção Vínculos mostra responsáveis legais, dependentes e contatos, e se cada um pode agendar ou receber avisos." },
+    { title: "Autorizações", body: "Para alguém agendar ou receber avisos em nome de um cliente (ex.: mãe de um menor), o vínculo não basta: registre o pedido com a comprovação, aprove e entregue o código de uso único. A pessoa aceita com a própria conta. Você pode revogar a qualquer momento." },
     { title: "Ficha completa", body: "Ao escolher um cliente na aba Histórico aparecem também as Informações adicionais (campos que você cria) e os Cadastros vinculados, como animais e veículos." },
     { title: "Importar", body: "Na aba Importar, o dono envia uma planilha CSV ou XLSX, ou contatos VCF. Nada é salvo antes da prévia: o sistema mostra quem é novo, quem já existe e quem está duplicado, e só grava o que você confirmar." },
     { title: "Histórico", body: "Na aba Histórico, escolha um cliente para ver numa linha do tempo os agendamentos, chegadas, lista de espera, tarefas e etiquetas, do mais recente para o mais antigo." },

@@ -108,3 +108,63 @@ test('CRM: importação mostra prévia antes de gravar e só grava após confirm
   await page.getByRole('tab', { name: 'Histórico' }).click();
   await pickClient(page, 'Cliente Novo Importado');
 });
+
+test('CRM: delegação — vínculo não basta; pedido, aprovação com código, aceite pela conta, agendamento e revogação', async ({ page }) => {
+  await page.route('**/*', (route) => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
+  await page.goto('/admin/crm');
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await pickClient(page, 'Lucas Oliveira');
+  const dlg = page.locator('[data-tour="crm-delegations"]');
+  // sem vínculo marcado, o pedido é recusado
+  await dlg.getByRole('button', { name: 'Pedir autorização' }).click();
+  await page.getByRole('combobox', { name: 'Pessoa autorizada' }).click();
+  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  await page.getByLabel('Como a autorização foi comprovada').fill('Mãe apresentou RG e certidão na recepção');
+  await page.getByRole('button', { name: 'Registrar pedido' }).click();
+  await expect(page.getByText('Antes, marque no vínculo que essa pessoa pode agendar ou recebe avisos.')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  // cria o vínculo e pede de novo
+  const rel = page.locator('[data-tour="crm-relationships"]');
+  await rel.getByRole('button', { name: 'Adicionar vínculo' }).click();
+  await page.getByRole('combobox', { name: 'Pessoa' }).click();
+  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  await page.getByRole('button', { name: 'Salvar vínculo' }).click();
+  await expect(page.getByText('Vínculo adicionado.')).toBeVisible();
+  await dlg.getByRole('button', { name: 'Pedir autorização' }).click();
+  await page.getByRole('combobox', { name: 'Pessoa autorizada' }).click();
+  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  await page.getByLabel('Como a autorização foi comprovada').fill('Mãe apresentou RG e certidão na recepção');
+  await page.getByRole('button', { name: 'Registrar pedido' }).click();
+  await expect(dlg.getByText('Aguardando revisão')).toBeVisible();
+  await dlg.getByRole('button', { name: 'Aprovar e gerar código' }).click();
+  const code = (await page.getByTestId('delegation-code').textContent())!.trim();
+  expect(code).toMatch(/^[0-9A-F]{12}$/);
+  await page.getByRole('button', { name: 'Entendi' }).click();
+  await expect(dlg.getByText('Aprovada — aguardando aceite')).toBeVisible();
+
+  // a pessoa autorizada (conta da demo) aceita e agenda
+  await page.goto('/profile');
+  const area = page.locator('[data-tour="delegated-agenda"]');
+  await area.getByLabel('Código de autorização recebido no estabelecimento').fill(code);
+  await area.getByRole('button', { name: 'Aceitar autorização' }).click();
+  await expect(page.getByText('Autorização aceita.')).toBeVisible();
+  await area.getByRole('combobox', { name: 'Serviço' }).click();
+  await page.getByRole('option').first().click();
+  await area.getByRole('combobox', { name: 'Profissional' }).click();
+  await page.getByRole('option').first().click();
+  await area.getByLabel('Data').fill(new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10));
+  await area.getByRole('group', { name: 'Horários disponíveis' }).getByRole('button', { name: '10:00' }).click();
+  await area.getByRole('button', { name: /Agendar para Lucas/ }).click();
+  await expect(page.getByText(/Agendamento de Lucas enviado/)).toBeVisible();
+
+  // gestor revoga; a área deixa de mostrar a autorização
+  await page.goto('/admin/crm');
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await pickClient(page, 'Lucas Oliveira');
+  await dlg.getByRole('button', { name: 'Revogar' }).click();
+  await page.getByLabel('Motivo').fill('Guarda alterada');
+  await page.getByRole('button', { name: 'Revogar' }).last().click();
+  await expect(dlg.getByText('Revogada')).toBeVisible();
+  await page.goto('/profile');
+  await expect(page.locator('[data-tour="delegated-agenda"]').getByText('Nenhuma autorização ativa.')).toBeVisible();
+});

@@ -4,8 +4,8 @@ Resultados reais da última execução (02/12/2026, após a linha do tempo do CR
 
 | Suíte | Comando | Resultado |
 |---|---|---|
-| Unitários + banco (PGlite) | `npm test` | **423/423** |
-| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **80/80** |
+| Unitários + banco (PGlite) | `npm test` | **430/430** |
+| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **82/82** |
 | Tipos | `npx tsc -p tsconfig.app.json --noEmit` | sem erros |
 | Treinamento | `npm run training:check` | verde |
 | Build | `npm run build` | ok (avisos pré-existentes de `@import` e tamanho de chunk) |
@@ -30,6 +30,7 @@ Resultados reais da última execução (02/12/2026, após a linha do tempo do CR
 | `tests/db/crm-import.test.cjs` + `tests/segments/crm-import.test.cjs` | 5 + 6 | prévia sem gravar, novo/existente/ambíguo/conflito/repetido/inválido, reclassificação na confirmação, idempotência, sem consentimento, permissões; leitura CSV/XLSX/VCF |
 | `tests/db/crm-assets.test.cjs` | 4 | ativação desligada por padrão, só dono/admin configura, placa, isolamento, módulo |
 | `tests/db/crm-batch-chain.test.cjs` | 3 | cadeia completa 0100→2000 na ordem e reaplicada; fluxo integrado (importação, campo, cadastro, vínculo, funil, linha do tempo); isolamento |
+| `tests/db/crm-delegations.test.cjs` | 7 | ciclo completo; pendente/aprovada/rejeitada/vencida/revogada não agem (tela aberta); vínculo conferido a cada uso; só a conta que aceitou age (telefone igual não identifica; e-mail não confirmado não aceita); finalidade e IDs não ampliam; outro salão; avisos sem preço; limites de pedido e de tentativas de código |
 | `tests/db/slot-holds.test.cjs` | 9 | desligado não muda a grade, horário segurado some (1/vários serviços, "qualquer"), outra chave não reserva, consumo pela reserva pública, caminho antigo libera antes, expiração, equipe não bloqueada, limite por salão, só dono configura |
 
 ## E2E
