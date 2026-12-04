@@ -168,3 +168,30 @@ test('CRM: delegação — vínculo não basta; pedido, aprovação com código,
   await page.goto('/profile');
   await expect(page.locator('[data-tour="delegated-agenda"]').getByText('Nenhuma autorização ativa.')).toBeVisible();
 });
+
+test('CRM: fusão de duplicados — compara lado a lado, mostra impacto, une só após confirmar e esconde o absorvido', async ({ page }) => {
+  await page.route('**/*', (route) => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
+  await page.goto('/admin/crm');
+  await page.getByRole('tab', { name: 'Duplicados' }).click();
+  const merge = page.locator('[data-tour="crm-merge"]');
+  const pair = merge.getByRole('list', { name: 'Possíveis duplicados' }).getByRole('listitem').filter({ hasText: 'Fernanda C.' });
+  await expect(pair).toContainText('mesmo telefone');
+  await pair.getByRole('button', { name: 'Comparar' }).click();
+  const prev = page.locator('[data-tour="crm-merge-preview"]');
+  await expect(prev.getByText('fe.costa@example.com')).toBeVisible();
+  // garante que Fernanda Costa (cadastro antigo) é o principal
+  if (!(await prev.getByText(/Principal \(fica\): Fernanda Costa/).isVisible())) await prev.getByRole('button', { name: 'Trocar principal' }).click();
+  await expect(prev.getByText(/Principal \(fica\): Fernanda Costa/)).toBeVisible();
+  await prev.getByRole('button', { name: 'Unir cadastros' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Voltar' }).click();
+  await expect(prev).toBeVisible(); // cancelar não une
+  await prev.getByRole('button', { name: 'Unir cadastros' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Unir', exact: true }).click();
+  await expect(page.getByText('Cadastros unidos. O histórico ficou no cadastro principal.')).toBeVisible();
+  await expect(merge.getByText('Fernanda C.')).toHaveCount(0);
+  // o absorvido não aparece mais na escolha de cliente
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await page.getByRole('tabpanel').getByRole('combobox', { name: 'Cliente' }).first().click();
+  await expect(page.getByRole('listbox').getByRole('option', { name: 'Fernanda C.', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('listbox').getByRole('option', { name: 'Fernanda Costa', exact: true })).toHaveCount(1);
+});

@@ -10,6 +10,7 @@ import { waitlistDemoRpc } from "./waitlist";
 import { crmDemoRpc } from "./crm";
 import { crmExtraDemoRpc } from "./crmExtra";
 import { delegationsDemoRpc } from "./delegations";
+import { mergeDemoRpc } from "./merge";
 import { crmImportDemoRpc } from "@/features/crm/import/demo";
 
 /**
@@ -167,7 +168,9 @@ class DemoQuery implements PromiseLike<Result> {
     return out;
   }
   private execute(): Result {
-    const base = this.action === "select" ? view(this.table).filter((r) => this.filters.every((f) => f(r))) : this.write();
+    // Mesma política restritiva do banco (20261202002200): cadastro unido a outro não aparece em leituras normais.
+    const visible = (r: DemoRow) => this.table !== "clients" || !r.merged_into;
+    const base = this.action === "select" ? view(this.table).filter((r) => visible(r) && this.filters.every((f) => f(r))) : this.write();
     const embeds = parseEmbeds(this.columns);
     let rows = base.map((r) => {
       const row: DemoRow = { ...r };
@@ -232,10 +235,11 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
-  const extra = crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args);
+  const extra = crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args) ?? mergeDemoRpc(db, name, args);
   if (extra) {
     if (!extra.error && !["crm_get_custom_fields", "crm_client_assets", "crm_import_preview", "crm_delegations_for_client", "my_delegations",
-      "delegated_services", "delegated_slots", "delegated_upcoming", "delegated_notices"].includes(name)) persist();
+      "delegated_services", "delegated_slots", "delegated_upcoming", "delegated_notices", "crm_merge_candidates", "crm_merge_preview",
+      "crm_merge_history"].includes(name)) persist();
     return { ...extra, count: null, status: extra.error ? 400 : 200, statusText: extra.error ? "Bad Request" : "OK" };
   }
   const crm = crmDemoRpc(db, name, args);

@@ -20,7 +20,7 @@ Estados: **TESTADO** (teste automatizado executado nesta branch, local) · **PAR
 | Etiquetas, tarefas, histórico, funil, vínculos | TESTADO | `crm*.test.cjs`, `crm.spec.ts` |
 | Campos personalizados, importação CSV/XLSX/VCF, animais/veículos | TESTADO | `crm-custom-fields`, `crm-import`, `crm-assets`, `crm-batch-chain`, `crm-custom-fields.spec.ts` |
 | **Delegação verificada** (pedido → revisão → código de uso único → aceite pela conta → uso; revogação/expiração conferidas a cada uso; vínculo conferido a cada uso; finalidade isolada; sem financeiro/documentos/prontuário; auditoria) | TESTADO | `20261202002100_crm_delegations.sql`, `tests/db/crm-delegations.test.cjs` (7), E2E "delegação" (desktop + celular) |
-| Fusão auditável de cadastros | PENDENTE | próxima |
+| Fusão auditável de cadastros | TESTADO (local) | `20261202002200`, `crm-merge.test.cjs` (9), E2E — migration não aplicada |
 | Empresas (CNPJ numérico e alfanumérico) | PENDENTE | |
 | Preferências de comunicação / opt-out por canal e finalidade | PENDENTE | |
 | Documentos de clientes | PENDENTE | |
@@ -45,4 +45,4 @@ Estados: **TESTADO** (teste automatizado executado nesta branch, local) · **PAR
 `npm test` 430/430 · `npx playwright test` 82/82 · `tsc -p tsconfig.app.json` ok · `training:check` ok · `npm run build` ok · eslint dos arquivos alterados: 0 erros (1 aviso pré-existente em `ClientProfile.tsx:60`).
 
 ## Próxima ação exata
-Fusão auditável de cadastros: ver `docs/multissegmento/HANDOFF.md`.
+Empresas (CNPJ numérico e alfanumérico): ver `docs/multissegmento/HANDOFF.md`. Plano por segmento: `docs/PLANO_MULTISSEGMENTOS.md`.

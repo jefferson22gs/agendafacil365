@@ -1,0 +1,56 @@
+# PLANO MULTISSEGMENTOS — matriz por segmento
+
+Vinculado a `docs/EXECUCAO_INTEGRAL.md` (controle geral) e `docs/multissegmento/HANDOFF.md` (retomada). A matriz 25 × 21 gerada do catálogo está em `docs/multissegmento/SEGMENT_MATRIX.md`; este arquivo detalha a **jornada** de cada grupo e separa três estados:
+
+- **Implementação:** código (banco + regras no servidor + tela com persistência) existe nesta branch.
+- **Validação:** teste automatizado executado e verde (PGlite = Postgres real em memória; Playwright na demo isolada).
+- **Liberação:** publicado em produção e/ou liberado para uso real (clínicos exigem revisão profissional/regulatória).
+
+Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente (motivo na linha). Atualizado em 04/12/2026.
+
+## Base compartilhada (todos os segmentos usam)
+| Bloco | Implementação | Validação | Liberação | Evidência |
+|---|---|---|---|---|
+| Catálogo 25 segmentos / 7 famílias, onboarding, termos, menu por módulo | ✅ | ✅ | ✅ produção (salões atuais em modo legado) | `multisegment.test.cjs`, `onboarding.spec.ts` (25 × 2) |
+| Agenda única no servidor (vários serviços somados, recursos, bloqueios, turmas, reserva temporária, lista de espera, remarcação) | ✅ | ✅ | ✅ produção | `appointment-items`, `resources`, `group-sessions`, `slot-holds`, `waitlist-offers` |
+| Recepção / check-in / fila / painel | ✅ | ✅ | ✅ produção | `reception.test.cjs`, `reception.spec.ts` |
+| CRM: etiquetas, tarefas, histórico, funil, vínculos, campos, importação, animais/veículos, delegação | ✅ | ✅ | ✅ produção (até 2100) | `crm*.test.cjs`, `crm*.spec.ts` |
+| CRM: fusão auditável de duplicados | ✅ | ✅ (9 + E2E) | ⬜ migration 2200 não aplicada | `crm-merge.test.cjs` |
+| CRM: empresas (CNPJ numérico/alfanumérico), preferências de comunicação, documentos | ⬜ | ⬜ | ⬜ | próximas |
+| Permissões granulares (gestor, recepção, financeiro, suporte, representante) | 🟡 (dono/admin/profissional/cliente + delegação) | 🟡 | 🟡 | `salon_staff_can_read`/`tenant_can_manage` |
+| Financeiro 2.0 (a receber, parcelas, baixa parcial, caixa, estorno, comissões) | ⬜ | ⬜ | ⬜ | legado: faturamento de concluídos |
+| Documentos de clientes / assinatura / portal autenticado | ⬜ | ⬜ | ⬜ | portal legado por telefone existe |
+| Automações + WhatsApp por finalidade/preferência | 🟡 (outbox legado transacional) | 🟡 | 🟡 | `whatsapp_outbox` |
+| Estoque e compras | ⬜ (estoque simples legado) | ⬜ | ⬜ | |
+| Base clínica (anamnese versionada, registro com autoria/adendo, acesso restrito) | ⬜ | ⬜ | ⛔ revisão profissional/LGPD saúde | módulos `prontuario` etc. `restricted` |
+
+## Segmentos
+| Segmento | Jornada principal (o que precisa funcionar) | Já existe | Falta (código) | Bloqueio externo | Impl. | Valid. | Lib. |
+|---|---|---|---|---|---|---|---|
+| Beleza / salão | agendar (vários serviços) → recepção → atendimento → pagamento → retorno/fidelidade | agenda, recepção, CRM, pacotes/produtos/fidelidade legados | comanda, comissão 2.0, consumo de produto | — | 🟡 | 🟡 | 🟡 legado em produção |
+| Barbearia | idem + fila por ordem de chegada + clube | idem | fila híbrida walk-in, clube/mensalidade | — | 🟡 | 🟡 | 🟡 |
+| Manicure / nail | idem + portfólio/sinal | idem | sinal (pagamento antecipado), portfólio | gateway de pagamento | 🟡 | 🟡 | 🟡 |
+| Estética avançada | avaliação → protocolo de sessões → sessões → evolução → fotos privadas | agenda, recursos (equipamentos), pacotes | protocolo/sessões, anexos privados, consentimento | revisão profissional p/ registro | ⬜ | ⬜ | ⛔ |
+| Tatuagem / piercing | orçamento → sinal → sessões → termos (idade) | agenda, recursos | orçamento, termo com verificação de idade | — | ⬜ | ⬜ | ⬜ |
+| Odontologia | marcação → anamnese → odontograma → plano → orçamento (aceite parcial) → sessões → evolução → retorno | agenda, recepção, CRM | anamnese, odontograma, plano, orçamento versionado, periodonto, orto, laboratório | ⛔ revisão CFO/LGPD; convênios: ⛔ TISS/credenciais | ⬜ | ⬜ | ⛔ |
+| Clínica médica | consulta → anamnese → registro → exames → encaminhamento/documento → retorno | agenda, recepção | base clínica, documentos | ⛔ revisão CFM; prescrição exige fluxo específico | ⬜ | ⬜ | ⛔ |
+| Psicologia | sessões recorrentes → registro restrito → contrato | agenda (sem recorrência individual) | recorrência, registro restrito, contrato | ⛔ revisão CFP | ⬜ | ⬜ | ⛔ |
+| Fisioterapia | avaliação funcional → plano de sessões → evolução → reavaliação | agenda, recursos | avaliação, plano, evolução | ⛔ revisão COFFITO | ⬜ | ⬜ | ⛔ |
+| Nutrição | avaliação → medidas (unidades) → plano → acompanhamento | agenda | medidas, plano versionado | ⛔ revisão CFN | ⬜ | ⬜ | ⛔ |
+| Podologia / massoterapia | avaliação → sessões → registro | agenda, recursos, pacotes | registro de sessão | revisão profissional | ⬜ | ⬜ | ⛔ |
+| Veterinária | tutor + animal (paciente) → consulta → vacinação/registro → retorno | animais ligados ao tutor (2000), agenda | prontuário animal, vacinação, documentos | ⛔ revisão CFMV | 🟡 | 🟡 | ⛔ |
+| Pet shop | tutor + animal → recepção/checklist → banho/tosa (etapas) → pronto → retirada autorizada | animais (2000), agenda, recepção, pacotes | checklist e etapas por animal, retirada autorizada | — | 🟡 | 🟡 | ⬜ |
+| Automotivo (estética / oficina) | proprietário + veículo → checklist com fotos → orçamento → aceite → OS → etapas → entrega | veículos com placa (2000), agenda, recursos (boxes) | checklist/fotos privadas, orçamento, OS | — | 🟡 | 🟡 | ⬜ |
+| Pilates / academia / personal | matrícula → turmas com vagas → presença/falta → reposição → mensalidade | turmas com vagas e recorrência (1000), lista de espera | matrícula/créditos, presença, reposição limitada, mensalidade | — | 🟡 | 🟡 | 🟡 |
+| Serviços gerais (consultoria, professor, fotógrafo, prestador, locação, Outros) | pessoa/empresa → proposta → agenda → execução → documentos → financeiro | agenda, recursos (locação), CRM | empresas, propostas, OS/projetos, documentos | — | 🟡 | 🟡 | 🟡 |
+
+## Ordem de execução (dependências)
+1. CRM restante: **empresas (CNPJ)** → preferências de comunicação → documentos. (fusão ✅)
+2. Orçamentos → OS (destrava automotivo, tatuagem, serviços gerais, odonto comercial).
+3. Financeiro 2.0 (a receber, parcial, estorno) — destrava orçamento aceito/pago e pacotes.
+4. Checklist/etapas por animal e por veículo (pet shop, automotivo).
+5. Matrícula/créditos/presença (fitness).
+6. Base clínica (técnica) + odontograma — liberação depende de revisão externa.
+
+## Regra de encerramento
+Revisar esta matriz inteira antes de encerrar. Segmento só vira ✅ com jornada completa testada; ⛔ registra o que é externo, sem esconder código pendente.

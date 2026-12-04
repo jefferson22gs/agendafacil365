@@ -168,7 +168,9 @@ export function createFixtures(now = new Date()): DemoDb {
     salons: [salon],
     services,
     professionals: professionals.map(({ svc: _svc, ...p }) => p),
-    clients,
+    // Um duplicado fictício (mesma pessoa cadastrada duas vezes) para a demonstração da fusão de cadastros.
+    clients: [...clients, { ...clients[2], id: uid(199), name: "Fernanda C.", email: "fe.costa@example.com", notes: "Cadastrada de novo pelo WhatsApp.",
+      created_at: addDays(today, -3).toISOString(), total_visits: 0, total_spent: 0 }],
     appointments,
     coupons,
     products: [["Shampoo Reconstrutor", 59.9, 12, "Cabelos"], ["Condicionador Nutritivo", 54.9, 9, "Cabelos"], ["Máscara Hidratante", 79.9, 6, "Tratamentos"],

@@ -19,6 +19,7 @@ import { ClientTimeline } from "@/features/crm/ClientTimeline";
 import { PipelineBoard } from "@/features/crm/PipelineBoard";
 import { CrmImport } from "@/features/crm/import/CrmImport";
 import { AssetModuleSettings } from "@/features/crm/AssetModuleSettings";
+import { ClientMerge } from "@/features/crm/ClientMerge";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -157,6 +158,7 @@ export default function CrmPage() {
             <TabsTrigger value="etiquetas">Etiquetas</TabsTrigger>
             <TabsTrigger value="historico">Histórico</TabsTrigger>
             {isOwner && <TabsTrigger value="importar">Importar</TabsTrigger>}
+            {isOwner && <TabsTrigger value="duplicados">Duplicados</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="tarefas" className="space-y-4">
@@ -253,6 +255,10 @@ export default function CrmPage() {
               <CrmImport salonId={salonId} isOwner={isOwner} />
               <AssetModuleSettings salonId={salonId} />
             </div>
+          </TabsContent>}
+
+          {isOwner && <TabsContent value="duplicados">
+            <ClientMerge salonId={salonId} isOwner={isOwner} />
           </TabsContent>}
 
           <TabsContent value="historico">

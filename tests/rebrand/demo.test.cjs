@@ -32,7 +32,7 @@ test('demo seed: relações, datas, preços, agenda sem sobreposição', () => {
   const { createFixtures } = demo().fixtures;
   const db = createFixtures(new Date(2026, 10, 5, 15));
   assert.equal(db.salons[0].slug, 'studio-bella-demo');
-  assert.equal(db.clients.length, 25);
+  assert.equal(db.clients.length, 26); // 25 + 1 duplicado fictício para a demonstração da fusão de cadastros
   assert.equal(db.services.length, 6);
   assert.equal(db.professionals.length, 4);
   assert.ok(db.appointments.length > 300);
@@ -85,7 +85,7 @@ test('demo CRUD, joins, upsert composto, views, ordenação, reload e reset', as
   await db.from('clients').delete().eq('id', c.id);
   assert.equal((await db.from('clients').select().eq('id', c.id).maybeSingle()).data, null);
   storage.clear();
-  assert.equal((await demo(storage).client.from('clients').select('*', {head:true,count:'exact'})).count,25);
+  assert.equal((await demo(storage).client.from('clients').select('*', {head:true,count:'exact'})).count,26); // inclui o duplicado fictício da fusão
 });
 
 test('demo analytics e integrações indisponíveis sem rede', async () => {
