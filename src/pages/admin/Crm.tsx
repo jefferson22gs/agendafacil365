@@ -20,6 +20,7 @@ import { PipelineBoard } from "@/features/crm/PipelineBoard";
 import { CrmImport } from "@/features/crm/import/CrmImport";
 import { AssetModuleSettings } from "@/features/crm/AssetModuleSettings";
 import { ClientMerge } from "@/features/crm/ClientMerge";
+import { Companies } from "@/features/crm/Companies";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -156,6 +157,7 @@ export default function CrmPage() {
             <TabsTrigger value="tarefas">Tarefas{openCount > 0 && <Badge variant="secondary" className="ml-2">{openCount}</Badge>}</TabsTrigger>
             <TabsTrigger value="funil">Funil</TabsTrigger>
             <TabsTrigger value="etiquetas">Etiquetas</TabsTrigger>
+            <TabsTrigger value="empresas">Empresas</TabsTrigger>
             <TabsTrigger value="historico">Histórico</TabsTrigger>
             {isOwner && <TabsTrigger value="importar">Importar</TabsTrigger>}
             {isOwner && <TabsTrigger value="duplicados">Duplicados</TabsTrigger>}
@@ -260,6 +262,10 @@ export default function CrmPage() {
           {isOwner && <TabsContent value="duplicados">
             <ClientMerge salonId={salonId} isOwner={isOwner} />
           </TabsContent>}
+
+          <TabsContent value="empresas">
+            <Companies salonId={salonId} clients={d.clients} />
+          </TabsContent>
 
           <TabsContent value="historico">
             <ClientTimeline salonId={salonId} clients={d.clients} isOwner={isOwner} />

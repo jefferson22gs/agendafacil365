@@ -11,6 +11,7 @@ import { crmDemoRpc } from "./crm";
 import { crmExtraDemoRpc } from "./crmExtra";
 import { delegationsDemoRpc } from "./delegations";
 import { mergeDemoRpc } from "./merge";
+import { cnpjIsValid, cnpjNormalize } from "@/features/crm/cnpj";
 import { crmImportDemoRpc } from "@/features/crm/import/demo";
 
 /**
@@ -78,7 +79,7 @@ function cmp(a: unknown, b: unknown) {
 const likeRe = (p: string) => new RegExp(`^${String(p).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")}$`, "i");
 
 // Query builder --------------------------------------------------------------
-type Result = { data: unknown; error: null; count: number | null; status: number; statusText: string };
+type Result = { data: unknown; error: { message: string; code: string } | null; count: number | null; status: number; statusText: string };
 type Filter = (r: DemoRow) => boolean;
 const op = (key: string, o: string, v: unknown): Filter => {
   switch (o) {
@@ -168,6 +169,16 @@ class DemoQuery implements PromiseLike<Result> {
     return out;
   }
   private execute(): Result {
+    // Regras do banco que a demo precisa repetir (gatilhos/constraints): empresas com CNPJ conferido e sem duplicar.
+    if (this.table === "crm_companies" && (this.action === "insert" || this.action === "update")) {
+      for (const v of this.values) {
+        if (v.cnpj == null) continue;
+        v.cnpj = cnpjNormalize(String(v.cnpj));
+        if (!cnpjIsValid(String(v.cnpj))) return { data: null, error: { message: "invalid_cnpj", code: "P0001" }, count: null, status: 400, statusText: "Bad Request" };
+        if ((db.crm_companies ?? []).some((c) => c.cnpj === v.cnpj && !this.filters.every((f) => f(c))))
+          return { data: null, error: { message: "duplicate key value violates unique constraint", code: "23505" }, count: null, status: 409, statusText: "Conflict" };
+      }
+    }
     // Mesma política restritiva do banco (20261202002200): cadastro unido a outro não aparece em leituras normais.
     const visible = (r: DemoRow) => this.table !== "clients" || !r.merged_into;
     const base = this.action === "select" ? view(this.table).filter((r) => visible(r) && this.filters.every((f) => f(r))) : this.write();

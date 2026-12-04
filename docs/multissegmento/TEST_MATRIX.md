@@ -4,8 +4,8 @@ Resultados reais da última execução (02/12/2026, após a linha do tempo do CR
 
 | Suíte | Comando | Resultado |
 |---|---|---|
-| Unitários + banco (PGlite) | `npm test` | **439/439** |
-| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **84/84** |
+| Unitários + banco (PGlite) | `npm test` | **445/445** |
+| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **86/86** |
 | Tipos | `npx tsc -p tsconfig.app.json --noEmit` | sem erros |
 | Treinamento | `npm run training:check` | verde |
 | Build | `npm run build` | ok (avisos pré-existentes de `@import` e tamanho de chunk) |
@@ -32,6 +32,7 @@ Resultados reais da última execução (02/12/2026, após a linha do tempo do CR
 | `tests/db/crm-batch-chain.test.cjs` | 3 | cadeia completa 0100→2000 na ordem e reaplicada; fluxo integrado (importação, campo, cadastro, vínculo, funil, linha do tempo); isolamento |
 | `tests/db/crm-delegations.test.cjs` | 7 | ciclo completo; pendente/aprovada/rejeitada/vencida/revogada não agem (tela aberta); vínculo conferido a cada uso; só a conta que aceitou age (telefone igual não identifica; e-mail não confirmado não aceita); finalidade e IDs não ampliam; outro salão; avisos sem preço; limites de pedido e de tentativas de código |
 | `tests/db/crm-merge.test.cjs` | 9 | candidatos sem unir; fusão move histórico sem alterar fatos, soma pontos, consolida etiquetas, snapshot; repetição e prévia desatualizada; falha no meio sem fusão parcial; opt-out vence e consentimento não é criado; delegações vivas revogadas, entre os dois bloqueia; isolamento; mapa de FKs completo; absorvido oculto |
+| `tests/db/crm-companies.test.cjs` + `tests/segments/cnpj.test.cjs` | 5 + 1 | CNPJ numérico, alfanumérico (exemplo oficial 12ABC34501DE35) e com zeros; DV errado e sequências; normalização; único por salão; papéis e período; isolamento; módulo; fusão leva o vínculo; mesma regra no navegador |
 | `tests/db/slot-holds.test.cjs` | 9 | desligado não muda a grade, horário segurado some (1/vários serviços, "qualquer"), outra chave não reserva, consumo pela reserva pública, caminho antigo libera antes, expiração, equipe não bloqueada, limite por salão, só dono configura |
 
 ## E2E

@@ -195,3 +195,27 @@ test('CRM: fusão de duplicados — compara lado a lado, mostra impacto, une só
   await expect(page.getByRole('listbox').getByRole('option', { name: 'Fernanda C.', exact: true })).toHaveCount(0);
   await expect(page.getByRole('listbox').getByRole('option', { name: 'Fernanda Costa', exact: true })).toHaveCount(1);
 });
+
+test('CRM: empresas — CNPJ alfanumérico aceito com máscara, DV errado recusado, pessoa ligada com papel comercial', async ({ page }) => {
+  await page.route('**/*', (route) => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
+  await page.goto('/admin/crm');
+  await page.getByRole('tab', { name: 'Empresas' }).click();
+  const co = page.locator('[data-tour="crm-companies"]');
+  await expect(co.getByText('Nenhuma empresa cadastrada.')).toBeVisible();
+  await co.getByRole('button', { name: 'Nova empresa' }).click();
+  await page.getByLabel('Razão social').fill('Clínica Exemplo Ltda');
+  await page.getByLabel('CNPJ (opcional)').fill('12.ABC.345/01DE-36');
+  await expect(page.getByRole('alert')).toHaveText('CNPJ inválido. Confira os dígitos verificadores.');
+  await expect(page.getByRole('button', { name: 'Cadastrar empresa' })).toBeDisabled();
+  await page.getByLabel('CNPJ (opcional)').fill('12.abc.345/01de-35');
+  await page.getByRole('button', { name: 'Cadastrar empresa' }).click();
+  await expect(page.getByText('Empresa cadastrada.')).toBeVisible();
+  await expect(co.getByText('12.ABC.345/01DE-35')).toBeVisible();
+  await co.getByRole('button', { name: 'Ligar pessoa' }).click();
+  await page.getByRole('combobox', { name: 'Pessoa' }).click();
+  await page.getByRole('option', { name: 'Mariana Alves', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Papel' }).click();
+  await page.getByRole('option', { name: 'Contratante' }).click();
+  await page.getByRole('button', { name: 'Ligar', exact: true }).click();
+  await expect(co.getByText('Mariana Alves · Contratante')).toBeVisible();
+});

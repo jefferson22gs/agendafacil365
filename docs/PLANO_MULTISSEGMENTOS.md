@@ -16,7 +16,8 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 | Recepção / check-in / fila / painel | ✅ | ✅ | ✅ produção | `reception.test.cjs`, `reception.spec.ts` |
 | CRM: etiquetas, tarefas, histórico, funil, vínculos, campos, importação, animais/veículos, delegação | ✅ | ✅ | ✅ produção (até 2100) | `crm*.test.cjs`, `crm*.spec.ts` |
 | CRM: fusão auditável de duplicados | ✅ | ✅ (9 + E2E) | ⬜ migration 2200 não aplicada | `crm-merge.test.cjs` |
-| CRM: empresas (CNPJ numérico/alfanumérico), preferências de comunicação, documentos | ⬜ | ⬜ | ⬜ | próximas |
+| CRM: empresas (CNPJ numérico/alfanumérico) | ✅ | ✅ (5 + 1 + E2E) | ⬜ migration 2300 não aplicada | `crm-companies.test.cjs` |
+| CRM: preferências de comunicação, documentos | ⬜ | ⬜ | ⬜ | próximas |
 | Permissões granulares (gestor, recepção, financeiro, suporte, representante) | 🟡 (dono/admin/profissional/cliente + delegação) | 🟡 | 🟡 | `salon_staff_can_read`/`tenant_can_manage` |
 | Financeiro 2.0 (a receber, parcelas, baixa parcial, caixa, estorno, comissões) | ⬜ | ⬜ | ⬜ | legado: faturamento de concluídos |
 | Documentos de clientes / assinatura / portal autenticado | ⬜ | ⬜ | ⬜ | portal legado por telefone existe |
@@ -45,7 +46,7 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 | Serviços gerais (consultoria, professor, fotógrafo, prestador, locação, Outros) | pessoa/empresa → proposta → agenda → execução → documentos → financeiro | agenda, recursos (locação), CRM | empresas, propostas, OS/projetos, documentos | — | 🟡 | 🟡 | 🟡 |
 
 ## Ordem de execução (dependências)
-1. CRM restante: **empresas (CNPJ)** → preferências de comunicação → documentos. (fusão ✅)
+1. CRM restante: **preferências de comunicação** → documentos. (fusão ✅, empresas ✅)
 2. Orçamentos → OS (destrava automotivo, tatuagem, serviços gerais, odonto comercial).
 3. Financeiro 2.0 (a receber, parcial, estorno) — destrava orçamento aceito/pago e pacotes.
 4. Checklist/etapas por animal e por veículo (pet shop, automotivo).
