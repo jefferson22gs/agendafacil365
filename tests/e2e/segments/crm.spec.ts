@@ -1,4 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function pickClient(page: Page, name: string) {
+  const box = page.getByRole('tabpanel').getByRole('combobox', { name: 'Cliente' });
+  await box.click();
+  const opt = page.getByRole('listbox').getByRole('option', { name, exact: true });
+  await opt.scrollIntoViewIfNeeded();
+  await opt.click();
+  await expect(box).toContainText(name);
+}
 
 // CRM na demo isolada. Regras reais (RLS por papel, isolamento, módulo) em tests/db/crm.test.cjs.
 test('CRM: cria tarefa, conclui, cria etiqueta e aplica a um cliente', async ({ page }) => {
@@ -43,8 +52,7 @@ test('CRM: histórico do cliente reúne agendamentos, etiquetas, tarefas e cadas
   await page.route('**/*', (route) => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
   await page.goto('/admin/crm');
   await page.getByRole('tab', { name: 'Histórico' }).click();
-  await page.getByRole('combobox', { name: 'Cliente' }).click();
-  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  await pickClient(page, 'Mariana Alves');
   const timeline = page.locator('[data-tour="crm-timeline"]');
   await expect(timeline.getByText('Etiqueta aplicada: VIP')).toBeVisible();
   await expect(timeline.getByText('Cadastro do cliente')).toBeVisible();
@@ -84,8 +92,7 @@ test('CRM: funil cria negócio, move entre etapas, exige motivo ao perder e most
   await expect(page.getByText('Motivo: Escolheu outra data')).toBeVisible();
 
   await page.getByRole('tab', { name: 'Histórico' }).click();
-  await page.getByRole('combobox', { name: 'Cliente' }).click();
-  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  await pickClient(page, 'Mariana Alves');
   await expect(page.locator('[data-tour="crm-timeline"]').getByText('Proposta enviada → Perdido')).toBeVisible();
 });
 
@@ -93,8 +100,7 @@ test('CRM: vínculo de responsável legal aparece na ficha e no histórico dos d
   await page.route('**/*', (route) => (new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort()));
   await page.goto('/admin/crm');
   await page.getByRole('tab', { name: 'Histórico' }).click();
-  await page.getByRole('combobox', { name: 'Cliente' }).click();
-  await page.getByRole('option', { name: 'Lucas Oliveira' }).click();
+  await pickClient(page, 'Lucas Oliveira');
   const rel = page.locator('[data-tour="crm-relationships"]');
   await expect(rel.getByText('Nenhum responsável, dependente ou contato vinculado.')).toBeVisible();
   await rel.getByRole('button', { name: 'Adicionar vínculo' }).click();
@@ -106,8 +112,7 @@ test('CRM: vínculo de responsável legal aparece na ficha e no histórico dos d
   await expect(rel.getByText('Pode agendar')).toBeVisible();
   await expect(page.locator('[data-tour="crm-timeline"]').getByText('Vínculo adicionado: Mariana Alves')).toBeVisible();
 
-  await page.getByRole('combobox', { name: 'Cliente' }).click();
-  await page.getByRole('option', { name: 'Mariana Alves' }).click();
+  await pickClient(page, 'Mariana Alves');
   await expect(rel.getByText(/responsável legal de Lucas Oliveira/)).toBeVisible();
   await expect(page.locator('[data-tour="crm-timeline"]').getByText('Vinculado a Lucas Oliveira')).toBeVisible();
 });

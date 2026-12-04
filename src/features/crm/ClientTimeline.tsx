@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { callRpc } from "@/lib/rpcFallback";
 import { ClientRelationships } from "./ClientRelationships";
+import { CustomFields } from "./CustomFields";
+import { ClientAssets } from "./ClientAssets";
 
 export interface TimelineEvent { occurred_at: string; kind: string; title: string; detail: string | null; status: string | null; ref_id: string | null }
 
@@ -56,6 +58,8 @@ export function ClientTimeline({ salonId, clients, isOwner = false }: { salonId:
         </Select>
       </div>
       {client && <ClientRelationships salonId={salonId} client={client} clients={clients} isOwner={isOwner} />}
+      {client && <CustomFields salonId={salonId} client={client} isOwner={isOwner} />}
+      {client && <ClientAssets salonId={salonId} client={client} />}
       {!client ? <p className="text-sm text-muted-foreground">Escolha um cliente para ver tudo o que aconteceu com ele: agendamentos, chegadas, lista de espera, tarefas e etiquetas.</p>
       : q.isLoading ? <div className="space-y-2" role="status" aria-label="Carregando">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}</div>
       : q.isError ? <div className="space-y-2"><p className="text-sm text-destructive">{errorText((q.error as Error).message)}</p>

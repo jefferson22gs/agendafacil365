@@ -17,6 +17,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useAuth } from "@/hooks/useAuth";
 import { ClientTimeline } from "@/features/crm/ClientTimeline";
 import { PipelineBoard } from "@/features/crm/PipelineBoard";
+import { CrmImport } from "@/features/crm/import/CrmImport";
+import { AssetModuleSettings } from "@/features/crm/AssetModuleSettings";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -154,6 +156,7 @@ export default function CrmPage() {
             <TabsTrigger value="funil">Funil</TabsTrigger>
             <TabsTrigger value="etiquetas">Etiquetas</TabsTrigger>
             <TabsTrigger value="historico">Histórico</TabsTrigger>
+            {isOwner && <TabsTrigger value="importar">Importar</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="tarefas" className="space-y-4">
@@ -244,6 +247,13 @@ export default function CrmPage() {
           <TabsContent value="funil">
             <PipelineBoard salonId={salonId} isOwner={isOwner} clients={d.clients} people={people} meId={user?.id} />
           </TabsContent>
+
+          {isOwner && <TabsContent value="importar">
+            <div className="space-y-6">
+              <CrmImport salonId={salonId} isOwner={isOwner} />
+              <AssetModuleSettings salonId={salonId} />
+            </div>
+          </TabsContent>}
 
           <TabsContent value="historico">
             <ClientTimeline salonId={salonId} clients={d.clients} isOwner={isOwner} />

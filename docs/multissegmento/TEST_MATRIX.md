@@ -4,8 +4,8 @@ Resultados reais da última execução (02/12/2026, após a linha do tempo do CR
 
 | Suíte | Comando | Resultado |
 |---|---|---|
-| Unitários + banco (PGlite) | `npm test` | **401/401** |
-| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **74/74** |
+| Unitários + banco (PGlite) | `npm test` | **423/423** |
+| E2E Playwright (demo isolada, Chromium, desktop 1366×900 e celular 390×844) | `npx playwright test` | **80/80** |
 | Tipos | `npx tsc -p tsconfig.app.json --noEmit` | sem erros |
 | Treinamento | `npm run training:check` | verde |
 | Build | `npm run build` | ok (avisos pré-existentes de `@import` e tamanho de chunk) |
@@ -26,6 +26,10 @@ Resultados reais da última execução (02/12/2026, após a linha do tempo do CR
 | `tests/db/crm-timeline.test.cjs` | 6 | eventos de todas as fontes, vínculo antigo por telefone só quando inequívoco (chave de produção, dono único; compartilhado gera aviso), DDI/máscara, ordem decrescente e limite, só equipe, cliente de outro salão recusado |
 | `tests/db/crm-pipeline.test.cjs` | 6 | etapas padrão idempotentes, mover com histórico, ganho/perdido carimbam fechamento, motivo obrigatório, etapa só muda pela RPC, só dono configura e apaga etapa vazia, isolamento de etapa/cliente/responsável, linha do tempo, módulo |
 | `tests/db/crm-relationships.test.cjs` | 4 | vínculo pela equipe, sem duplicata/autovínculo, isolamento entre salões, clientes do vínculo imutáveis, só dono apaga, linha do tempo dos dois lados (patch acumulado 1600+1700), módulo |
+| `tests/db/crm-custom-fields.test.cjs` | 4 | cinco tipos, obrigatório, só dono define, opções, isolamento, módulo |
+| `tests/db/crm-import.test.cjs` + `tests/segments/crm-import.test.cjs` | 5 + 6 | prévia sem gravar, novo/existente/ambíguo/conflito/repetido/inválido, reclassificação na confirmação, idempotência, sem consentimento, permissões; leitura CSV/XLSX/VCF |
+| `tests/db/crm-assets.test.cjs` | 4 | ativação desligada por padrão, só dono/admin configura, placa, isolamento, módulo |
+| `tests/db/crm-batch-chain.test.cjs` | 3 | cadeia completa 0100→2000 na ordem e reaplicada; fluxo integrado (importação, campo, cadastro, vínculo, funil, linha do tempo); isolamento |
 | `tests/db/slot-holds.test.cjs` | 9 | desligado não muda a grade, horário segurado some (1/vários serviços, "qualquer"), outra chave não reserva, consumo pela reserva pública, caminho antigo libera antes, expiração, equipe não bloqueada, limite por salão, só dono configura |
 
 ## E2E

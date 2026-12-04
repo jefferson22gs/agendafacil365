@@ -18,7 +18,7 @@ interface Q<T> extends Res<T[]> { select(c?: string): Q<T>; eq(k: string, v: unk
 const table = <T,>(name: string) => (supabase as unknown as { from(t: string): Q<T> }).from(name);
 const must = async <T,>(p: Res<T>) => { const r = await p; if (r.error) throw new Error(r.error.message); return r.data as T; };
 
-export const KIND_LABEL: Record<Kind, string> = {
+const KIND_LABEL: Record<Kind, string> = {
   legal_guardian: "Responsável legal", dependent: "Dependente", spouse: "Cônjuge", emergency_contact: "Contato de emergência", other: "Outro",
 };
 const errorText = (m = "") =>
