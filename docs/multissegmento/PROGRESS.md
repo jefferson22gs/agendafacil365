@@ -37,6 +37,9 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 ## Landing — original preservada + carrossel de segmentos (06/12, local)
 Redesenho anterior rejeitado e desfeito (backup em `.claude/backup/landing-redesenho-20261206-151822/`). Capa, vídeo e seções comerciais idênticas a `7cc09f4` (publicado). Novo: seção de segmentos após o vídeo com carrossel de cards (24 segmentos, fotos WebP, 1/2/3 por tela, autoplay 7 s com pausas, lista completa sob demanda). `npm test` 479/479; Playwright 116/116; `build` e `build:demo` ok; capturas 360/390/768/1280/1440 sem overflow nem erro de console. Não publicado.
 
+## Carrossel sempre automático (06/12, publicado: main fcec79c)
+Pedido do dono: passar sozinho sem apertar play. A cada 5 s, inclusive com "reduzir movimento"; setas/seletor/arrastar seguram 8 s e retomam; só o botão Pausar para. Versão de publicação: 446/446, Playwright 110/110, builds ok. Conferido no site em 390 e 1440 px: 1 → 2 → 3 → 4 em ~17 s sem clicar, 0 erro JS.
+
 ## Publicação da landing (06/12, autorizada pelo dono: "pode subir em produção")
 Só a landing, montada em cima de `7cc09f4` (branch `release/landing-segmentos`, commit `78c6bd0`); `main` avançada por fast-forward `7cc09f4..78c6bd0`; deploy de produção Vercel OK. No ar: capa e seções originais, vídeo de 1 min (1080x1920) com a apresentação de 2 min mantida, seção de segmentos após o vídeo (24 cards com fotos), 24 páginas de segmento, sitemap com 30 URLs, pré-seleção do segmento no cadastro. Validação da versão publicada: `npm test` 446/446, Playwright 110/110, `build` e `build:demo` ok. Conferido no site: rotas 200, vídeo toca (0 MP4 baixado antes do play), 24 cards, 0 erro JS em 390 e 1440 px. **Fora da publicação:** telas do painel que dependem das migrations 2200–2500 (não aplicadas). **Banco não alterado.**
 
