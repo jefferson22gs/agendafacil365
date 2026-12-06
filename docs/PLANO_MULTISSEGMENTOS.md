@@ -20,7 +20,7 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 | CRM: preferências de comunicação (canal × finalidade, PARAR/SAIR, regra única no enfileiramento e no despacho) | ✅ | ✅ (11 + E2E) | ⬜ migration 2400 não aplicada | `crm-contact-preferences.test.cjs` |
 | CRM: documentos de clientes | ⬜ | ⬜ | ⬜ | rascunho estacionado em `.claude/parked/` (não usar sem revisão) |
 | Super Admin: gestão de segmentos e módulos por empresa (motivo + histórico imutável, plano, versão de template, catálogo editável) | ✅ | ✅ (10) | ⬜ migration 2500 não aplicada | `segment-governance.test.cjs` |
-| Landing multissegmentos + 24 páginas de segmento (SEO, estado honesto de cada recurso) + pré-seleção no onboarding | ✅ | ✅ (6 + E2E 10) | ⬜ front não publicado | `segment-pages.test.cjs`, `landing.spec.ts`, `onboarding-chosen.spec.ts` |
+| Landing multissegmentos + 24 páginas de segmento (SEO, estado honesto de cada recurso) + pré-seleção no onboarding | ✅ | ✅ (6 + E2E 12) | ✅ produção (06/12, `main` `fcec79c`: carrossel automático, vídeo de 1 min, 24 páginas) | `segment-pages.test.cjs`, `landing.spec.ts`, `onboarding-chosen.spec.ts` |
 | Permissões granulares (gestor, recepção, financeiro, suporte, representante) | 🟡 (dono/admin/profissional/cliente + delegação) | 🟡 | 🟡 | `salon_staff_can_read`/`tenant_can_manage` |
 | Financeiro 2.0 (a receber, parcelas, baixa parcial, caixa, estorno, comissões) | ⬜ | ⬜ | ⬜ | legado: faturamento de concluídos |
 | Documentos de clientes / assinatura / portal autenticado | ⬜ | ⬜ | ⬜ | portal legado por telefone existe |
