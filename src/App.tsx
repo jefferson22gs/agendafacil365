@@ -34,6 +34,7 @@ const PublicWaitlist = lazy(() => import("./pages/PublicWaitlist"));
 const RatingPage = lazy(() => import("./pages/RatingPage"));
 const ClientPortal = lazy(() => import("./pages/ClientPortal"));
 const SegmentLanding = lazy(() => import("./pages/SegmentLanding"));
+const PublicDocument = lazy(() => import("./pages/PublicDocument"));
 
 // Lazy loaded Admin Pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -45,6 +46,7 @@ const GroupSessions = lazy(() => import("./pages/admin/GroupSessions"));
 const Reception = lazy(() => import("./pages/admin/Reception"));
 const Waitlist = lazy(() => import("./pages/admin/Waitlist"));
 const Crm = lazy(() => import("./pages/admin/Crm"));
+const Documents = lazy(() => import("./pages/admin/Documents"));
 const Professionals = lazy(() => import("./pages/admin/Professionals"));
 const Services = lazy(() => import("./pages/admin/Services"));
 const Coupons = lazy(() => import("./pages/admin/Coupons"));
@@ -98,6 +100,7 @@ const App = () => (
               <Route path="/login" element={IS_DEMO ? <Navigate to="/admin" replace /> : <Login />} />
               <Route path="/register" element={IS_DEMO ? <Navigate to="/admin" replace /> : <Register />} />
               <Route path="/install" element={<Install />} />
+              <Route path="/documento/:token" element={<Suspense fallback={<LoadingScreen />}><PublicDocument /></Suspense>} />
               {/* Páginas comerciais por segmento: rotas fixas (nunca /:slug genérico, que capturaria URLs existentes). */}
               {SEGMENT_PAGES.map((p) => <Route key={p.slug} path={`/${p.slug}`} element={<Suspense fallback={<LoadingScreen />}><SegmentLanding slug={p.slug} /></Suspense>} />)}
               <Route path="/booking" element={<BookingFlow />} />
@@ -156,6 +159,13 @@ const App = () => (
                 <ProtectedRoute>
                   <Suspense fallback={<LoadingScreen />}>
                     <Waitlist />
+                  </Suspense>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/documents" element={
+                <ProtectedRoute>
+                  <Suspense fallback={<LoadingScreen />}>
+                    <Documents />
                   </Suspense>
                 </ProtectedRoute>
               } />

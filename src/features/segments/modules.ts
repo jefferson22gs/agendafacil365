@@ -45,7 +45,8 @@ export const MODULES: ModuleDef[] = [
   { key: "lista_espera", label: "Lista de espera inteligente", description: "Oferece horários cancelados a quem espera, com prazo de resposta.", status: "available", requires: ["agenda", "clientes"], paths: ["/admin/waitlist"] },
   { key: "crm", label: "CRM e funil", description: "Etiquetas de clientes e tarefas com responsável e prazo (funil e linha do tempo em seguida).", status: "beta", requires: ["clientes"], paths: ["/admin/crm"] },
   { key: "formularios", label: "Formulários", description: "Construtor de formulários e anamneses.", status: "planned", requires: ["clientes"], paths: [] },
-  { key: "documentos", label: "Documentos", description: "Modelos, termos, recibos e assinatura.", status: "planned", requires: ["clientes"], paths: [] },
+  // Liberado em 20261202002600_client_documents.sql (o seed 0300 aplicado continua com o estado antigo).
+  { key: "documentos", label: "Documentos", description: "Modelos versionados, emissão por cliente e aceite eletrônico por link.", status: "available", requires: ["clientes"], paths: ["/admin/documents"] },
   { key: "orcamentos", label: "Orçamentos", description: "Propostas com itens, versões e aprovação.", status: "planned", requires: ["clientes", "servicos"], paths: [] },
   { key: "ordens_servico", label: "Ordens de serviço", description: "Execução, checklist e entrega.", status: "planned", requires: ["orcamentos"], paths: [] },
   { key: "financeiro_completo", label: "Financeiro completo", description: "Contas a pagar/receber, caixa e razão.", status: "planned", requires: ["financeiro"], paths: [] },

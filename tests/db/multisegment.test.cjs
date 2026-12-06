@@ -1,6 +1,6 @@
 // Núcleo multissegmento no Postgres real (PGlite): RLS entre tenants, provisionamento idempotente, legado intacto
 // e paridade entre a regra SQL (tenant_active_modules) e a regra TS (activeModules). Rodar: node --test tests/db/multisegment.test.cjs
-const test = require('node:test'), assert = require('node:assert/strict'), { execFileSync } = require('node:child_process'), path = require('node:path');
+const test = require('node:test'), assert = require('node:assert/strict'), { execFileSync } = require('node:child_process'), path = require('node:path'), fs = require('node:fs');
 const { createDb, root } = require('./harness.cjs');
 const { loadTs } = require('../segments/load-ts.cjs');
 const { SEGMENTS, SEGMENT_BY_KEY } = loadTs('src/features/segments/catalog.ts');
@@ -30,6 +30,12 @@ async function setup() {
   await db.migrate('20261202000100_super_admin_by_table.sql');
   await db.migrate('20261202000200_multisegment_core.sql');
   await db.migrate('20261202000300_multisegment_seed.sql');
+  // O seed 0300 (já aplicado) fica congelado; módulos liberados depois mudam de status por migration própria.
+  // Aplica aqui só os UPDATEs de catálogo dessas migrations, para comparar o banco com o catálogo TS atual.
+  for (const f of fs.readdirSync(path.join(root, 'supabase/migrations')).filter((x) => x > '20261202000300' && x.endsWith('.sql')).sort()) {
+    const sql = fs.readFileSync(path.join(root, 'supabase/migrations', f), 'utf8');
+    for (const m of sql.matchAll(/^UPDATE public\.business_modules SET[\s\S]*?;$/gm)) await db.exec(m[0]);
+  }
   return db;
 }
 const rpc = async (db, uid, fn, args) => (await db.as(uid, `SELECT public.${fn} AS r`, args)).rows[0].r;

@@ -2,7 +2,15 @@
 // Uso: node scripts/gen-segment-seed.cjs [--check]  (--check falha se o arquivo estiver desatualizado; usado no teste)
 const fs = require('node:fs'), path = require('node:path');
 const { loadTs, root } = require('../tests/segments/load-ts.cjs');
-const { MODULES } = loadTs('src/features/segments/modules.ts');
+const { MODULES: CURRENT } = loadTs('src/features/segments/modules.ts');
+
+// O seed 0300 já está aplicado em produção e não pode mudar. Módulos liberados DEPOIS dele mudam de status por migration
+// própria (UPDATE em business_modules); aqui o seed continua gerando o estado de quando foi aplicado.
+const RELEASED_LATER = {
+  // 20261202002600_client_documents.sql
+  documentos: { status: 'planned', paths: [], description: 'Modelos, termos, recibos e assinatura.' },
+};
+const MODULES = CURRENT.map((m) => (RELEASED_LATER[m.key] ? { ...m, ...RELEASED_LATER[m.key] } : m));
 const { SEGMENTS } = loadTs('src/features/segments/catalog.ts');
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;

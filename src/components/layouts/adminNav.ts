@@ -27,6 +27,7 @@ import {
   ConciergeBell,
   ListChecks,
   ListTodo,
+  FileText,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -70,6 +71,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: ClipboardList, label: "Serviços", path: "/admin/services", keywords: "precos" },
       { icon: ConciergeBell, label: "Recepção", path: "/admin/reception", keywords: "check-in chegada fila espera chamada atendimento" },
       { icon: ListTodo, label: "CRM", path: "/admin/crm", keywords: "tarefa etiqueta tag follow-up acompanhamento funil relacionamento" },
+      { icon: FileText, label: "Documentos", path: "/admin/documents", keywords: "termo contrato consentimento autorizacao aceite assinatura recibo" },
       { icon: ListChecks, label: "Lista de espera", path: "/admin/waitlist", keywords: "fila espera vaga cancelamento encaixe desistencia" },
       { icon: UsersRound, label: "Turmas e aulas", path: "/admin/groups", keywords: "turma aula grupo vagas pilates recorrente semanal" },
       { icon: CalendarOff, label: "Bloqueios e férias", path: "/admin/blocks", keywords: "feriado ferias folga ausencia fechado recesso" },

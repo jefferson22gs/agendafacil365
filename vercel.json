@@ -39,7 +39,7 @@
             ]
         },
         {
-            "source": "/(admin|super-admin|professional|profile|dashboard|checkout|login|appointment|avaliar|waitlist|api)(.*)",
+            "source": "/(admin|super-admin|professional|profile|dashboard|checkout|login|appointment|avaliar|waitlist|documento|api)(.*)",
             "headers": [
                 {
                     "key": "X-Robots-Tag",
