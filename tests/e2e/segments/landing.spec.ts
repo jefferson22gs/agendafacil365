@@ -52,39 +52,46 @@ test("carrossel: ordem estável na sessão (recarregar mantém), slides ocultos 
   expect(offscreen, "card fora da tela alcançável pelo Tab").toBe(0);
 });
 
-test("carrossel: passa sozinho, pausa no clique e continua pausado até Reproduzir", async ({ page }) => {
+test("carrossel: passa sozinho sem clicar; navegar dá pausa curta e retoma; Pausar para de vez", async ({ page }) => {
   await page.clock.install();
   await openHome(page);
   await leave(page);
+  const counter = carousel(page).getByTestId("carousel-counter");
   const pause = carousel(page).getByRole("button", { name: /Pausar passagem|Reproduzir passagem/ });
   await expect(pause).toHaveAttribute("aria-pressed", "false");
-  await page.clock.runFor(7100);
-  await expect(carousel(page).getByTestId("carousel-counter")).toHaveText("2 de 24");
-  await pause.click();
-  await expect(pause).toHaveAttribute("aria-pressed", "true");
-  await leave(page);
-  await page.clock.runFor(30000);
-  await expect(carousel(page).getByTestId("carousel-counter")).toHaveText("2 de 24");
-  // Navegação manual também mantém a pausa.
+  // Sozinho, a cada 5 s, sem ninguém clicar.
+  await page.clock.runFor(5100);
+  await expect(counter).toHaveText("2 de 24");
+  await page.clock.runFor(5100);
+  await expect(counter).toHaveText("3 de 24");
+  // Navegar com a seta: segura 8 s e volta a passar sozinho.
   await carousel(page).getByRole("button", { name: "Próximo segmento" }).click();
   await leave(page);
-  await page.clock.runFor(30000);
-  await expect(carousel(page).getByTestId("carousel-counter")).toHaveText("3 de 24");
+  await expect(counter).toHaveText("4 de 24");
+  await page.clock.runFor(5100);
+  await expect(counter).toHaveText("4 de 24");
+  await page.clock.runFor(3200);
+  await expect(counter).toHaveText("5 de 24");
+  // Pausar para até a pessoa pedir para continuar.
   await pause.click();
   await leave(page);
-  await page.clock.runFor(7100);
-  await expect(carousel(page).getByTestId("carousel-counter")).toHaveText("4 de 24");
+  await page.clock.runFor(30000);
+  await expect(counter).toHaveText("5 de 24");
+  await pause.click();
+  await leave(page);
+  await page.clock.runFor(5100);
+  await expect(counter).toHaveText("6 de 24");
 });
 
-test("carrossel: movimento reduzido desliga a passagem automática", async ({ browser }) => {
+test("carrossel: com reduzir movimento ligado no aparelho, também passa sozinho", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   await page.clock.install();
   await openHome(page);
   await leave(page);
-  await page.clock.runFor(30000);
-  await expect(carousel(page).getByTestId("carousel-counter")).toHaveText("1 de 24");
-  await expect(carousel(page).getByRole("button", { name: "Reproduzir passagem automática" })).toBeDisabled();
+  await page.clock.runFor(5100);
+  await expect(carousel(page).getByTestId("carousel-counter")).toHaveText("2 de 24");
+  await expect(carousel(page).getByRole("button", { name: "Pausar passagem automática" })).toBeEnabled();
   await ctx.close();
 });
 
