@@ -27,11 +27,13 @@ import NotFound from "./pages/NotFound";
 import Install from "./pages/Install";
 import Checkout from "./pages/Checkout";
 import PublicBookingAdvanced from "./pages/PublicBookingAdvanced";
+import { SEGMENT_PAGES } from "@/features/marketing/segmentPages";
 
 // Lazy loaded Public Pages
 const PublicWaitlist = lazy(() => import("./pages/PublicWaitlist"));
 const RatingPage = lazy(() => import("./pages/RatingPage"));
 const ClientPortal = lazy(() => import("./pages/ClientPortal"));
+const SegmentLanding = lazy(() => import("./pages/SegmentLanding"));
 
 // Lazy loaded Admin Pages
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
@@ -96,6 +98,8 @@ const App = () => (
               <Route path="/login" element={IS_DEMO ? <Navigate to="/admin" replace /> : <Login />} />
               <Route path="/register" element={IS_DEMO ? <Navigate to="/admin" replace /> : <Register />} />
               <Route path="/install" element={<Install />} />
+              {/* Páginas comerciais por segmento: rotas fixas (nunca /:slug genérico, que capturaria URLs existentes). */}
+              {SEGMENT_PAGES.map((p) => <Route key={p.slug} path={`/${p.slug}`} element={<Suspense fallback={<LoadingScreen />}><SegmentLanding slug={p.slug} /></Suspense>} />)}
               <Route path="/booking" element={<BookingFlow />} />
               <Route path="/booking/:salonId" element={<BookingFlow />} />
 
