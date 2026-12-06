@@ -20,6 +20,8 @@ const MAP: Record<string, RouteContext> = {
   "/admin/waitlist": { tours: ["waitlist-offers"], category: "agenda" },
   "/admin/crm": { tours: ["crm"], category: "clients" },
   "/admin/documents": { tours: ["documents"], category: "clients" },
+  "/admin/quotes": { tours: ["quotes"], category: "sales" },
+  "/admin/work-orders": { tours: ["work-orders"], category: "agenda" },
   "/admin/appointments": { tours: ["appointments", "appointments-new"], category: "agenda" },
   "/admin/clients": { tours: ["clients"], category: "clients" },
   "/admin/professionals": { tours: ["professionals"], category: "team" },

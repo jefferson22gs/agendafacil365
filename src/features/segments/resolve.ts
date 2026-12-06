@@ -22,9 +22,16 @@ export function suggestedModules(segmentKeys: string[]): string[] {
 /** Módulos efetivamente ativos e utilizáveis. */
 export function activeModules(p: TenantProfile): Set<string> {
   if (!p.primarySegment) {
-    // Legado: tudo o que existe hoje, como sempre foi; desligamentos explícitos continuam valendo.
+    // Legado: tudo o que existe hoje, como sempre foi; desligamentos explícitos continuam valendo, e desligar um módulo
+    // derruba quem depende dele (ex.: sem orçamentos, sem ordens de serviço) — mesma regra dos salões com segmento.
     const off = new Set(p.moduleOverrides.filter((o) => !o.enabled).map((o) => o.key));
-    return new Set(MODULES.filter((m) => isUsable(m.key) && (m.core || !off.has(m.key))).map((m) => m.key));
+    const on = new Set(MODULES.filter((m) => isUsable(m.key) && (m.core || !off.has(m.key))).map((m) => m.key));
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const k of [...on]) if (MODULE_BY_KEY[k].requires.some((r) => !on.has(r))) { on.delete(k); changed = true; }
+    }
+    return on;
   }
   const on = new Set(suggestedModules([p.primarySegment, ...p.secondarySegments]));
   for (const o of p.moduleOverrides) {

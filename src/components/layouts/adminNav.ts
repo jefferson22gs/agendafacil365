@@ -28,6 +28,8 @@ import {
   ListChecks,
   ListTodo,
   FileText,
+  Calculator,
+  Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -71,6 +73,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: ClipboardList, label: "Serviços", path: "/admin/services", keywords: "precos" },
       { icon: ConciergeBell, label: "Recepção", path: "/admin/reception", keywords: "check-in chegada fila espera chamada atendimento" },
       { icon: ListTodo, label: "CRM", path: "/admin/crm", keywords: "tarefa etiqueta tag follow-up acompanhamento funil relacionamento" },
+      { icon: Calculator, label: "Orçamentos", path: "/admin/quotes", keywords: "orcamento proposta aprovacao preco cotacao" },
+      { icon: Wrench, label: "Ordens de serviço", path: "/admin/work-orders", keywords: "os ordem servico etapa checklist entrega oficina veiculo" },
       { icon: FileText, label: "Documentos", path: "/admin/documents", keywords: "termo contrato consentimento autorizacao aceite assinatura recibo" },
       { icon: ListChecks, label: "Lista de espera", path: "/admin/waitlist", keywords: "fila espera vaga cancelamento encaixe desistencia" },
       { icon: UsersRound, label: "Turmas e aulas", path: "/admin/groups", keywords: "turma aula grupo vagas pilates recorrente semanal" },

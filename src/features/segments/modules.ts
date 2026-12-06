@@ -47,8 +47,9 @@ export const MODULES: ModuleDef[] = [
   { key: "formularios", label: "Formulários", description: "Construtor de formulários e anamneses.", status: "planned", requires: ["clientes"], paths: [] },
   // Liberado em 20261202002600_client_documents.sql (o seed 0300 aplicado continua com o estado antigo).
   { key: "documentos", label: "Documentos", description: "Modelos versionados, emissão por cliente e aceite eletrônico por link.", status: "available", requires: ["clientes"], paths: ["/admin/documents"] },
-  { key: "orcamentos", label: "Orçamentos", description: "Propostas com itens, versões e aprovação.", status: "planned", requires: ["clientes", "servicos"], paths: [] },
-  { key: "ordens_servico", label: "Ordens de serviço", description: "Execução, checklist e entrega.", status: "planned", requires: ["orcamentos"], paths: [] },
+  // Liberados em 20261202002700_quotes_work_orders.sql (o seed 0300 aplicado continua com o estado antigo).
+  { key: "orcamentos", label: "Orçamentos", description: "Orçamentos com itens, versões e aprovação total ou parcial por link.", status: "available", requires: ["clientes", "servicos"], paths: ["/admin/quotes"] },
+  { key: "ordens_servico", label: "Ordens de serviço", description: "Ordens de serviço com etapas, responsável e entrega registrada.", status: "available", requires: ["orcamentos"], paths: ["/admin/work-orders"] },
   { key: "financeiro_completo", label: "Financeiro completo", description: "Contas a pagar/receber, caixa e razão.", status: "planned", requires: ["financeiro"], paths: [] },
   { key: "estoque", label: "Estoque e compras", description: "Insumos, lotes, validade e fichas técnicas.", status: "planned", requires: ["produtos"], paths: [] },
   { key: "automacoes", label: "Automações", description: "Construtor de fluxos com gatilhos e ações.", status: "planned", requires: [], paths: [] },

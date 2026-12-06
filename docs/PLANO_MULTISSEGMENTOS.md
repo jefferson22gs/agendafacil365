@@ -49,8 +49,8 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 | Serviços gerais (consultoria, professor, fotógrafo, prestador, locação, Outros) | pessoa/empresa → proposta → agenda → execução → documentos → financeiro | agenda, recursos (locação), CRM | empresas, propostas, OS/projetos, documentos | — | 🟡 | 🟡 | 🟡 |
 
 ## Ordem de execução (dependências)
-1. CRM restante: documentos de clientes (fusão ✅, empresas ✅, preferências ✅). Governança de segmentos ✅ e landing ✅ (locais).
-2. Orçamentos → OS (destrava automotivo, tatuagem, serviços gerais, odonto comercial).
+1. CRM restante: documentos de clientes ✅ local (2600) (fusão ✅, empresas ✅, preferências ✅). Governança de segmentos ✅ e landing ✅ (locais).
+2. Orçamentos → OS ✅ local (2700; falta vínculo de animal/veículo na tela e fotos) (destrava automotivo, tatuagem, serviços gerais, odonto comercial).
 3. Financeiro 2.0 (a receber, parcial, estorno) — destrava orçamento aceito/pago e pacotes.
 4. Checklist/etapas por animal e por veículo (pet shop, automotivo).
 5. Matrícula/créditos/presença (fitness).

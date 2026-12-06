@@ -44,6 +44,12 @@ BEGIN
        AND (m.is_core OR NOT EXISTS (SELECT 1 FROM tenant_modules t WHERE t.salon_id = p_salon AND t.module_key = m.key AND NOT t.enabled))
        AND (m.is_core OR m.plans IS NULL OR cardinality(m.plans) = 0 OR v_plan = ANY (m.plans)
             OR EXISTS (SELECT 1 FROM tenant_modules t WHERE t.salon_id = p_salon AND t.module_key = m.key AND t.enabled AND t.granted_by_platform));
+    -- Desligar um módulo derruba quem depende dele (ex.: sem orçamentos, sem ordens de serviço), como nos salões com segmento.
+    LOOP
+      SELECT coalesce(array_agg(k ORDER BY k), '{}') INTO v_on FROM unnest(v_on) k
+       WHERE NOT EXISTS (SELECT 1 FROM module_dependencies d WHERE d.module_key = k AND NOT d.requires_key = ANY (v_on));
+      EXIT WHEN NOT EXISTS (SELECT 1 FROM unnest(v_on) k JOIN module_dependencies d ON d.module_key = k WHERE NOT d.requires_key = ANY (v_on));
+    END LOOP;
     RETURN v_on;
   END IF;
 
