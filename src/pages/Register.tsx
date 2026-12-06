@@ -10,6 +10,7 @@ import { Eye, EyeOff, ArrowLeft, Check, Loader2, Store } from "lucide-react";
 import { BRAND } from "@/config/brand";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { rememberChosenSegment } from "@/features/segments/chosenSegment";
 import {
     Select,
     SelectContent,
@@ -74,6 +75,8 @@ const Register = () => {
     // Verificar se há código de indicação na URL
     const urlParams = new URLSearchParams(window.location.search);
     const sellerParam = urlParams.get("seller");
+    // Segmento escolhido na landing (/register?segmento=...): só pré-seleciona no assistente; nada é gravado no banco aqui.
+    rememberChosenSegment(urlParams.get("segmento"));
     if (sellerParam) {
       setFormData(prev => ({ ...prev, sellerId: sellerParam }));
     }

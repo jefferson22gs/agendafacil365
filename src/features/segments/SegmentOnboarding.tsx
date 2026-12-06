@@ -18,6 +18,7 @@ import { MODULE_BY_KEY } from "./modules";
 import { activeModules } from "./resolve";
 import { BILLING_OPTIONS, QUESTION_TEXT, overridesFromProfile, type BillingModel, type OperationalProfile } from "./profile";
 import { SegmentIcon } from "./SegmentIcon";
+import { readChosenSegment } from "./chosenSegment";
 import { tenantProfileKey } from "./useTenantProfile";
 
 const STEPS = ["Segmento", "Como você trabalha", "Revisão", "Pronto"] as const;
@@ -40,11 +41,13 @@ export function SegmentOnboarding({ salonId, initialStep = 0, initialProfile = {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { draftPrimary, draftSecondary, ...answers } = initialProfile;
+  const chosen = readChosenSegment();
   const savedPrimary = draftPrimary && Object.prototype.hasOwnProperty.call(SEGMENT_BY_KEY, draftPrimary) ? draftPrimary : null;
   const [step, setStep] = useState(savedPrimary ? Math.min(initialStep, 2) : 0);
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState<FamilyKey | "all">("all");
-  const [primary, setPrimary] = useState<string | null>(savedPrimary);
+  // Sem rascunho salvo, o segmento escolhido na landing vem pré-selecionado (o dono confirma no passo seguinte).
+  const [primary, setPrimary] = useState<string | null>(savedPrimary ?? chosen);
   const [secondary, setSecondary] = useState<string[]>(Array.isArray(draftSecondary) ? draftSecondary.filter(k => Object.prototype.hasOwnProperty.call(SEGMENT_BY_KEY, k) && k !== savedPrimary).slice(0, MAX_SECONDARY) : []);
   const [profile, setProfile] = useState<OperationalProfile>(answers);
   const [createServices, setCreateServices] = useState(true);

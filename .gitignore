@@ -55,3 +55,6 @@ playwright-report/
 
 # Supabase CLI (estado local)
 supabase/.temp/
+
+# Vídeos brutos enviados pelo dono (a versão usada no site fica em public/video/)
+demo_videos/

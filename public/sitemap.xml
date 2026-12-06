@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Só páginas de marketing indexáveis. Páginas /s/:slug de estabelecimentos ficam fora até haver geração server-side por tenant. -->
+<!-- Gerado por scripts/gen-sitemap.cjs. Páginas /s/:slug de estabelecimentos ficam fora. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://agendafacil365.com.br/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://agendafacil365.com.br/register</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -7,4 +7,28 @@
   <url><loc>https://agendafacil365.com.br/privacidade</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://agendafacil365.com.br/termos</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://agendafacil365.com.br/exclusao-de-dados</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://agendafacil365.com.br/salao-de-beleza</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/barbearia</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/estetica</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/odontologia</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/clinicas</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/psicologia</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/fisioterapia</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/nutricao</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/veterinaria</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/petshop</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/pilates</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/fitness</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/estetica-automotiva</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/podologia</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/massoterapia</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/manicure</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/tatuagem</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/personal-trainer</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/oficina-mecanica</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/consultoria</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/professor-particular</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/fotografo</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/prestador-de-servicos</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://agendafacil365.com.br/locacao-de-espacos</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

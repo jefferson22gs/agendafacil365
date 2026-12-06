@@ -9,16 +9,27 @@ const footerColumns = [
   {
     title: "Produto",
     links: [
-      { label: "Funcionalidades", href: "#features" },
-      { label: "Preços", href: "#pricing" },
-      { label: "Como funciona", href: "#how-it-works" },
-      { label: "FAQ", href: "#faq" },
+      { label: "Funcionalidades", href: "/#features" },
+      { label: "Preços", href: "/#pricing" },
+      { label: "Como funciona", href: "/#how-it-works" },
+      { label: "FAQ", href: "/#faq" },
+    ],
+  },
+  {
+    title: "Segmentos",
+    links: [
+      { label: "Salão de beleza", href: "/salao-de-beleza" },
+      { label: "Barbearia", href: "/barbearia" },
+      { label: "Odontologia", href: "/odontologia" },
+      { label: "Pet shop", href: "/petshop" },
+      { label: "Pilates", href: "/pilates" },
+      { label: "Todos os segmentos", href: "/#segmentos" },
     ],
   },
   {
     title: "Empresa",
     links: [
-      { label: "Sobre", href: "#about" },
+      { label: "Sobre", href: "/#about" },
       { label: "Contato", href: getSupportWhatsAppLink('support') },
     ],
   },
@@ -60,7 +71,7 @@ export const Footer = () => {
   return (
     <footer className="border-t border-border bg-card pt-12 pb-8 md:pt-16">
       <div className="container px-4">
-        <div className="mb-10 grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-7">
+        <div className="mb-10 grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-8">
           <div className="col-span-2">
             <Logo className="mb-4" />
             <p className="mb-6 max-w-xs text-sm text-muted-foreground">{BRAND.description}</p>

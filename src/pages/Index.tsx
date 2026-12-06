@@ -11,6 +11,7 @@ import { Footer } from "@/components/landing/Footer";
 import { FloatingChat } from "@/components/landing/FloatingChat";
 import { VideoSection } from "@/components/landing/VideoSection";
 import { InnovationSection } from "@/components/landing/InnovationSection";
+import { SegmentsSection } from "@/components/landing/SegmentsSection";
 import { IS_DEMO } from "@/config/demo";
 import { useEffect } from "react";
 import { initPixel } from "@/lib/metaPixel";
@@ -27,6 +28,7 @@ const Index = () => {
       <main>
         <HeroSection />
         {IS_DEMO ? null : <VideoSection />}
+        <SegmentsSection />
         <PartnersSection />
         <InnovationSection />
         <FeaturesSection />
