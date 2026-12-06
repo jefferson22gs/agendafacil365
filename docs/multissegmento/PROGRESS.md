@@ -29,6 +29,10 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 | 04/12 | `43ca62a` | **Delegação verificada**: autorização para agir em nome (agendar / receber avisos) com pedido, revisão, código de uso único, aceite pela conta, revogação e auditoria; área "Pessoas que você representa" no perfil do cliente | 430 + E2E 82 | 2100 |
 | 04/12 | `4119a17` | **Fusão auditável de duplicados** (aba Duplicados do CRM) + `docs/PLANO_MULTISSEGMENTOS.md` | 439 + E2E 84 | 2200 (não aplicada) |
 | 04/12 | `bcd1b2e` | **Empresas e CNPJ alfanumérico** (aba Empresas do CRM) | 445 + E2E 86 | 2300 (não aplicada) |
+| 06/12 | `c6c7a72` | **Preferências de comunicação** (seção na ficha do CRM) | 456 + E2E 90 | 2400 (não aplicada) |
+| 06/12 | `9bcbd15` | **Super Admin: gestão de segmentos e módulos** | 466 + E2E 90 | 2500 (não aplicada) |
+| 06/12 | `3e316fd` | **Landing multissegmentos + 24 páginas de segmento** | 472 + E2E 96 | — |
+| 06/12 | `a142a2d` | Onboarding pré-seleciona o segmento da landing | 472 + E2E 100 | — |
 
 ## Aplicação em produção (03/12, ~00h35–00h45, autorizada pelo dono)
 - Backup lógico completo antes (Management API, sem pg_dump/Docker): 99 tabelas / 10.819 linhas com contagem conferida, 223 funções, 56 triggers, 180 políticas, grants, cron (17), índices, constraints — em `C:UsersJefferson Santosackupsagendafacil3656-12-03T03-35-32` (fora do repositório). Não há backups diários no plano (API: lista vazia, PITR desligado).

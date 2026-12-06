@@ -6,7 +6,7 @@ Vinculado a `docs/EXECUCAO_INTEGRAL.md` (controle geral) e `docs/multissegmento/
 - **Validação:** teste automatizado executado e verde (PGlite = Postgres real em memória; Playwright na demo isolada).
 - **Liberação:** publicado em produção e/ou liberado para uso real (clínicos exigem revisão profissional/regulatória).
 
-Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente (motivo na linha). Atualizado em 04/12/2026.
+Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente (motivo na linha). Atualizado em 06/12/2026.
 
 ## Base compartilhada (todos os segmentos usam)
 | Bloco | Implementação | Validação | Liberação | Evidência |
@@ -17,7 +17,10 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 | CRM: etiquetas, tarefas, histórico, funil, vínculos, campos, importação, animais/veículos, delegação | ✅ | ✅ | ✅ produção (até 2100) | `crm*.test.cjs`, `crm*.spec.ts` |
 | CRM: fusão auditável de duplicados | ✅ | ✅ (9 + E2E) | ⬜ migration 2200 não aplicada | `crm-merge.test.cjs` |
 | CRM: empresas (CNPJ numérico/alfanumérico) | ✅ | ✅ (5 + 1 + E2E) | ⬜ migration 2300 não aplicada | `crm-companies.test.cjs` |
-| CRM: preferências de comunicação, documentos | ⬜ | ⬜ | ⬜ | próximas |
+| CRM: preferências de comunicação (canal × finalidade, PARAR/SAIR, regra única no enfileiramento e no despacho) | ✅ | ✅ (11 + E2E) | ⬜ migration 2400 não aplicada | `crm-contact-preferences.test.cjs` |
+| CRM: documentos de clientes | ⬜ | ⬜ | ⬜ | rascunho estacionado em `.claude/parked/` (não usar sem revisão) |
+| Super Admin: gestão de segmentos e módulos por empresa (motivo + histórico imutável, plano, versão de template, catálogo editável) | ✅ | ✅ (10) | ⬜ migration 2500 não aplicada | `segment-governance.test.cjs` |
+| Landing multissegmentos + 24 páginas de segmento (SEO, estado honesto de cada recurso) + pré-seleção no onboarding | ✅ | ✅ (6 + E2E 10) | ⬜ front não publicado | `segment-pages.test.cjs`, `landing.spec.ts`, `onboarding-chosen.spec.ts` |
 | Permissões granulares (gestor, recepção, financeiro, suporte, representante) | 🟡 (dono/admin/profissional/cliente + delegação) | 🟡 | 🟡 | `salon_staff_can_read`/`tenant_can_manage` |
 | Financeiro 2.0 (a receber, parcelas, baixa parcial, caixa, estorno, comissões) | ⬜ | ⬜ | ⬜ | legado: faturamento de concluídos |
 | Documentos de clientes / assinatura / portal autenticado | ⬜ | ⬜ | ⬜ | portal legado por telefone existe |
@@ -46,7 +49,7 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 | Serviços gerais (consultoria, professor, fotógrafo, prestador, locação, Outros) | pessoa/empresa → proposta → agenda → execução → documentos → financeiro | agenda, recursos (locação), CRM | empresas, propostas, OS/projetos, documentos | — | 🟡 | 🟡 | 🟡 |
 
 ## Ordem de execução (dependências)
-1. CRM restante: **preferências de comunicação** → documentos. (fusão ✅, empresas ✅)
+1. CRM restante: documentos de clientes (fusão ✅, empresas ✅, preferências ✅). Governança de segmentos ✅ e landing ✅ (locais).
 2. Orçamentos → OS (destrava automotivo, tatuagem, serviços gerais, odonto comercial).
 3. Financeiro 2.0 (a receber, parcial, estorno) — destrava orçamento aceito/pago e pacotes.
 4. Checklist/etapas por animal e por veículo (pet shop, automotivo).
