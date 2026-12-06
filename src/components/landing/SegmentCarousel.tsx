@@ -9,7 +9,9 @@ import { PUBLIC_SEGMENT_PAGES, segmentImage, segmentPhoto, type SegmentPage } fr
 import { browserSessionStorage, sessionOrder } from "@/features/marketing/carouselOrder";
 
 /** Troca automática (ms) e duração da transição do Embla (~500 ms). Movimento reduzido: sem troca automática e sem animação. */
-export const AUTOPLAY_MS = 7000;
+export const AUTOPLAY_MS = 5000;
+/** Depois de navegar (setas, seletor, arrastar), espera um pouco e volta a passar sozinho. */
+export const RESUME_MS = 8000;
 const EMBLA_DURATION = 30;
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -52,7 +54,9 @@ export function SegmentCarousel() {
   const [emblaRef, api] = useEmblaCarousel({ loop: true, align: "start", duration: EMBLA_DURATION });
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState<number[]>([0]);
-  const [userPaused, setUserPaused] = useState(reduced);
+  // Passa sozinho sempre (pedido do dono). Só o botão Pausar para de vez; navegar dá uma pausa curta e retoma.
+  const [userPaused, setUserPaused] = useState(false);
+  const [manualAt, setManualAt] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [inView, setInView] = useState(false);
@@ -61,7 +65,7 @@ export function SegmentCarousel() {
   const rootRef = useRef<HTMLElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const total = pages.length;
-  const running = !userPaused && !hovered && !focused && inView && tabVisible && !reduced;
+  const running = !userPaused && !hovered && !focused && inView && tabVisible;
 
   useEffect(() => {
     if (!api) return;
@@ -69,7 +73,7 @@ export function SegmentCarousel() {
     // Cards inteiramente visíveis (atualizado ao parar de rolar e ao redimensionar).
     const onSettle = () => { const v = api.slidesInView(); if (v.length) setVisible(v); };
     // Arrastar com o dedo/mouse conta como navegação manual: para a troca automática até a pessoa pedir.
-    const onPointer = () => setUserPaused(true);
+    const onPointer = () => setManualAt(Date.now());
     onSelect(); onSettle();
     api.on("select", onSelect).on("reInit", onSelect).on("settle", onSettle).on("reInit", onSettle).on("pointerDown", onPointer);
     return () => { api.off("select", onSelect).off("reInit", onSelect).off("settle", onSettle).off("reInit", onSettle).off("pointerDown", onPointer); };
@@ -78,9 +82,10 @@ export function SegmentCarousel() {
   // Um único temporizador por posição; recriado só quando muda a posição ou o estado de reprodução.
   useEffect(() => {
     if (!api || !running || total < 2) return;
-    const t = window.setTimeout(() => api.scrollNext(), AUTOPLAY_MS);
+    const wait = Math.max(AUTOPLAY_MS, manualAt + RESUME_MS - Date.now());
+    const t = window.setTimeout(() => api.scrollNext(), wait);
     return () => window.clearTimeout(t);
-  }, [api, running, index, total]);
+  }, [api, running, index, total, manualAt]);
 
   useEffect(() => {
     const onVis = () => setTabVisible(document.visibilityState === "visible");
@@ -103,7 +108,7 @@ export function SegmentCarousel() {
 
   const go = useCallback((to: number | "prev" | "next") => {
     if (!api) return;
-    setUserPaused(true);
+    setManualAt(Date.now());
     if (to === "prev") api.scrollPrev(reduced);
     else if (to === "next") api.scrollNext(reduced);
     else api.scrollTo(to, reduced);
@@ -170,7 +175,7 @@ export function SegmentCarousel() {
             <ChevronRight aria-hidden />
           </Button>
           <Button type="button" variant="ghost" className="h-11 rounded-full px-4" onClick={togglePlay} aria-pressed={userPaused}
-            aria-label={userPaused ? "Reproduzir passagem automática" : "Pausar passagem automática"} disabled={reduced}>
+            aria-label={userPaused ? "Reproduzir passagem automática" : "Pausar passagem automática"}>
             {userPaused ? <Play aria-hidden /> : <Pause aria-hidden />}
             <span className="hidden sm:inline">{userPaused ? "Reproduzir" : "Pausar"}</span>
           </Button>
