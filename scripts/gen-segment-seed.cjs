@@ -12,6 +12,8 @@ const RELEASED_LATER = {
   // 20261202002700_quotes_work_orders.sql
   orcamentos: { status: 'planned', paths: [], description: 'Propostas com itens, versões e aprovação.' },
   ordens_servico: { status: 'planned', paths: [], description: 'Execução, checklist e entrega.' },
+  // 20261202002800_finance_v2.sql
+  financeiro_completo: { status: 'planned', paths: [], description: 'Contas a pagar/receber, caixa e razão.' },
 };
 const MODULES = CURRENT.map((m) => (RELEASED_LATER[m.key] ? { ...m, ...RELEASED_LATER[m.key] } : m));
 const { SEGMENTS } = loadTs('src/features/segments/catalog.ts');

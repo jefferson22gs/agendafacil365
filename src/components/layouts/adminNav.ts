@@ -30,6 +30,7 @@ import {
   FileText,
   Calculator,
   Wrench,
+  Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -87,6 +88,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Gestão",
     items: [
       { icon: DollarSign, label: "Financeiro", path: "/admin/financial", keywords: "faturamento comissao" },
+      { icon: Wallet, label: "Contas e caixa", path: "/admin/finance", keywords: "contas pagar receber parcela caixa sangria estorno fechamento" },
       { icon: BarChart3, label: "Analytics", path: "/admin/analytics", keywords: "relatorios graficos" },
       { icon: Package, label: "Pacotes", path: "/admin/packages", keywords: "combo" },
       { icon: Gift, label: "Cupons", path: "/admin/coupons", keywords: "desconto promocao" },

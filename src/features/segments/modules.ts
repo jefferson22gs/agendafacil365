@@ -50,7 +50,7 @@ export const MODULES: ModuleDef[] = [
   // Liberados em 20261202002700_quotes_work_orders.sql (o seed 0300 aplicado continua com o estado antigo).
   { key: "orcamentos", label: "Orçamentos", description: "Orçamentos com itens, versões e aprovação total ou parcial por link.", status: "available", requires: ["clientes", "servicos"], paths: ["/admin/quotes"] },
   { key: "ordens_servico", label: "Ordens de serviço", description: "Ordens de serviço com etapas, responsável e entrega registrada.", status: "available", requires: ["orcamentos"], paths: ["/admin/work-orders"] },
-  { key: "financeiro_completo", label: "Financeiro completo", description: "Contas a pagar/receber, caixa e razão.", status: "planned", requires: ["financeiro"], paths: [] },
+  { key: "financeiro_completo", label: "Financeiro completo", description: "Contas a pagar e a receber, parcelas, caixa, estornos e comissões.", status: "available", requires: ["financeiro"], paths: ["/admin/finance"] },
   { key: "estoque", label: "Estoque e compras", description: "Insumos, lotes, validade e fichas técnicas.", status: "planned", requires: ["produtos"], paths: [] },
   { key: "automacoes", label: "Automações", description: "Construtor de fluxos com gatilhos e ações.", status: "planned", requires: [], paths: [] },
   { key: "pets", label: "Pets", description: "Tutor e animais com histórico individual.", status: "planned", requires: ["clientes"], paths: [] },

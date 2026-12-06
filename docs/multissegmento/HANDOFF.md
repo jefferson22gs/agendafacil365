@@ -2,7 +2,10 @@
 
 **Atualizado:** 06/12/2026, após documentos (2600) e orçamentos/OS (2700), locais e não publicados. Controles: `docs/EXECUCAO_INTEGRAL.md` e `docs/PLANO_MULTISSEGMENTOS.md`.
 
-## Estado
+## Retomada de 06/12, 20h — estado atual
+Financeiro 2.0 validado localmente após `d5db2b5`: 510/510 Node + PGlite; 140/140 Playwright; TypeScript, treinamento, build e build de demonstração aprovados. A palavra-chave duplicada `comissao` foi removida apenas do item novo do menu; o teste original passou sem alteração. A migration 2800 não foi aplicada em produção. Próxima tarefa: migration 2900 de estoque, fornecedores e compras, começando pelo recebimento idempotente por estabelecimento. Registros de pausa abaixo são históricos.
+
+## Estado anterior (2700)
 - Branch `feat/multissegmento`. Entrega local: tela CRM (ver `git log -1`).
 - Testes locais (06/12, após 2700): 503/503 Node + PGlite, 134/134 Playwright; TypeScript, treinamento, build ok; eslint dos arquivos novos sem erro (SuperAdmin.tsx mantém 6 erros `no-explicit-any` que já existiam no HEAD).
 - **Publicado em produção em 04/12** (3ª vez ~09h): `main` = `7cc09f4` (Vercel). Novos commits ficam locais até novo pedido do dono.
@@ -18,6 +21,9 @@ O redesenho com fundo azul-marinho (capa "Sua agenda em ordem") foi REJEITADO pe
 - `9bcbd15` governança (2500): RPCs `sa_*` com motivo e histórico imutável; disponibilidade por plano (`business_modules.plans`, nula = todos); versão de template por empresa; catálogo editável; clínico não muda de estado sem revisão; aba "Segmentos" no `/super-admin`.
 - `3e316fd` landing: hero e "como funciona" multissegmentos, seção "Escolha seu segmento", 24 páginas (`src/features/marketing/segmentPages.ts`, rotas fixas), sitemap gerado (`scripts/gen-sitemap.cjs`). Preços intactos.
 - `a142a2d` onboarding pré-seleciona o segmento vindo de `/register?segmento=`.
+
+## Pausa (06/12 17:51, retomada às 20:00)
+Financeiro 2.0 (migration 2800, `/admin/finance`) implementado e **não commitado**: banco 7/7, E2E 6/6, Playwright completo 140/140, tsc/build ok. `npm test` 509/510 — falha "busca do menu: sem acento, palavra-chave e subitens" (provável efeito do novo item "Contas e caixa"); corrigir antes do commit. Não descartar as alterações.
 
 ## Próxima tarefa exata
 **Financeiro 2.0** (migration 2800): contas a receber e a pagar, parcelas, caixa, estorno, comissões; OS entregue e orçamento aprovado geram título a receber (opt-in, sem cobrança real). Depois: estoque/fornecedores/compras → rotinas por segmento (checklist pet/veículo com fotos) → matrículas/mensalidades (ver `docs/PLANO_MULTISSEGMENTOS.md`). Ainda falta em orçamentos/OS: vínculo visível com animal/veículo na tela (o banco já aceita `p_asset`), fotos/checklist de entrada. Pendente da missão de segmentos: "modo suporte" (ver a experiência da empresa) não foi feito — exige acesso temporário auditável, desenhar antes.
