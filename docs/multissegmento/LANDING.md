@@ -20,3 +20,14 @@
   `tests/e2e/segments/landing.spec.ts` (sequência completa, ordem estável, pausa, movimento reduzido, imagem ausente, cadastro).
 - **Ao mudar segmentos/páginas:** `node scripts/gen-segment-art.cjs` e `node scripts/gen-sitemap.cjs` (os testes conferem).
 - **Capturas:** `node scripts/landing-shots.cjs <url> <pasta>` (360/390/768/1280/1440 px; relata overflow e erros de console).
+
+## Fotos de marketing (06/12/2026)
+- 24 imagens **geradas por IA** (9Router, modelo `cx/gpt-image-2`), uma cena escrita à mão por segmento em
+  `scripts/gen-segment-photos.cjs`. Sem fotos de terceiros, sem pessoas reais, sem dados de clientes, sem texto, logos ou telas.
+  O prompt de cada uma fica em `.claude/tmp/segment-photos/<slug>.prompt.txt` (fora do repositório).
+- Paleta: sombras navy `#14213D`, azuis `#2563EB`/`#38BDF8`, realces `#F4F8FF` e um acento por família.
+- `python scripts/optimize-segment-photos.py` gera `public/segments/<slug>-{480,800,1200}.webp` (16:10). Total das 1200 px:
+  ~1,6 MB para as 24; cada slide baixa só a largura adequada via `srcset` e só 3 a 5 slides na abertura.
+- Fallback em cascata: foto WebP → ilustração SVG (`gen-segment-art.cjs`) → fundo da marca com ícone.
+- A página de cada segmento usa a mesma foto no topo e em `og:image`.
+- Ao trocar uma imagem: gerar (`node scripts/gen-segment-photos.cjs <slug>`), otimizar e rodar os testes.

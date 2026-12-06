@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SegmentIcon } from "@/features/segments/SegmentIcon";
 import { SEGMENT_BY_KEY } from "@/features/segments/catalog";
 import { MODULE_BY_KEY } from "@/features/segments/modules";
-import { PUBLIC_SEGMENT_PAGES, availableHighlights, segmentImage, type SegmentPage } from "@/features/marketing/segmentPages";
+import { PUBLIC_SEGMENT_PAGES, availableHighlights, segmentImage, segmentPhoto, type SegmentPage } from "@/features/marketing/segmentPages";
 import { browserSessionStorage, sessionOrder } from "@/features/marketing/carouselOrder";
 import { cn } from "@/lib/utils";
 
@@ -17,18 +17,22 @@ const EMBLA_DURATION = 30;
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 
 function SlideImage({ page, eager }: { page: SegmentPage; eager: boolean }) {
-  const [failed, setFailed] = useState(false);
+  // Foto WebP responsiva → se faltar, ilustração vetorial → se faltar, fundo da marca + ícone.
+  const [stage, setStage] = useState<"photo" | "art" | "none">("photo");
   const seg = SEGMENT_BY_KEY[page.segment];
-  // Ilustração decorativa (o nome e a descrição estão no texto ao lado): alt vazio. Se falhar, fundo da marca + ícone.
+  const photo = segmentPhoto(page);
+  // Imagem decorativa (nome e descrição estão no texto ao lado): alt vazio.
   return (
     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-brand-navy md:aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[20rem]">
-      {failed ? (
+      {stage === "none" ? (
         <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(closest-side,hsl(var(--primary)/0.45),transparent)]" data-testid="slide-fallback">
           <SegmentIcon name={seg.icon} className="h-16 w-16 text-white/90" />
         </div>
       ) : (
-        <img src={segmentImage(page)} alt="" width={1200} height={800} decoding="async" loading={eager ? "eager" : "lazy"}
-          onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover object-center" draggable={false} />
+        <img key={stage} alt="" width={1200} height={750} decoding="async" loading={eager ? "eager" : "lazy"}
+          {...(stage === "photo" ? { src: photo.src, srcSet: photo.srcSet, sizes: "(min-width: 1024px) 520px, (min-width: 768px) 340px, 92vw" } : { src: segmentImage(page) })}
+          {...(eager ? { fetchpriority: "high" } : {})}
+          onError={() => setStage((s) => (s === "photo" ? "art" : "none"))} className="absolute inset-0 h-full w-full object-cover object-center" draggable={false} />
       )}
     </div>
   );

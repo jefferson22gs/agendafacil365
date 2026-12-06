@@ -7,7 +7,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { SegmentIcon } from "@/features/segments/SegmentIcon";
 import { SEGMENT_BY_KEY } from "@/features/segments/catalog";
 import { MODULE_BY_KEY } from "@/features/segments/modules";
-import { FEATURE_LABEL, SEGMENT_PAGES, SEGMENT_PAGE_BY_SLUG, SITE_URL, featureState } from "@/features/marketing/segmentPages";
+import { FEATURE_LABEL, SEGMENT_PAGES, SEGMENT_PAGE_BY_SLUG, SITE_URL, featureState, segmentPhoto } from "@/features/marketing/segmentPages";
 import { usePageHead } from "@/features/marketing/usePageHead";
 import { DEMO_URL } from "@/config/demo";
 import NotFound from "./NotFound";
@@ -28,6 +28,7 @@ export default function SegmentLanding({ slug: fixed }: { slug?: string }) {
     title: page?.seoTitle ?? "Página não encontrada | Agenda Fácil 365",
     description: page?.seoDescription ?? "",
     canonical,
+    image: page ? `${SITE_URL}${segmentPhoto(page).src}` : undefined,
     jsonLd: page ? [
       { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: page.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -61,6 +62,11 @@ export default function SegmentLanding({ slug: fixed }: { slug?: string }) {
               <Button asChild variant="outline" size="xl"><a href={DEMO_URL}>Ver demonstração</a></Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">Sem cartão de crédito · Cancele quando quiser</p>
+            <div className="mt-10 aspect-[16/10] overflow-hidden rounded-3xl bg-brand-navy shadow-xl ring-1 ring-border">
+              <img src={segmentPhoto(page).src} srcSet={segmentPhoto(page).srcSet} sizes="(min-width: 1024px) 1024px, 92vw"
+                alt="" width={1200} height={750} decoding="async" {...{ fetchpriority: "high" }} className="h-full w-full object-cover"
+                onError={(e) => { e.currentTarget.style.display = "none"; }} />
+            </div>
           </div>
         </section>
 

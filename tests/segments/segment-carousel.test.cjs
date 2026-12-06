@@ -3,7 +3,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { loadTs, root } = require('./load-ts.cjs');
-const { SEGMENT_PAGES, PUBLIC_SEGMENT_PAGES, availableHighlights, segmentImage } = loadTs('src/features/marketing/segmentPages.ts');
+const { SEGMENT_PAGES, PUBLIC_SEGMENT_PAGES, availableHighlights, segmentImage, segmentPhoto, PHOTO_WIDTHS } = loadTs('src/features/marketing/segmentPages.ts');
 const { SEGMENTS, SEGMENT_BY_KEY } = loadTs('src/features/segments/catalog.ts');
 const { MODULE_BY_KEY } = loadTs('src/features/segments/modules.ts');
 const { sessionOrder, shuffle, ORDER_KEY } = loadTs('src/features/marketing/carouselOrder.ts');
@@ -79,4 +79,18 @@ test('ilustrações: uma por slide, próprias, leves e em dia com o gerador', ()
     assert.doesNotMatch(svg, /<image|href="http|<script/i, `${p.slug}: só vetor próprio`);
   }
   execFileSync(process.execPath, [path.join(root, 'scripts/gen-segment-art.cjs'), '--check'], { stdio: 'pipe' });
+});
+
+test("fotos: três larguras WebP por slide, leves, e srcset apontando para elas", () => {
+  for (const p of PUBLIC_SEGMENT_PAGES) {
+    const { src, srcSet } = segmentPhoto(p);
+    assert.equal(src, `/segments/${p.slug}-1200.webp`);
+    for (const w of PHOTO_WIDTHS) {
+      const file = path.join(root, "public", "segments", `${p.slug}-${w}.webp`);
+      assert.ok(fs.existsSync(file), `${p.slug}-${w}`);
+      assert.ok(fs.statSync(file).size < (w === 1200 ? 160 : 80) * 1024, `${p.slug}-${w} pesado`);
+      assert.ok(srcSet.includes(`/segments/${p.slug}-${w}.webp ${w}w`));
+      assert.equal(fs.readFileSync(file).subarray(8, 12).toString(), "WEBP", `${p.slug}-${w} não é WebP`);
+    }
+  }
 });

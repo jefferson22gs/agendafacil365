@@ -91,10 +91,21 @@ test("carrossel: seletor leva ao segmento; Conhecer solução abre a página; Co
 });
 
 test("carrossel: imagem que falha mostra o fundo da marca, sem quebrar o slide", async ({ page }) => {
-  await page.route("**/segments/*.svg", (r) => r.abort());
+  await page.route("**/segments/*", (r) => r.abort());
   await openHome(page);
   await expect(current(page).getByTestId("slide-fallback")).toBeVisible();
   await expect(current(page).getByRole("link", { name: /Conhecer solução/ })).toBeVisible();
+});
+
+test("carrossel: foto do slide carrega em WebP; se a foto falhar entra a ilustração", async ({ page }) => {
+  await openHome(page);
+  const img = current(page).locator("img");
+  await expect(img).toHaveAttribute("src", /\/segments\/[a-z-]+-1200\.webp$/);
+  await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.route("**/segments/*.webp", (r) => r.abort());
+  await page.reload();
+  await carousel(page).scrollIntoViewIfNeeded();
+  await expect(current(page).locator("img")).toHaveAttribute("src", /\/segments\/[a-z-]+\.svg$/);
 });
 
 test("lista completa: todos os segmentos com link direto, sem esperar a rotação", async ({ page }) => {

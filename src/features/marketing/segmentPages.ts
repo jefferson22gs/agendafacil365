@@ -255,8 +255,15 @@ for (const [segment, e] of Object.entries(EXTRA)) {
   });
 }
 
-/** Imagem do slide/página: ilustração própria gerada por scripts/gen-segment-art.cjs (public/segments/<slug>.svg). */
+/** Ilustração vetorial (fallback e prévia leve): scripts/gen-segment-art.cjs → public/segments/<slug>.svg. */
 export const segmentImage = (p: SegmentPage) => `/segments/${p.slug}.svg`;
+/** Larguras das fotos de marketing (16:10, WebP) geradas por scripts/optimize-segment-photos.py. */
+export const PHOTO_WIDTHS = [480, 800, 1200] as const;
+/** Foto do segmento: src (1200) e srcset com as três larguras. Arquivos em public/segments/<slug>-<largura>.webp. */
+export const segmentPhoto = (p: SegmentPage) => ({
+  src: `/segments/${p.slug}-1200.webp`,
+  srcSet: PHOTO_WIDTHS.map((w) => `/segments/${p.slug}-${w}.webp ${w}w`).join(", "),
+});
 /** Até 3 destaques do carrossel: só módulos disponíveis hoje (nunca planejado nem restrito), na ordem da página. */
 export function availableHighlights(p: SegmentPage, max = 3): { module: string; text: string }[] {
   return p.benefits.filter((b) => featureState(b.module) === "available").slice(0, max);

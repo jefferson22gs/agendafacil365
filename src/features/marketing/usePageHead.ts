@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-export interface PageHead { title: string; description: string; canonical: string; jsonLd?: object[] }
+export interface PageHead { title: string; description: string; canonical: string; image?: string; jsonLd?: object[] }
 
 /** Title, description, canonical, Open Graph e JSON-LD da página; tudo restaurado ao sair (SPA). */
 export function usePageHead(head: PageHead) {
@@ -22,6 +22,10 @@ export function usePageHead(head: PageHead) {
     set('link[rel="canonical"]', () => Object.assign(document.createElement("link"), { rel: "canonical" }), "href", head.canonical);
     set('meta[property="og:title"]', meta("property", "og:title"), "content", head.title);
     set('meta[property="og:description"]', meta("property", "og:description"), "content", head.description);
+    if (head.image) {
+      set('meta[property="og:image"]', meta("property", "og:image"), "content", head.image);
+      set('meta[name="twitter:image"]', meta("name", "twitter:image"), "content", head.image);
+    }
     set('meta[property="og:url"]', meta("property", "og:url"), "content", head.canonical);
     set('meta[name="twitter:title"]', meta("name", "twitter:title"), "content", head.title);
     set('meta[name="twitter:description"]', meta("name", "twitter:description"), "content", head.description);
