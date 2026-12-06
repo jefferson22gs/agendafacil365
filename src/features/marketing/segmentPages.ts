@@ -237,6 +237,7 @@ const EXTRA: Record<string, { slug: string; lead: string; routine: string[] }> =
   prestador_servicos: { slug: "prestador-de-servicos", lead: "Visitas e serviços agendados com o cliente avisado.", routine: ["Cliente agenda a visita", "Lembrete automático", "Histórico do cliente"] },
   locacao_espacos: { slug: "locacao-de-espacos", lead: "Salas e espaços reservados por hora, sem dupla reserva.", routine: ["Cliente reserva o espaço", "Bloqueio automático do horário", "Lembrete da reserva"] },
 };
+const GENERIC = new Set(["financeiro", "whatsapp", "avaliacoes", "lista_espera"]);
 for (const [segment, e] of Object.entries(EXTRA)) {
   const s = SEGMENT_BY_KEY[segment];
   if (!s) continue;
@@ -245,12 +246,23 @@ for (const [segment, e] of Object.entries(EXTRA)) {
     seoTitle: `${s.label} | Agenda Fácil 365`,
     seoDescription: `${s.description} Agenda online, lembretes e app com a sua marca. Teste grátis por 30 dias.`.slice(0, 160),
     lead: e.lead, routine: e.routine,
-    benefits: s.modules.filter((m) => MODULE_BY_KEY[m]).slice(0, 6).map((m) => ({ module: m, text: MODULE_BY_KEY[m].description })),
+    // Específicos do segmento primeiro; os genéricos (presentes em quase todos) só completam a lista.
+    benefits: [...s.modules.filter((m) => MODULE_BY_KEY[m] && !GENERIC.has(m)), ...s.modules.filter((m) => GENERIC.has(m))]
+      .slice(0, 6).map((m) => ({ module: m, text: MODULE_BY_KEY[m].description })),
     faq: s.regulated
       ? [{ q: "Aparecem promoções para os pacientes?", a: "Não. Em atividades de saúde, cupons, fidelidade, marketing e galeria pública ficam desligados." }, common.trial]
       : [common.trial, common.multi],
   });
 }
+
+/** Imagem do slide/página: ilustração própria gerada por scripts/gen-segment-art.cjs (public/segments/<slug>.svg). */
+export const segmentImage = (p: SegmentPage) => `/segments/${p.slug}.svg`;
+/** Até 3 destaques do carrossel: só módulos disponíveis hoje (nunca planejado nem restrito), na ordem da página. */
+export function availableHighlights(p: SegmentPage, max = 3): { module: string; text: string }[] {
+  return p.benefits.filter((b) => featureState(b.module) === "available").slice(0, max);
+}
+/** Segmentos com oferta pública: página própria + ao menos 2 destaques disponíveis. "Outros" não tem página. */
+export const PUBLIC_SEGMENT_PAGES = SEGMENT_PAGES.filter((p) => availableHighlights(p).length >= 2);
 
 export const SEGMENT_PAGE_BY_SLUG: Record<string, SegmentPage> = Object.fromEntries(SEGMENT_PAGES.map((p) => [p.slug, p]));
 export const SITE_URL = "https://agendafacil365.com.br";
