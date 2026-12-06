@@ -94,6 +94,8 @@ import { ContractSettingsManagement } from "@/components/admin/ContractSettingsM
 import { PushHealthCard } from "@/components/admin/PushHealthCard";
 import { StatCard } from "@/components/admin/StatCard";
 import { displayPlanName } from "@/config/brand";
+import { Layers } from "lucide-react";
+import { SegmentGovernance } from "@/features/segments/SegmentGovernance";
 
 // Email do Super Admin (você!)
 
@@ -792,7 +794,7 @@ const SuperAdmin = () => {
                 <Tabs defaultValue="salons" className="w-full">
                     {/* Broadcast/atualizar/sair ficam só no cabeçalho (antes estavam duplicados aqui) */}
                     <div className="mb-6">
-                        <TabsList className="grid w-full max-w-2xl grid-cols-4">
+                        <TabsList className="grid w-full max-w-3xl grid-cols-5">
                             <TabsTrigger value="salons" className="flex items-center gap-2 min-w-0">
                                 <Building2 className="w-4 h-4 shrink-0 hidden sm:block" aria-hidden />
                                 <span className="truncate">Estabelecimentos</span>
@@ -808,6 +810,10 @@ const SuperAdmin = () => {
                             <TabsTrigger value="contract" className="flex items-center gap-2 min-w-0">
                                 <Shield className="w-4 h-4 shrink-0 hidden sm:block" aria-hidden />
                                 <span className="truncate">Contrato</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="segments" className="flex items-center gap-2 min-w-0">
+                                <Layers className="w-4 h-4 shrink-0 hidden sm:block" aria-hidden />
+                                <span className="truncate">Segmentos</span>
                             </TabsTrigger>
                         </TabsList>
                     </div>
@@ -1354,6 +1360,10 @@ const SuperAdmin = () => {
 
                     <TabsContent value="contract">
                         <ContractSettingsManagement />
+                    </TabsContent>
+
+                    <TabsContent value="segments">
+                        <SegmentGovernance salons={salons.map((s) => ({ id: s.id, name: s.name }))} />
                     </TabsContent>
 
                 </Tabs>
