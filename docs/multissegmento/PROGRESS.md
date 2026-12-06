@@ -34,6 +34,9 @@ Histórico de entregas na branch `feat/multissegmento` (base `main@97933e7`). S�
 | 06/12 | `3e316fd` | **Landing multissegmentos + 24 páginas de segmento** | 472 + E2E 96 | — |
 | 06/12 | `a142a2d` | Onboarding pré-seleciona o segmento da landing | 472 + E2E 100 | — |
 
+## Landing — original preservada + carrossel de segmentos (06/12, local)
+Redesenho anterior rejeitado e desfeito (backup em `.claude/backup/landing-redesenho-20261206-151822/`). Capa, vídeo e seções comerciais idênticas a `7cc09f4` (publicado). Novo: seção de segmentos após o vídeo com carrossel de cards (24 segmentos, fotos WebP, 1/2/3 por tela, autoplay 7 s com pausas, lista completa sob demanda). `npm test` 479/479; Playwright 116/116; `build` e `build:demo` ok; capturas 360/390/768/1280/1440 sem overflow nem erro de console. Não publicado.
+
 ## Aplicação em produção (03/12, ~00h35–00h45, autorizada pelo dono)
 - Backup lógico completo antes (Management API, sem pg_dump/Docker): 99 tabelas / 10.819 linhas com contagem conferida, 223 funções, 56 triggers, 180 políticas, grants, cron (17), índices, constraints — em `C:UsersJefferson Santosackupsagendafacil3656-12-03T03-35-32` (fora do repositório). Não há backups diários no plano (API: lista vazia, PITR desligado).
 - Pré-checagem: as 5 funções que as migrations substituem eram idênticas às do repositório (sem divergência de produção); tabelas novas inexistentes; `super_admins` com 1 linha ainda sem `user_id` e conta confirmada (a 0100 vinculou).

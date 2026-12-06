@@ -28,8 +28,8 @@ const Index = () => {
       <main>
         <HeroSection />
         {IS_DEMO ? null : <VideoSection />}
-        <PartnersSection />
         <SegmentsSection />
+        <PartnersSection />
         <InnovationSection />
         <FeaturesSection />
         <TestimonialsSection />

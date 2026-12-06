@@ -33,15 +33,15 @@ export const HeroSection = () => {
             </a>
 
             <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Uma plataforma inteligente.{" "}
+              Sua agenda cheia.{" "}
               <span className="bg-gradient-to-r from-primary to-brand-sky bg-clip-text text-transparent">
-                Todos os segmentos.
+                Seus clientes voltando sozinhos.
               </span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground md:text-xl lg:mx-0">
-              Agenda, atendimento, clientes, financeiro e automações em uma plataforma que se adapta à rotina do seu negócio —
-              de salões e barbearias a clínicas, pet shops, estúdios e serviços. Tudo no {BRAND.name}.
+              Agendamento online, lembretes por WhatsApp e e-mail, retorno automático de procedimentos e um app próprio com
+              a logo do seu negócio. Tudo no {BRAND.name}.
             </p>
 
             {IS_DEMO ? (
@@ -66,9 +66,6 @@ export const HeroSection = () => {
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="xl">
-                  <a href="#segmentos">Conhecer os segmentos</a>
-                </Button>
-                <Button asChild variant="ghost" size="xl">
                   <a href={DEMO_URL}>
                     <PlayCircle aria-hidden />
                     Ver demonstração

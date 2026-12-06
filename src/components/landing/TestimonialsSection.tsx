@@ -1,12 +1,22 @@
-import { CalendarCheck, Layers, LayoutDashboard, Settings2, Users } from "lucide-react";
+import { CalendarCheck, Settings2, Share2 } from "lucide-react";
 
 // Depoimentos antigos removidos (pendentes de confirmação comercial). Seção virou "Como funciona".
 const steps = [
-  { icon: Layers, title: "Escolha o segmento", text: "Diga o que o seu negócio faz. Pode somar mais de uma atividade." },
-  { icon: Settings2, title: "Crie sua empresa", text: "Dados, horários e link de agendamento em poucos minutos." },
-  { icon: LayoutDashboard, title: "Receba o painel personalizado", text: "Menu, termos e módulos ajustados ao seu segmento." },
-  { icon: Users, title: "Configure equipe e serviços", text: "Serviços sugeridos para revisar; nada de preço inventado." },
-  { icon: CalendarCheck, title: "Comece a atender", text: "Clientes agendam pelo link e você acompanha tudo pelo painel." },
+  {
+    icon: Settings2,
+    title: "Cadastre seu negócio",
+    text: "Informe dados do estabelecimento, horários de funcionamento, serviços e profissionais.",
+  },
+  {
+    icon: Share2,
+    title: "Compartilhe seu link",
+    text: "Ative seu link de agendamento e divulgue nas redes sociais e no WhatsApp.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Receba agendamentos",
+    text: "Os clientes escolhem serviço, profissional e horário; você acompanha tudo pelo painel.",
+  },
 ];
 
 export const TestimonialsSection = () => {
@@ -17,10 +27,10 @@ export const TestimonialsSection = () => {
           <h2 id="how-title" className="font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl">
             Como funciona
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground">Do segmento ao primeiro agendamento em cinco passos.</p>
+          <p className="mt-4 text-lg text-muted-foreground">Comece a receber agendamentos online em três passos.</p>
         </div>
 
-        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
+        <ol className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
           {steps.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="rounded-2xl border border-border bg-card p-6 shadow-sm">
               <div className="mb-4 flex items-center gap-3">

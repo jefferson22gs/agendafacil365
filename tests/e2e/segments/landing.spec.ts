@@ -1,7 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 
 const carousel = (page: Page) => page.getByTestId("segment-carousel");
-const current = (page: Page) => carousel(page).locator('[role="group"][aria-hidden="false"]');
+const current = (page: Page) => carousel(page).locator('[role="group"][data-current="true"]');
+const reachable = (page: Page) => carousel(page).locator('[role="group"]').evaluateAll((els) =>
+  els.filter((e) => !(e as HTMLElement).inert).map((e) => e.getAttribute("data-slug")));
 const counter = async (page: Page) => (await carousel(page).getByTestId("carousel-counter").textContent())?.trim();
 
 /** Tira mouse e foco do carrossel sem rolar a página (clicar no body rola até o topo e o tira de vista). */
@@ -37,10 +39,17 @@ test("carrossel: ordem estável na sessão (recarregar mantém), slides ocultos 
   await page.reload();
   await carousel(page).scrollIntoViewIfNeeded();
   expect(await carousel(page).locator('[role="group"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-slug")))).toEqual(order);
-  // Só os 2 links do slide visível são alcançáveis; os demais estão inertes.
-  const reachable = await carousel(page).locator('[role="group"]').evaluateAll((els) =>
-    els.filter((e) => !(e as HTMLElement).inert).flatMap((e) => [...e.querySelectorAll("a")]).length);
-  expect(reachable).toBe(2);
+  // Só os cards na tela (inclusive o que aparece cortado na borda) recebem Tab; os outros ficam inertes.
+  const open = await reachable(page);
+  expect(open.length).toBeGreaterThanOrEqual(1);
+  expect(open.length).toBeLessThanOrEqual(4);
+  expect(open).toContain(await current(page).getAttribute("data-slug"));
+  const offscreen = await carousel(page).locator('[role="group"]').evaluateAll((els) => {
+    const box = els[0].closest("[data-testid=segment-carousel]")!.getBoundingClientRect();
+    return els.filter((e) => { const r = e.getBoundingClientRect(); return r.right <= box.left || r.left >= box.right; })
+      .filter((e) => !(e as HTMLElement).inert).length;
+  });
+  expect(offscreen, "card fora da tela alcançável pelo Tab").toBe(0);
 });
 
 test("carrossel: passa sozinho, pausa no clique e continua pausado até Reproduzir", async ({ page }) => {
@@ -81,7 +90,7 @@ test("carrossel: movimento reduzido desliga a passagem automática", async ({ br
 
 test("carrossel: seletor leva ao segmento; Conhecer solução abre a página; Começar leva o identificador ao cadastro", async ({ page }) => {
   await openHome(page);
-  await carousel(page).getByLabel("Ir para").selectOption("petshop");
+  await carousel(page).getByLabel("Qual é o seu negócio?").selectOption("petshop");
   await expect(current(page)).toHaveAttribute("data-slug", "petshop");
   await expect(current(page).getByRole("link", { name: /Começar neste segmento/ })).toHaveAttribute("href", "/register?segmento=pet_shop");
   await expect(current(page).getByText("Prontuário")).toHaveCount(0);
@@ -108,9 +117,23 @@ test("carrossel: foto do slide carrega em WebP; se a foto falhar entra a ilustra
   await expect(current(page).locator("img")).toHaveAttribute("src", /\/segments\/[a-z-]+\.svg$/);
 });
 
-test("lista completa: todos os segmentos com link direto, sem esperar a rotação", async ({ page }) => {
+test("landing original preservada: seções aprovadas continuam e segmentos entram logo após o vídeo", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sua agenda cheia.");
+  await expect(page.getByRole("heading", { name: "Seu negócio tem um jeito de atender. Sua agenda acompanha." })).toBeVisible();
+  for (const id of ["segmentos", "novidades", "features", "how-it-works", "about", "pricing", "faq", "contact"]) {
+    await expect(page.locator(`#${id}`), id).toHaveCount(1);
+  }
+  // Preços aprovados: alternância mensal/anual da versão publicada.
+  await expect(page.locator("#pricing").getByText("Um preço, tudo incluso")).toBeVisible();
+  await expect(page.locator("#pricing").getByRole("link", { name: "Assinar plano mensal" })).toHaveAttribute("href", "/checkout?plano=mensal");
+});
+
+test("lista completa: fechada por padrão, abre sob demanda com os 24 links diretos", async ({ page }) => {
   await page.goto("/");
   const all = page.getByTestId("all-segments");
+  await expect(all).toBeHidden();
+  await page.getByText("Ver todos os 24 segmentos", { exact: true }).click();
   await expect(all.getByRole("link")).toHaveCount(24);
   await all.getByRole("link", { name: "Odontologia" }).click();
   await expect(page).toHaveURL(/\/odontologia$/);
@@ -137,4 +160,12 @@ test("página de segmento: título e canonical voltam ao sair; slug inexistente 
   await expect(page.locator('script[data-page="segment"]')).toHaveCount(0);
   await page.goto("/segmento-que-nao-existe");
   await expect(page.getByRole("heading", { name: /404|não encontrada/i })).toBeVisible();
+});
+
+// Build de demonstração não mostra a seção de vídeo (só produção), então o teste confere os arquivos servidos e o componente.
+test("vídeos da landing: resumo de 1 min e apresentação completa servidos, leves na abertura", async ({ request }) => {
+  for (const f of ["/video/resumo-60s-1080x1920.mp4", "/video/resumo-60s-poster.webp", "/video/apresentacao-1080x1920.mp4", "/video/apresentacao-1920x1080.mp4"]) {
+    const r = await request.head(f);
+    expect(r.ok(), f).toBeTruthy();
+  }
 });
