@@ -109,7 +109,15 @@ test('perfil operacional: respostas viram overrides; regulado mantém promoçõe
 test('menu: módulos desligados somem e terminologia troca rótulos (legado intacto)', () => {
   const legacy = activeModules(LEGACY_PROFILE);
   const full = nav.navForModules(nav.NAV_GROUPS, p => pathAllowed(p, legacy));
-  assert.equal(full.flatMap(g => g.items).length, nav.NAV_ITEMS.length, 'legado: menu completo de hoje');
+  // Legado: menu completo de hoje. Exceção única e intencional: módulos opt-in (estoque) só com liberação da plataforma.
+  const optInPaths = MODULES.filter(m => m.optIn).flatMap(m => m.paths);
+  assert.ok(optInPaths.length > 0);
+  const expected = nav.NAV_ITEMS.filter(i => !optInPaths.includes(i.path));
+  assert.deepEqual(full.flatMap(g => g.items).map(i => i.path).sort(), expected.map(i => i.path).sort(), 'legado: menu completo de hoje');
+  const granted = activeModules({ ...LEGACY_PROFILE, moduleOverrides: [{ key: 'estoque', enabled: true, grantedByPlatform: true }] });
+  assert.equal(nav.navForModules(nav.NAV_GROUPS, p => pathAllowed(p, granted)).flatMap(g => g.items).length, nav.NAV_ITEMS.length, 'liberado pela plataforma: menu inteiro');
+  const ownerOnly = activeModules({ ...LEGACY_PROFILE, moduleOverrides: [{ key: 'estoque', enabled: true }] });
+  assert.ok(!ownerOnly.has('estoque'), 'sem liberação da plataforma, não liga');
   const dental = activeModules({ primarySegment: 'odontologia', secondarySegments: [], moduleOverrides: defaultOverrides(SEGMENT_BY_KEY.odontologia) });
   const items = nav.navWithTerms(nav.navForModules(nav.NAV_GROUPS, p => pathAllowed(p, dental)), termsFor('odontologia')).flatMap(g => g.items).map(i => i.label);
   assert(items.includes('Pacientes') && items.includes('Dentistas') && items.includes('Consultas'));

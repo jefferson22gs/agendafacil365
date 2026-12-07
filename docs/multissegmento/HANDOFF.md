@@ -5,6 +5,9 @@
 ## Retomada de 06/12, 20h — estado atual
 Financeiro 2.0 validado localmente após `d5db2b5`: 510/510 Node + PGlite; 140/140 Playwright; TypeScript, treinamento, build e build de demonstração aprovados. A palavra-chave duplicada `comissao` foi removida apenas do item novo do menu; o teste original passou sem alteração. A migration 2800 não foi aplicada em produção. Próxima tarefa: migration 2900 de estoque, fornecedores e compras, começando pelo recebimento idempotente por estabelecimento. Registros de pausa abaixo são históricos.
 
+### Estoque profissional — validado localmente (06/12)
+`46faf31` (2900: motor, compras, lotes, FEFO, ajustes, inventário, opt-in) + commit seguinte (2910: ficha técnica, consumo por atendimento/OS, compra → contas a pagar, tela `/admin/inventory`, demo, tour/artigos, E2E). 520/520 Node + PGlite; 148/148 Playwright; tsc, treinamento e builds ok. **Opt-in**: `business_modules.opt_in`; `tenant_active_modules` só inclui com `tenant_modules.enabled AND granted_by_platform`; `set_tenant_module`/`provision_tenant` recusam ligar (`module_requires_platform`). Para usar: Super Admin → aba Segmentos → liberar módulo Estoque com motivo. Pendências do estoque: venda no balcão baixando estoque; consumo a partir da agenda (hoje via OS ou RPC). Próxima tarefa: rotinas por segmento (checklist de entrada pet/veículo com fotos privadas, etapas, retirada autorizada) e depois matrículas/mensalidades.
+
 ## Estado anterior (2700)
 - Branch `feat/multissegmento`. Entrega local: tela CRM (ver `git log -1`).
 - Testes locais (06/12, após 2700): 503/503 Node + PGlite, 134/134 Playwright; TypeScript, treinamento, build ok; eslint dos arquivos novos sem erro (SuperAdmin.tsx mantém 6 erros `no-explicit-any` que já existiam no HEAD).

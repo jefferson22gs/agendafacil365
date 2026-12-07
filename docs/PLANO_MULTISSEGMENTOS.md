@@ -52,6 +52,7 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 1. CRM restante: documentos de clientes ✅ local (2600) (fusão ✅, empresas ✅, preferências ✅). Governança de segmentos ✅ e landing ✅ (locais).
 2. Orçamentos → OS ✅ local (2700; falta vínculo de animal/veículo na tela e fotos) (destrava automotivo, tatuagem, serviços gerais, odonto comercial).
 3. Financeiro 2.0 ✅ local (2800): contas a pagar/receber, parcelas, baixas parciais, estornos, caixa, comissões e lançamento a partir de OS. Evidência: `tests/db/finance-v2.test.cjs` e `tests/e2e/segments/finance.spec.ts`. Sem cobrança automática nem homologação externa. Próximo lote: estoque, fornecedores e compras.
+3b. Estoque, fornecedores e compras ✅ local (2900/2910): motor único com tipo de item e unidade; compras parciais com lote/validade; FEFO; ajustes/devoluções/inventário; ficha técnica e consumo por atendimento/OS; compra → contas a pagar. Opt-in pela plataforma. Evidência: `tests/db/inventory.test.cjs`, `tests/e2e/segments/inventory.spec.ts`. Falta: venda de produto no balcão baixando estoque (hoje a loja usa `products.stock` direto), botão de consumo na agenda.
 4. Checklist/etapas por animal e por veículo (pet shop, automotivo).
 5. Matrícula/créditos/presença (fitness).
 6. Base clínica (técnica) + odontograma — liberação depende de revisão externa.

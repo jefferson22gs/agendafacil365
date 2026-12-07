@@ -6,6 +6,8 @@ const { createDb, root } = require('./harness.cjs');
 const OWNER = 'aaaaaaaa-0000-0000-0000-000000000001', OTHER = 'bbbbbbbb-0000-0000-0000-000000000002', PRO = 'cccccccc-0000-0000-0000-000000000003';
 const SUPER = 'eeeeeeee-0000-0000-0000-000000000005';
 const SALON = 'a0000000-0000-0000-0000-00000000000a', SALON_B = 'b0000000-0000-0000-0000-00000000000b', SALON_L = 'c0000000-0000-0000-0000-00000000000c';
+const CLI = 'e0000000-0000-0000-0000-000000000001', COLOR = 'f1000000-0000-0000-0000-000000000001';
+const APPT = 'f0000000-0000-0000-0000-000000000001', APPT_OPEN = 'f0000000-0000-0000-0000-000000000002';
 const SHAMPOO = 'd1000000-0000-0000-0000-000000000001', TINTA = 'd1000000-0000-0000-0000-000000000002', PROD_B = 'd1000000-0000-0000-0000-00000000000b';
 
 const PHONE_KEY = (() => { const s = fs.readFileSync(path.join(root, 'supabase/migrations/20261112000100_client_portal.sql'), 'utf8');
@@ -35,6 +37,11 @@ CREATE TABLE public.waitlist(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), salo
   status varchar(50) DEFAULT 'waiting', priority int DEFAULT 0, notified_at timestamptz, scheduled_at timestamptz, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
 INSERT INTO public.salons(id, owner_id, name) VALUES ('${SALON}', '${OWNER}', 'Studio Bela'), ('${SALON_B}', '${OTHER}', 'Outro'), ('${SALON_L}', '${OTHER}', 'Legado');
 INSERT INTO public.user_roles(user_id, role, salon_id) VALUES ('${PRO}', 'professional', '${SALON}');
+INSERT INTO public.clients(id, salon_id, name) VALUES ('${CLI}', '${SALON}', 'Maria');
+INSERT INTO public.services(id, salon_id, name, price, duration_minutes) VALUES ('${COLOR}', '${SALON}', 'Coloração', 200, 120);
+INSERT INTO public.appointments(id, salon_id, client_id, service_id, date, start_time, end_time, status) VALUES
+  ('${APPT}', '${SALON}', '${CLI}', '${COLOR}', '2026-12-01', '10:00', '12:00', 'completed'),
+  ('${APPT_OPEN}', '${SALON}', '${CLI}', '${COLOR}', '2026-12-20', '10:00', '12:00', 'confirmed');
 INSERT INTO public.products(id, salon_id, name, price, stock) VALUES ('${SHAMPOO}', '${SALON}', 'Shampoo', 59.9, 3), ('${TINTA}', '${SALON}', 'Tinta 7.0', 0, 0),
   ('${PROD_B}', '${SALON_B}', 'Produto B', 10, 5);`;
 
@@ -158,4 +165,55 @@ test('concorrência: duas baixas simultâneas do último item — uma passa, out
   assert.equal(results.filter((x) => x.status === 'fulfilled').length, 1);
   assert.match(results.find((x) => x.status === 'rejected').reason.message, /insufficient_stock/);
   assert.equal(await stock(db, SHAMPOO), 0);
+});
+
+test('ficha técnica e consumo: atendimento concluído baixa uma vez; não concluído recusa; reabrir não devolve', async () => {
+  const db = await setup();
+  await one(db, OWNER, 'SELECT public.inv_adjust($1,$2,10,$3,NULL,$4) r', [SALON, TINTA, 'Carga inicial', 'rec-key-0001']);
+  assert.match(await db.rejects(OWNER, 'SELECT public.inv_consume($1,$2,$3)', [SALON, 'appointment', APPT]), /no_recipe/);
+  assert.equal(await one(db, OWNER, 'SELECT public.inv_set_recipe($1,$2,$3::jsonb) r', [SALON, COLOR, JSON.stringify([{ product_id: TINTA, quantity: 2 }])]), 1);
+  assert.match(await db.rejects(OWNER, 'SELECT public.inv_consume($1,$2,$3)', [SALON, 'appointment', APPT_OPEN]), /appointment_not_completed/);
+  const r = await one(db, PRO, 'SELECT public.inv_consume($1,$2,$3) r', [SALON, 'appointment', APPT]);
+  assert.equal(r.status, 'consumed');
+  const again = await one(db, OWNER, 'SELECT public.inv_consume($1,$2,$3) r', [SALON, 'appointment', APPT]);
+  assert.equal(again.status, 'already_consumed');
+  assert.equal(await stock(db, TINTA), 8, 'baixou 2 uma vez só');
+  await db.query(`UPDATE public.appointments SET status='confirmed' WHERE id=$1`, [APPT]);
+  await db.query(`UPDATE public.appointments SET status='completed' WHERE id=$1`, [APPT]);
+  assert.equal((await one(db, OWNER, 'SELECT public.inv_consume($1,$2,$3) r', [SALON, 'appointment', APPT])).status, 'already_consumed');
+  assert.equal(await stock(db, TINTA), 8, 'reabrir e concluir de novo não baixa nem devolve');
+  const rep = await one(db, OWNER, 'SELECT public.inv_usage_report($1,$2,$3) r', [SALON, '2000-01-01', '2099-12-31']);
+  assert.equal(rep.rows.find((x) => x.product_id === TINTA).consumption, 2);
+  assert.match(await db.rejects(OTHER, 'SELECT public.inv_consume($1,$2,$3)', [SALON, 'appointment', APPT]), /forbidden/);
+});
+
+test('ordem de serviço: produto e materiais da ficha baixam uma vez', async () => {
+  const db = await setup();
+  await one(db, OWNER, 'SELECT public.inv_adjust($1,$2,10,$3,NULL,$4) r', [SALON, TINTA, 'Carga', 'wo-key-00001']);
+  await one(db, OWNER, 'SELECT public.inv_set_recipe($1,$2,$3::jsonb) r', [SALON, COLOR, JSON.stringify([{ product_id: TINTA, quantity: 3 }])]);
+  const wo = await one(db, OWNER, 'SELECT public.wo_create($1,$2,$3,$4::jsonb) r', [SALON, CLI, 'Coloração com produto', JSON.stringify([
+    { kind: 'service', service_id: COLOR, description: 'Coloração', quantity: 1, unit_cents: 20000 },
+    { kind: 'product', product_id: SHAMPOO, description: 'Shampoo', quantity: 2, unit_cents: 5990 }])]);
+  await one(db, OWNER, 'SELECT public.inv_consume($1,$2,$3) r', [SALON, 'work_order', wo]);
+  await one(db, OWNER, 'SELECT public.inv_consume($1,$2,$3) r', [SALON, 'work_order', wo]);
+  assert.deepEqual([await stock(db, TINTA), await stock(db, SHAMPOO)], [7, 1]);
+});
+
+test('compra → contas a pagar: valor do recebido, uma conta por pedido; cancelar libera', async () => {
+  const db = await setup();
+  await db.as(SUPER, 'SELECT public.sa_set_tenant_module($1,$2,true,$3)', [SALON, 'financeiro_completo', 'financeiro do piloto']);
+  const sup = await supplier(db);
+  const id = await po(db, sup, [{ product_id: SHAMPOO, quantity: 10, unit_cost_cents: 2500 }]);
+  assert.match(await db.rejects(OWNER, 'SELECT public.inv_bill_po($1,$2)', [SALON, id]), /nothing_received/);
+  const [it] = await poItems(db, id);
+  await receive(db, id, [{ item_id: it.id, quantity: 4 }], 'bill-key-0001');
+  const entry = await one(db, OWNER, 'SELECT public.inv_bill_po($1,$2,2) r', [SALON, id]);
+  const e = (await db.query('SELECT kind, source, total_cents FROM public.fin_entries WHERE id=$1', [entry])).rows[0];
+  assert.deepEqual([e.kind, e.source, Number(e.total_cents)], ['payable', 'purchase', 10000]);
+  assert.match(await db.rejects(OWNER, 'SELECT public.inv_bill_po($1,$2)', [SALON, id]), /already_billed/);
+  await one(db, OWNER, 'SELECT public.fin_cancel_entry($1,$2,$3) r', [SALON, entry, 'Nota errada']);
+  assert.ok(await one(db, OWNER, 'SELECT public.inv_bill_po($1,$2) r', [SALON, id]));
+  const ov = await one(db, OWNER, 'SELECT public.inv_overview($1) r', [SALON]);
+  assert.equal(ov.orders[0].billed, true);
+  assert.equal(ov.items.find((x) => x.id === SHAMPOO).stock, 7);
 });

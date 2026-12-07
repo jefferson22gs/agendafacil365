@@ -31,6 +31,7 @@ const MAP: Record<string, RouteContext> = {
   "/admin/packages": { tours: ["packages"], category: "sales" },
   "/admin/financial": { tours: ["financial"], category: "finance" },
   "/admin/finance": { tours: ["finance"], category: "finance" },
+  "/admin/inventory": { tours: ["inventory"], category: "sales" },
   "/admin/analytics": { tours: ["analytics"], category: "finance" },
   [`${WHATSAPP}?aba=conexao`]: { tours: ["whatsapp-connect", "whatsapp-status"], category: "whatsapp" },
   [`${WHATSAPP}?aba=conversas`]: { tours: ["whatsapp-inbox"], category: "whatsapp" },

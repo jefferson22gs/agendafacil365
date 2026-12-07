@@ -59,6 +59,7 @@ const Returns = lazy(() => import("./pages/admin/Returns"));
 const Contract = lazy(() => import("./pages/admin/Contract"));
 const Financial = lazy(() => import("./pages/admin/Financial"));
 const Finance = lazy(() => import("./pages/admin/Finance"));
+const Inventory = lazy(() => import("./pages/admin/Inventory"));
 const Analytics = lazy(() => import("./pages/admin/Analytics"));
 const Packages = lazy(() => import("./pages/admin/Packages"));
 const Products = lazy(() => import("./pages/admin/Products"));
@@ -164,6 +165,13 @@ const App = () => (
                 <ProtectedRoute>
                   <Suspense fallback={<LoadingScreen />}>
                     <Waitlist />
+                  </Suspense>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/inventory" element={
+                <ProtectedRoute>
+                  <Suspense fallback={<LoadingScreen />}>
+                    <Inventory />
                   </Suspense>
                 </ProtectedRoute>
               } />

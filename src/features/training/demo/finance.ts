@@ -174,3 +174,8 @@ export function financeDemoRpc(db: DemoDb, name: string, args: Record<string, un
   }
   return null;
 }
+
+/** Conta a pagar de uma compra recebida (usado pela demo do estoque). */
+export function demoBillPurchase(db: DemoDb, a: { description: string; total: number; n: number; supplier: string; poId: unknown }) {
+  return insert(db, state(db), { kind: "payable", description: a.description, total: a.total, n: a.n, due: today(), counterparty: a.supplier, category: "Compras", source: "purchase", source_id: a.poId });
+}

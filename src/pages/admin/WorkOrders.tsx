@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { callRpc } from "@/lib/rpcFallback";
 import { brl } from "@/features/quotes/money";
 import { useSalonContext } from "@/features/quotes/useSalonContext";
+import { useTenantProfile } from "@/features/segments/useTenantProfile";
 
 /** Ordens de serviço (RPCs wo_* da migration 20261202002700): etapas, status e entrega registrada. */
 type Status = "open" | "in_progress" | "waiting_parts" | "waiting_client" | "ready" | "delivered" | "cancelled";
@@ -75,6 +76,10 @@ function NewOrder({ salonId, clients, onDone }: { salonId: string; clients: { id
 
 function OrderDetail({ salonId, id, onClose }: { salonId: string; id: string; onClose: () => void }) {
   const qc = useQueryClient();
+  const stockOn = useTenantProfile(salonId).modules.has("estoque");
+  const consume = useMutation({ mutationFn: () => rpc<{ status: string }>("inv_consume", { p_salon: salonId, p_ref_type: "work_order", p_ref_id: id }),
+    onSuccess: (r) => toast.success(r.status === "consumed" ? "Materiais baixados do estoque." : "Os materiais desta ordem já tinham sido baixados."),
+    onError: (e: Error) => toast.error(e.message.includes("no_recipe") ? "Nenhum material para baixar: monte a ficha técnica dos serviços no Estoque." : e.message.includes("insufficient_stock") ? "Saldo insuficiente de algum material." : errorText(e.message)) });
   const [deliver, setDeliver] = useState({ to: "", note: "" });
   const [cancel, setCancel] = useState("");
   const q = useQuery({ queryKey: ["work-order", salonId, id], queryFn: () => rpc<Detail>("wo_get", { p_salon: salonId, p_wo: id }) });
@@ -105,6 +110,7 @@ function OrderDetail({ salonId, id, onClose }: { salonId: string; id: string; on
               <Input aria-label="Quem retirou" placeholder="Nome de quem retirou" value={deliver.to} onChange={(e) => setDeliver({ ...deliver, to: e.target.value })} />
               <Input aria-label="Observação da entrega" placeholder="Observação (opcional)" value={deliver.note} onChange={(e) => setDeliver({ ...deliver, note: e.target.value })} />
               <Button size="sm" disabled={deliver.to.trim().length < 3 || status.isPending} onClick={() => status.mutate({ s: "delivered", to: deliver.to, note: deliver.note })}>Registrar entrega</Button></div>}
+            {stockOn && d.status !== "cancelled" && <Button size="sm" variant="outline" disabled={consume.isPending} onClick={() => consume.mutate()}>Baixar materiais do estoque</Button>}
             {d.status === "delivered" && <p className="text-sm">Entregue a <strong>{d.delivered_to}</strong> em {d.delivered_at ? format(parseISO(d.delivered_at), "dd/MM/yyyy HH:mm") : ""}.</p>}
             {!closed && <div className="flex gap-2 border-t pt-3"><Input aria-label="Motivo do cancelamento da ordem" placeholder="Motivo do cancelamento" value={cancel} onChange={(e) => setCancel(e.target.value)} />
               <Button variant="ghost" disabled={cancel.trim().length < 3} onClick={() => status.mutate({ s: "cancelled", note: cancel })}>Cancelar ordem</Button></div>}

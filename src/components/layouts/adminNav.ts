@@ -93,6 +93,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: Package, label: "Pacotes", path: "/admin/packages", keywords: "combo" },
       { icon: Gift, label: "Cupons", path: "/admin/coupons", keywords: "desconto promocao" },
       { icon: ShoppingBag, label: "Produtos", path: "/admin/products", keywords: "loja estoque" },
+      { icon: Boxes, label: "Estoque", path: "/admin/inventory", keywords: "insumo fornecedor compra pedido lote validade inventario ficha tecnica material" },
       { icon: Building2, label: "Multi-Unidades", path: "/admin/multi-units", keywords: "franquia filial" },
       { icon: Brain, label: "Recursos Avançados", path: "/admin/advanced", keywords: "fidelidade metas indicacoes fila" },
     ],
