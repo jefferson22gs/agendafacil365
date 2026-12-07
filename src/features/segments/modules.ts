@@ -54,6 +54,7 @@ export const MODULES: ModuleDef[] = [
   { key: "ordens_servico", label: "Ordens de serviço", description: "Ordens de serviço com etapas, responsável e entrega registrada.", status: "available", requires: ["orcamentos"], paths: ["/admin/work-orders"] },
   { key: "financeiro_completo", label: "Financeiro completo", description: "Contas a pagar e a receber, parcelas, caixa, estornos e comissões.", status: "available", requires: ["financeiro"], paths: ["/admin/finance"] },
   { key: "estoque", label: "Estoque e compras", description: "Fornecedores, compras, lotes, validade, movimentações, inventário e ficha técnica.", status: "available", requires: ["produtos"], paths: ["/admin/inventory"], optIn: true },
+  { key: "comandas", label: "Comandas", description: "Conta do cliente no balcão com serviços, produtos, comissões e pagamento.", status: "available", requires: ["financeiro_completo", "agenda"], paths: ["/admin/tabs"] },
   { key: "automacoes", label: "Automações", description: "Construtor de fluxos com gatilhos e ações.", status: "planned", requires: [], paths: [] },
   { key: "pets", label: "Pets", description: "Tutor e animais com histórico individual.", status: "planned", requires: ["clientes"], paths: [] },
   { key: "veiculos", label: "Veículos", description: "Proprietário e veículos com histórico.", status: "planned", requires: ["clientes"], paths: [] },

@@ -6,7 +6,7 @@ export const PERM_PATHS: Record<string, string[]> = {
   "stock.manage": ["/admin/inventory"],
   "memberships.manage": ["/admin/memberships", "/admin/groups"],
   "work_orders.manage": ["/admin/work-orders", "/admin/quotes"],
-  "schedule.manage": ["/admin/appointments", "/admin/reception", "/admin/waitlist"],
+  "schedule.manage": ["/admin/appointments", "/admin/reception", "/admin/waitlist", "/admin/tabs"],
   "clients.manage": ["/admin/clients", "/admin/crm"],
   "reports.read": ["/admin/analytics"],
 };

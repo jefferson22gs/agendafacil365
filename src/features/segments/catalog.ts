@@ -57,7 +57,7 @@ export interface Segment {
 }
 
 const base = ["financeiro", "whatsapp", "avaliacoes", "lista_espera"];
-const beauty = [...base, "retornos", "pacotes", "cupons", "produtos", "fidelidade", "marketing", "galeria", "recursos", "estoque"];
+const beauty = [...base, "retornos", "pacotes", "cupons", "produtos", "fidelidade", "marketing", "galeria", "recursos", "estoque", "comandas"];
 const health = ["financeiro", "whatsapp", "lista_espera", "retornos", "pacotes", "formularios", "documentos", "prontuario", "recursos"];
 const patient: Partial<Terminology> = { client: "Paciente", clients: "Pacientes", appointment: "Consulta", appointments: "Consultas", service: "Procedimento", services: "Procedimentos" };
 const student: Partial<Terminology> = { client: "Aluno", clients: "Alunos", appointment: "Aula", appointments: "Aulas", professional: "Instrutor", professionals: "Instrutores" };

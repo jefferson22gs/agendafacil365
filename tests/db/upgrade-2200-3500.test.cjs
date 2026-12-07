@@ -73,7 +73,7 @@ test('legado preservado: dados intactos; módulos novos só os de efeito nulo se
   const after = await mods(db, LEGACY_SALON);
   for (const k of before.mods) assert.ok(after.includes(k), `legado mantém ${k}`);
   const added = after.filter((k) => !before.mods.includes(k)).sort();
-  assert.deepEqual(added, ['documentos', 'financeiro_completo', 'matriculas', 'orcamentos', 'ordens_servico'], 'só telas novas, sem efeito até o salão usar');
+  assert.deepEqual(added, ['comandas', 'documentos', 'financeiro_completo', 'matriculas', 'orcamentos', 'ordens_servico'], 'só telas novas, sem efeito até o salão usar');
   assert.ok(!after.includes('estoque'), 'estoque não liga sozinho');
   assert.equal((await db.query('SELECT count(*)::int n FROM public.clients')).rows[0].n, before.clients);
   assert.deepEqual((await db.query('SELECT name, stock FROM public.products ORDER BY name')).rows, before.stock, 'saldo de produtos intacto');

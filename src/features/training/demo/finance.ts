@@ -185,3 +185,15 @@ export function demoBillMembership(db: DemoDb, a: { description: string; total: 
   if (!(a.total > 0)) return null;
   return insert(db, state(db), { kind: "receivable", description: a.description, total: a.total, n: 1, due: a.due, client: a.client, category: "Mensalidades", source: "membership", source_id: crypto.randomUUID() });
 }
+
+/** Comanda fechada: título a receber já pago (usado pela demo de comandas). */
+export function demoBillTab(db: DemoDb, a: { description: string; total: number; client: unknown }) {
+  if (!(a.total > 0)) return null;
+  const f = state(db);
+  const r = insert(db, f, { kind: "receivable", description: a.description, total: a.total, n: 1, due: today(), client: a.client, category: "Comandas", source: "tab", source_id: crypto.randomUUID() });
+  if (r.error) return r;
+  const inst = f.installments.find((i) => i.entry_id === r.data)!;
+  f.payments.push({ id: crypto.randomUUID(), entry_id: r.data, installment_id: inst.id, amount_cents: a.total, method: "pix", paid_on: today(), cash_session_id: null, reversal_of: null, note: a.description, created_at: new Date().toISOString() });
+  inst.paid_cents = a.total; refresh(f, r.data);
+  return r;
+}

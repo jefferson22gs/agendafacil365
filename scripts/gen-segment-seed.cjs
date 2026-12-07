@@ -19,8 +19,13 @@ const RELEASED_LATER = {
   // 20261202002900_inventory.sql
   estoque: { status: 'planned', paths: [], description: 'Insumos, lotes, validade e fichas técnicas.' },
 };
-const MODULES = CURRENT.map((m) => (RELEASED_LATER[m.key] ? { ...m, ...RELEASED_LATER[m.key] } : m));
-const { SEGMENTS } = loadTs('src/features/segments/catalog.ts');
+// Módulos que NÃO existiam no seed: criados (e sugeridos aos segmentos) pela própria migration. Ficam fora do seed.
+const ADDED_LATER = new Set([
+  'comandas', // 20261202003600_tabs.sql
+]);
+const MODULES = CURRENT.filter((m) => !ADDED_LATER.has(m.key)).map((m) => (RELEASED_LATER[m.key] ? { ...m, ...RELEASED_LATER[m.key] } : m));
+const { SEGMENTS: ALL_SEGMENTS } = loadTs('src/features/segments/catalog.ts');
+const SEGMENTS = ALL_SEGMENTS.map((s) => ({ ...s, modules: s.modules.filter((k) => !ADDED_LATER.has(k)) }));
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const arr = (a) => `ARRAY[${a.map(q).join(',')}]::text[]`;

@@ -31,7 +31,7 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 ## Segmentos
 | Segmento | Jornada principal (o que precisa funcionar) | Já existe | Falta (código) | Bloqueio externo | Impl. | Valid. | Lib. |
 |---|---|---|---|---|---|---|---|
-| Beleza / salão | agendar (vários serviços) → recepção → atendimento → pagamento → retorno/fidelidade | agenda, recepção, CRM, pacotes/produtos/fidelidade legados | comanda, comissão 2.0, consumo de produto | — | 🟡 | 🟡 | 🟡 legado em produção |
+| Beleza / salão | agendar (vários serviços) → recepção → atendimento → pagamento → retorno/fidelidade | agenda, recepção, CRM, pacotes/produtos/fidelidade legados, **comanda com comissão e baixa de produto ✅ (3600)** | comissão 2.0, consumo de produto | — | 🟡 | 🟡 | 🟡 legado em produção |
 | Barbearia | idem + fila por ordem de chegada + clube | idem | fila híbrida walk-in, clube/mensalidade | — | 🟡 | 🟡 | 🟡 |
 | Manicure / nail | idem + portfólio/sinal | idem | sinal (pagamento antecipado), portfólio | gateway de pagamento | 🟡 | 🟡 | 🟡 |
 | Estética avançada | avaliação → protocolo de sessões → sessões → evolução → fotos privadas | agenda, recursos (equipamentos), pacotes | protocolo/sessões, anexos privados, consentimento | revisão profissional p/ registro | ⬜ | ⬜ | ⛔ |

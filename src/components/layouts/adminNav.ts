@@ -32,6 +32,7 @@ import {
   Wrench,
   Wallet,
   IdCard,
+  Receipt,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -70,6 +71,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { icon: LayoutDashboard, label: "Dashboard", path: "/admin", keywords: "inicio painel resumo" },
       { icon: Calendar, label: "Agendamentos", path: "/admin/appointments", keywords: "agenda horarios" },
+      { icon: Receipt, label: "Comandas", path: "/admin/tabs", keywords: "comanda conta balcao fechar caixa pagamento" },
       { icon: Users, label: "Clientes", path: "/admin/clients" },
       { icon: UserCog, label: "Profissionais", path: "/admin/professionals", keywords: "equipe funcionarios" },
       { icon: ClipboardList, label: "Serviços", path: "/admin/services", keywords: "precos" },

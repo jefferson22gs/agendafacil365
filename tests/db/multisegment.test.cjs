@@ -39,6 +39,8 @@ async function setup() {
     for (const m of sql.matchAll(/^(?:ALTER TABLE public\.business_modules ADD COLUMN IF NOT EXISTS|UPDATE public\.business_modules SET)[\s\S]*?;$/gm)) await db.exec(m[0]);
     // Regra opt-in (2900): o patch da função de módulos ativos também precisa valer para a paridade.
     for (const m of sql.matchAll(/^DO \$p\$[\s\S]*?^END \$p\$;$/gm)) if (m[0].includes('tenant_active_modules')) await db.exec(m[0]);
+    // Módulos criados depois do seed (ex.: comandas em 3600): catálogo, dependências e sugestões por segmento.
+    for (const m of sql.matchAll(/^INSERT INTO public\.(?:business_modules|module_dependencies|segment_modules)[\s\S]*?;$/gm)) await db.exec(m[0]);
   }
   return db;
 }
