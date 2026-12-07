@@ -40,4 +40,6 @@ export function loadContext(salonId: string | null): SegmentContext | null {
 }
 export function saveContext(salonId: string, ctx: SegmentContext) {
   try { sessionStorage.setItem(storageKey(salonId), ctx); } catch { /* sem armazenamento: vale só nesta tela */ }
+  window.dispatchEvent(new CustomEvent(CONTEXT_EVENT, { detail: { salonId, ctx } }));
 }
+export const CONTEXT_EVENT = "agendafacil365:segment-context";

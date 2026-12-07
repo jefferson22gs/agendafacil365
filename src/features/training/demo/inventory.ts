@@ -14,7 +14,7 @@ const plusDays = (n: number) => localYmd(new Date(Date.now() + n * 86400000));
 type Inv = { suppliers: DemoRow[]; orders: DemoRow[]; lots: DemoRow[]; moves: DemoRow[]; requests: Map<string, { action: string; target: unknown; result: unknown }>; recipes: DemoRow[]; consumed: Map<string, unknown> };
 const STATE = new WeakMap<DemoDb, Inv>();
 
-function seed(db: DemoDb): Inv {
+export function seedInventoryDemo(db: DemoDb): Inv {
   let s = STATE.get(db);
   if (s) return s;
   s = { suppliers: [], orders: [], lots: [], moves: [], requests: new Map(), recipes: [], consumed: new Map() };
@@ -70,7 +70,7 @@ const reason = (v: unknown) => String(v ?? "").trim().length >= 3;
 export function inventoryDemoRpc(db: DemoDb, name: string, args: Record<string, unknown>): R | null {
   if (!name.startsWith("inv_")) return null;
   if (args.p_salon !== SALON_ID) return err("forbidden");
-  const s = seed(db);
+  const s = seedInventoryDemo(db);
   const products = (db.products ?? []).filter((p) => p.salon_id === SALON_ID);
   const pname = (id: unknown) => products.find((p) => p.id === id);
 

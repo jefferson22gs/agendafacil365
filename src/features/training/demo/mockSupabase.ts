@@ -3,7 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { DEMO_STORAGE_KEY, DEMO_UNAVAILABLE } from "@/config/demo";
 import { createFixtures, USER_ID, type DemoDb, type DemoRow } from "./fixtures";
 import { seedWhatsAppDemo, whatsappDemoFunction, whatsappDemoRpc } from "./whatsapp";
-import { segmentDemoRpc } from "./segments";
+import { dashboardDemoRpc, segmentDemoRpc } from "./segments";
 import { groupsDemoRpc } from "./groups";
 import { receptionDemoRpc } from "./reception";
 import { waitlistDemoRpc } from "./waitlist";
@@ -252,7 +252,7 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
-  const extra = documentsDemoRpc(db, name, args) ?? quotesDemoRpc(db, name, args) ?? financeDemoRpc(db, name, args) ?? inventoryDemoRpc(db, name, args) ?? membershipsDemoRpc(db, name, args) ?? contactPreferencesDemoRpc(db, name, args) ?? crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args) ?? mergeDemoRpc(db, name, args);
+  const extra = documentsDemoRpc(db, name, args) ?? quotesDemoRpc(db, name, args) ?? financeDemoRpc(db, name, args) ?? inventoryDemoRpc(db, name, args) ?? membershipsDemoRpc(db, name, args) ?? dashboardDemoRpc(db, name, args) ?? contactPreferencesDemoRpc(db, name, args) ?? crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args) ?? mergeDemoRpc(db, name, args);
   if (extra) {
     if (!extra.error && !["crm_get_custom_fields", "crm_client_assets", "crm_import_preview", "crm_delegations_for_client", "my_delegations",
       "delegated_services", "delegated_slots", "delegated_upcoming", "delegated_notices", "crm_merge_candidates", "crm_merge_preview",

@@ -2,6 +2,7 @@
 import { SALON_ID, type DemoDb } from './fixtures';
 import { SEGMENT_BY_KEY, termsFor } from '../../segments/catalog';
 import { activeModules, type TenantProfile } from '../../segments/resolve';
+import { seedInventoryDemo } from './inventory';
 
 export function segmentDemoRpc(db: DemoDb, name: string, args: Record<string, unknown>) {
   if (!['get_tenant_profile', 'save_onboarding_progress', 'provision_tenant'].includes(name)) return null;
@@ -34,4 +35,39 @@ export function segmentDemoRpc(db: DemoDb, name: string, args: Record<string, un
   }
   Object.assign(row, { primary_segment: segment.key, secondary_segments: args.p_secondary, module_overrides: [...DEMO_GRANTS, ...((args.p_overrides as TenantProfile['moduleOverrides']) ?? []).filter((o) => !DEMO_GRANTS.some((g) => g.key === o.key))], operational_profile: args.p_profile, provision_key: args.p_request_key });
   return { data: { status: 'provisioned', services_created: created }, error: null };
+}
+
+/** Indicadores do painel por segmento (mesmo formato de dash_segment_metrics). */
+export function dashboardDemoRpc(db: DemoDb, name: string, args: Record<string, unknown>) {
+  if (name !== 'dash_segment_metrics') return null;
+  if (args.p_salon !== SALON_ID) return { data: null, error: { message: 'forbidden' } };
+  const row = (db.tenant_settings ?? [])[0];
+  const profile: TenantProfile = row
+    ? { primarySegment: row.primary_segment as string | null, secondarySegments: (row.secondary_segments as string[]) ?? [], moduleOverrides: (row.module_overrides as TenantProfile['moduleOverrides']) ?? [] }
+    : { primarySegment: null, secondarySegments: [], moduleOverrides: [{ key: 'estoque', enabled: true, grantedByPlatform: true }] };
+  const segs = [profile.primarySegment, ...profile.secondarySegments].filter(Boolean) as string[];
+  const ctx = typeof args.p_context === 'string' && segs.includes(args.p_context) ? args.p_context : 'all';
+  const active = activeModules(profile);
+  const ctxMods = ctx === 'all' ? null : new Set(SEGMENT_BY_KEY[ctx].modules);
+  const on = (k: string) => active.has(k) && (!ctxMods || ctxMods.has(k));
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const appts = (db.appointments ?? []).filter((a) => a.salon_id === SALON_ID);
+  const out: { key: string; value: number; href: string; money?: boolean }[] = [
+    { key: 'appointments_today', value: appts.filter((a) => a.date === today && ['pending', 'confirmed', 'completed'].includes(String(a.status))).length, href: '/admin/appointments' },
+    { key: 'appointments_pending', value: appts.filter((a) => String(a.date) >= today && a.status === 'pending').length, href: '/admin/appointments' },
+  ];
+  if (on('ordens_servico')) {
+    const wo = db.work_orders ?? [];
+    out.push({ key: 'work_orders_open', value: wo.filter((w) => ['open', 'in_progress', 'waiting_parts', 'waiting_client'].includes(String(w.status))).length, href: '/admin/work-orders' },
+      { key: 'work_orders_ready', value: wo.filter((w) => w.status === 'ready').length, href: '/admin/work-orders' });
+  }
+  if (on('orcamentos')) out.push({ key: 'quotes_waiting', value: (db.quotes ?? []).filter((q) => q.status === 'sent').length, href: '/admin/quotes' });
+  if (on('turmas')) {
+    const s = (db.group_sessions ?? []).filter((g) => g.session_date === today && g.status === 'scheduled');
+    const taken = (id: unknown) => (db.group_enrollments ?? []).filter((e) => e.session_id === id && e.status !== 'cancelled').length;
+    out.push({ key: 'classes_today', value: s.length, href: '/admin/groups' }, { key: 'class_spots', value: s.reduce((t, g) => t + Number(g.capacity) - taken(g.id), 0), href: '/admin/groups' });
+  }
+  if (on('estoque')) seedInventoryDemo(db);
+  if (on('estoque')) out.push({ key: 'stock_low', value: (db.products ?? []).filter((p) => p.salon_id === SALON_ID && Number(p.min_stock ?? 0) > 0 && Number(p.stock ?? 0) <= Number(p.min_stock)).length, href: '/admin/inventory' });
+  return { data: { context: ctx, metrics: out }, error: null };
 }

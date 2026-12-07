@@ -27,6 +27,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { Tables } from "@/integrations/supabase/types";
+import { SegmentDashboard } from "@/features/segments/SegmentDashboard";
 
 type Appointment = Tables<"appointments">;
 
@@ -195,6 +196,8 @@ const AdminDashboard = () => {
 
         {/* Notificações */}
         {hasSalon && <AdminNotificationCenter />}
+
+        {hasSalon && salonId && <SegmentDashboard salonId={salonId} />}
 
         {/* Primeiro acesso: estabelecimento ainda não configurado */}
         {!hasSalon && (
