@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { RotateCcw } from "lucide-react";
 import { DEMO_STORAGE_KEY, DEMO_UNAVAILABLE, PRODUCTION_PRICING_URL, PRODUCTION_URL } from "@/config/demo";
+import { DemoSegmentPicker } from "./DemoSegmentPicker";
 
 /*
  * A faixa fica no fluxo (empurra o layout) e é sticky. Cabeçalhos sticky/fixed "top-0" do app descem a altura da faixa
@@ -66,7 +67,8 @@ export function DemoBanner() {
         <p className="min-w-0">
           <strong className="font-semibold">Ambiente de demonstração</strong> — dados fictícios. Nada é salvo.
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <DemoSegmentPicker />
           <a
             href={PRODUCTION_PRICING_URL}
             target="_blank"
