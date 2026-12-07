@@ -30,11 +30,15 @@ async function setup() {
   await db.migrate('20261202000100_super_admin_by_table.sql');
   await db.migrate('20261202000200_multisegment_core.sql');
   await db.migrate('20261202000300_multisegment_seed.sql');
+  // Regra vigente de módulos (planos e liberação da plataforma): a paridade compara com a função atual, não com a da 0200.
+  await db.migrate('20261202002500_segment_governance.sql');
   // O seed 0300 (já aplicado) fica congelado; módulos liberados depois mudam de status por migration própria.
   // Aplica aqui só os UPDATEs de catálogo dessas migrations, para comparar o banco com o catálogo TS atual.
   for (const f of fs.readdirSync(path.join(root, 'supabase/migrations')).filter((x) => x > '20261202000300' && x.endsWith('.sql')).sort()) {
     const sql = fs.readFileSync(path.join(root, 'supabase/migrations', f), 'utf8');
-    for (const m of sql.matchAll(/^UPDATE public\.business_modules SET[\s\S]*?;$/gm)) await db.exec(m[0]);
+    for (const m of sql.matchAll(/^(?:ALTER TABLE public\.business_modules ADD COLUMN IF NOT EXISTS|UPDATE public\.business_modules SET)[\s\S]*?;$/gm)) await db.exec(m[0]);
+    // Regra opt-in (2900): o patch da função de módulos ativos também precisa valer para a paridade.
+    for (const m of sql.matchAll(/^DO \$p\$[\s\S]*?^END \$p\$;$/gm)) if (m[0].includes('tenant_active_modules')) await db.exec(m[0]);
   }
   return db;
 }

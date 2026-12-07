@@ -8,7 +8,7 @@ export interface TenantProfile {
   primarySegment: string | null;
   secondarySegments: string[];
   /** Linhas de tenant_modules: enabled=false desliga mesmo que o segmento sugira. */
-  moduleOverrides: { key: string; enabled: boolean }[];
+  moduleOverrides: { key: string; enabled: boolean; grantedByPlatform?: boolean }[];
 }
 
 export const LEGACY_PROFILE: TenantProfile = { primarySegment: null, secondarySegments: [], moduleOverrides: [] };
@@ -21,11 +21,14 @@ export function suggestedModules(segmentKeys: string[]): string[] {
 
 /** Módulos efetivamente ativos e utilizáveis. */
 export function activeModules(p: TenantProfile): Set<string> {
+  // Opt-in: só com liberação da plataforma (mesma regra do banco).
+  const granted = new Set(p.moduleOverrides.filter((o) => o.enabled && o.grantedByPlatform).map((o) => o.key));
+  const optInOk = (k: string) => !MODULE_BY_KEY[k]?.optIn || granted.has(k);
   if (!p.primarySegment) {
     // Legado: tudo o que existe hoje, como sempre foi; desligamentos explícitos continuam valendo, e desligar um módulo
     // derruba quem depende dele (ex.: sem orçamentos, sem ordens de serviço) — mesma regra dos salões com segmento.
     const off = new Set(p.moduleOverrides.filter((o) => !o.enabled).map((o) => o.key));
-    const on = new Set(MODULES.filter((m) => isUsable(m.key) && (m.core || !off.has(m.key))).map((m) => m.key));
+    const on = new Set(MODULES.filter((m) => isUsable(m.key) && optInOk(m.key) && (m.core || !off.has(m.key))).map((m) => m.key));
     let changed = true;
     while (changed) {
       changed = false;
@@ -33,10 +36,10 @@ export function activeModules(p: TenantProfile): Set<string> {
     }
     return on;
   }
-  const on = new Set(suggestedModules([p.primarySegment, ...p.secondarySegments]));
+  const on = new Set(suggestedModules([p.primarySegment, ...p.secondarySegments]).filter(optInOk));
   for (const o of p.moduleOverrides) {
     if (!MODULE_BY_KEY[o.key] || MODULE_BY_KEY[o.key].core) continue;
-    if (o.enabled) withDependencies([o.key]).forEach((k) => on.add(k));
+    if (o.enabled && optInOk(o.key)) withDependencies([o.key]).forEach((k) => on.add(k));
     else on.delete(o.key);
   }
   // Dependência desligada derruba quem depende dela.

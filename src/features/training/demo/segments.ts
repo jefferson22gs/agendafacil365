@@ -7,7 +7,9 @@ export function segmentDemoRpc(db: DemoDb, name: string, args: Record<string, un
   if (!['get_tenant_profile', 'save_onboarding_progress', 'provision_tenant'].includes(name)) return null;
   if (args.p_salon !== SALON_ID) return { data: null, error: { code: '42501' } };
   const rows = db.tenant_settings ??= [];
-  const row = rows[0] ?? { primary_segment: null, secondary_segments: [], module_overrides: [], operational_profile: {}, onboarding_step: 0, onboarding_completed: false };
+  // Na demonstração, os módulos opt-in (estoque) aparecem como se a plataforma já tivesse liberado.
+  const DEMO_GRANTS = [{ key: 'estoque', enabled: true, grantedByPlatform: true }];
+  const row = rows[0] ?? { primary_segment: null, secondary_segments: [], module_overrides: DEMO_GRANTS, operational_profile: {}, onboarding_step: 0, onboarding_completed: false };
   if (!rows.length) rows.push(row);
   const view = () => {
     const profile: TenantProfile = { primarySegment: row.primary_segment as string | null, secondarySegments: row.secondary_segments as string[], moduleOverrides: row.module_overrides as TenantProfile['moduleOverrides'] };
@@ -30,6 +32,6 @@ export function segmentDemoRpc(db: DemoDb, name: string, args: Record<string, un
     services.push({ id: crypto.randomUUID(), salon_id: SALON_ID, name: s.name, price: 0, is_active: false, duration_minutes: s.duration, icon: s.icon ?? null });
     created++;
   }
-  Object.assign(row, { primary_segment: segment.key, secondary_segments: args.p_secondary, module_overrides: args.p_overrides, operational_profile: args.p_profile, provision_key: args.p_request_key });
+  Object.assign(row, { primary_segment: segment.key, secondary_segments: args.p_secondary, module_overrides: [...DEMO_GRANTS, ...((args.p_overrides as TenantProfile['moduleOverrides']) ?? []).filter((o) => !DEMO_GRANTS.some((g) => g.key === o.key))], operational_profile: args.p_profile, provision_key: args.p_request_key });
   return { data: { status: 'provisioned', services_created: created }, error: null };
 }
