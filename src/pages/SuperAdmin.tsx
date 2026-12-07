@@ -94,7 +94,8 @@ import { ContractSettingsManagement } from "@/components/admin/ContractSettingsM
 import { PushHealthCard } from "@/components/admin/PushHealthCard";
 import { StatCard } from "@/components/admin/StatCard";
 import { displayPlanName } from "@/config/brand";
-import { Layers } from "lucide-react";
+import { Layers, LifeBuoy } from "lucide-react";
+import { SupportConsole } from "@/features/support/SupportMode";
 import { SegmentGovernance } from "@/features/segments/SegmentGovernance";
 
 // Email do Super Admin (você!)
@@ -815,6 +816,10 @@ const SuperAdmin = () => {
                                 <Layers className="w-4 h-4 shrink-0 hidden sm:block" aria-hidden />
                                 <span className="truncate">Segmentos</span>
                             </TabsTrigger>
+                            <TabsTrigger value="support" className="flex items-center gap-2 min-w-0">
+                                <LifeBuoy className="w-4 h-4 shrink-0 hidden sm:block" aria-hidden />
+                                <span className="truncate">Suporte</span>
+                            </TabsTrigger>
                         </TabsList>
                     </div>
 
@@ -1364,6 +1369,10 @@ const SuperAdmin = () => {
 
                     <TabsContent value="segments">
                         <SegmentGovernance salons={salons.map((s) => ({ id: s.id, name: s.name }))} />
+                    </TabsContent>
+
+                    <TabsContent value="support">
+                        <SupportConsole salons={salons.map((s) => ({ id: s.id, name: s.name }))} />
                     </TabsContent>
 
                 </Tabs>
