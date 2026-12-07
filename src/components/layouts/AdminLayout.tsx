@@ -20,6 +20,8 @@ import { NAV_GROUPS, BOTTOM_NAV, WHATSAPP_PATH, activeNav, filterNav, navForModu
 import { useTenantProfile } from "@/features/segments/useTenantProfile";
 import { pathAllowed } from "@/features/segments/resolve";
 import { ModuleDisabled } from "@/features/segments/ModuleGate";
+import { useQueryClient } from "@tanstack/react-query";
+import { contextModules, contextOptions, loadContext, normalizeContext, saveContext, type SegmentContext } from "@/features/segments/context";
 
 const COLLAPSED_KEY = "agendafacil365.sidebar.collapsed";
 const navClass = "flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-lg px-3 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring hover:bg-sidebar-accent";
@@ -51,7 +53,20 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const tourNeedsMenu = isMenuTarget(tourTarget);
   const mini = desktop && collapsed && !tourNeedsMenu;
   const tenant = useTenantProfile(salonId);
-  const allowed = (path: string) => pathAllowed(path, tenant.modules);
+  const queryClient = useQueryClient();
+  // Empresa com mais de um segmento: escolhe a rotina do momento. Só muda a navegação; o servidor autoriza tudo que a empresa tem.
+  const [ctxRaw, setCtxRaw] = useState<SegmentContext | null>(null);
+  useEffect(() => { setCtxRaw(loadContext(salonId)); }, [salonId]);
+  const ctxOptions = contextOptions(tenant.profile);
+  const ctx = normalizeContext(tenant.profile, ctxRaw);
+  const visibleModules = contextModules(tenant.profile, tenant.modules, ctx);
+  const changeContext = (next: SegmentContext) => {
+    if (!salonId) return;
+    saveContext(salonId, next); setCtxRaw(next);
+    // Nada da rotina anterior fica em tela: listas e seleções são recarregadas no novo contexto.
+    void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "tenant-profile" });
+  };
+  const allowed = (path: string) => pathAllowed(path, visibleModules);
   const groups = filterNav(navWithTerms(navForModules(NAV_GROUPS, allowed), tenant.terms), tourNeedsMenu ? "" : query);
   const bottomNav = BOTTOM_NAV.filter((item) => allowed(item.path));
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Usuário";
@@ -120,6 +135,13 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           <Settings size={20} className="shrink-0" aria-hidden />
           {!mini && <span className="min-w-0 break-words"><span className="block font-semibold">{salonName || "Configurar estabelecimento"}</span><span className="block text-xs text-sidebar-muted">Administrador · {displayName}</span></span>}
         </Link>)}
+        {ctxOptions.length > 0 && !mini && <div className="mb-2 px-1">
+          <label htmlFor="segment-context" className="block px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-sidebar-muted">Atividade</label>
+          <select id="segment-context" value={ctx} onChange={(e) => changeContext(e.target.value)} data-testid="segment-context"
+            className="min-h-[44px] w-full rounded-lg border border-sidebar-border bg-sidebar-accent px-3 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring">
+            {ctxOptions.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+          </select>
+        </div>}
         {!isOnline && <p role="status" className="my-2 flex items-center gap-2 px-3 py-2 text-sm"><WifiOff size={18} className="shrink-0" aria-hidden /><span className={mini ? "sr-only" : ""}>Modo offline</span></p>}
         {!groups.length && <p role="status" className="px-3 py-4 text-sm text-sidebar-muted">Nenhum item encontrado. Tente outro nome.</p>}
         {groups.map((group) => <section key={group.title} aria-label={group.title} className="mt-3">
@@ -181,7 +203,7 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </header>
         <SubscriptionWarningBanner />
-        <main className="min-w-0 flex-1 overflow-x-auto p-4 sm:p-6 lg:p-8" style={!desktop ? { paddingBottom: "calc(var(--admin-bottom-h) + 5rem)" } : undefined}>{allowed(location.pathname) ? children : <ModuleDisabled />}</main>
+        <main className="min-w-0 flex-1 overflow-x-auto p-4 sm:p-6 lg:p-8" style={!desktop ? { paddingBottom: "calc(var(--admin-bottom-h) + 5rem)" } : undefined}>{pathAllowed(location.pathname, tenant.modules) ? children : <ModuleDisabled />}</main>
       </div>
       <nav ref={bottomRef} aria-label="Atalhos do painel" className="bottom-nav safe-left safe-right z-40 lg:hidden" data-tour={LAYOUT_IDS.bottomNav}>
         <div className="grid grid-cols-5 items-stretch gap-0.5 px-1 py-1">
