@@ -29,6 +29,7 @@ import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/page-header";
 import { AppointmentStatusBadge } from "@/components/admin/AppointmentStatusBadge";
+import { RoleShortcuts } from "@/features/support/RoleShortcuts";
 
 interface Appointment {
   id: string;
@@ -227,6 +228,7 @@ const ProfessionalDashboard = () => {
       </header>
 
       <main className="flex-1 overflow-auto pb-safe">
+        {professional?.salon_id && <div className="container-responsive pt-4"><RoleShortcuts salonId={professional.salon_id} /></div>}
         {/* Stats Cards - Horizontal Scroll on Mobile */}
         <div className="py-4">
           <div className="flex gap-3 overflow-x-auto scroll-snap-x px-4 pb-2">

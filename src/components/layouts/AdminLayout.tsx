@@ -20,7 +20,9 @@ import { NAV_GROUPS, BOTTOM_NAV, WHATSAPP_PATH, activeNav, filterNav, navForModu
 import { useTenantProfile } from "@/features/segments/useTenantProfile";
 import { pathAllowed } from "@/features/segments/resolve";
 import { ModuleDisabled } from "@/features/segments/ModuleGate";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { callRpc, isMissingRpc } from "@/lib/rpcFallback";
+import { staffAllowedPaths, staffPathAllowed } from "@/features/support/staffMenu";
 import { contextModules, contextOptions, loadContext, normalizeContext, saveContext, type SegmentContext } from "@/features/segments/context";
 
 const COLLAPSED_KEY = "agendafacil365.sidebar.collapsed";
@@ -38,7 +40,8 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [salonName, setSalonName] = useState("");
   const [salonId, setSalonId] = useState<string | null>(null);
-  const { user, profile, signOut } = useAuth();
+  const [ownerSalon, setOwnerSalon] = useState(false);
+  const { user, profile, signOut, roles } = useAuth();
   const { isOnline } = usePWA();
   const { isConnected } = useRealtimeNotifications(salonId || undefined);
   const navigate = useNavigate();
@@ -66,7 +69,15 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     // Nada da rotina anterior fica em tela: listas e seleções são recarregadas no novo contexto.
     void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "tenant-profile" });
   };
-  const allowed = (path: string) => pathAllowed(path, visibleModules);
+  // Equipe com função: menu só com as telas da função. Dono/administrador: sem restrição. O servidor revalida tudo.
+  // Gestor = dono do salão ou administrador dele. Enquanto o salão carrega, nada é restringido (o servidor já protege).
+  const isManager = !salonId || ownerSalon || roles.some((r) => r.salon_id === salonId && r.role === "admin");
+  const perms = useQuery({ queryKey: ["my-permissions", salonId], enabled: !!salonId && !isManager, queryFn: async () => {
+    const r = await callRpc<string[]>(supabase, "my_permissions", { p_salon: salonId });
+    return isMissingRpc(r.error) || r.error ? [] : (r.data ?? []);
+  } });
+  const staffPaths = staffAllowedPaths(isManager, perms.data ?? []);
+  const allowed = (path: string) => pathAllowed(path, visibleModules) && staffPathAllowed(staffPaths, path);
   const groups = filterNav(navWithTerms(navForModules(NAV_GROUPS, allowed), tenant.terms), tourNeedsMenu ? "" : query);
   const bottomNav = BOTTOM_NAV.filter((item) => allowed(item.path));
   const displayName = profile?.full_name || user?.email?.split("@")[0] || "Usuário";
@@ -80,11 +91,14 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     let alive = true;
-    if (user) void supabase.from("salons").select("id, name").eq("owner_id", user.id).maybeSingle().then(({ data }) => {
-      if (alive && data) { setSalonName(data.name); setSalonId(data.id); }
+    if (user) void supabase.from("salons").select("id, name").eq("owner_id", user.id).maybeSingle().then(async ({ data }) => {
+      // Equipe com função (gestor, financeiro, estoquista...): o salão vem do vínculo de equipe. O servidor decide o que cada tela mostra.
+      const staffSalon = !data ? roles.find((r) => r.salon_id && (r.role === "admin" || r.role === "professional"))?.salon_id : null;
+      const row = data ?? (staffSalon ? (await supabase.from("salons").select("id, name").eq("id", staffSalon).maybeSingle()).data : null);
+      if (alive && row) { setSalonName(row.name); setSalonId(row.id); setOwnerSalon(!!data); }
     });
     return () => { alive = false; };
-  }, [user]);
+  }, [user, roles]);
 
   useEffect(() => { setSidebarOpen(false); setQuery(""); }, [location.pathname, location.search]);
   useEffect(() => { setWhatsappOpen(current.path === WHATSAPP_PATH); }, [current.path]);
@@ -203,7 +217,7 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </header>
         <SubscriptionWarningBanner />
-        <main className="min-w-0 flex-1 overflow-x-auto p-4 sm:p-6 lg:p-8" style={!desktop ? { paddingBottom: "calc(var(--admin-bottom-h) + 5rem)" } : undefined}>{pathAllowed(location.pathname, tenant.modules) ? children : <ModuleDisabled />}</main>
+        <main className="min-w-0 flex-1 overflow-x-auto p-4 sm:p-6 lg:p-8" style={!desktop ? { paddingBottom: "calc(var(--admin-bottom-h) + 5rem)" } : undefined}>{pathAllowed(location.pathname, tenant.modules) && staffPathAllowed(staffPaths, location.pathname) ? children : <ModuleDisabled />}</main>
       </div>
       <nav ref={bottomRef} aria-label="Atalhos do painel" className="bottom-nav safe-left safe-right z-40 lg:hidden" data-tour={LAYOUT_IDS.bottomNav}>
         <div className="grid grid-cols-5 items-stretch gap-0.5 px-1 py-1">

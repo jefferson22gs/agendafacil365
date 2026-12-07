@@ -28,7 +28,6 @@
 2. Matriz dos 25 segmentos com evidência (`scripts/gen-segment-matrix.cjs`).
 
 ## Pendências conhecidas
-- Menu do profissional com função ainda não mostra as telas liberadas (servidor já autoriza; front usa só `tenant.modules`).
 - Estoque: venda no balcão baixando estoque; consumo a partir da agenda (hoje via OS).
 - OS/orçamento: ver fotos com URL assinada (vínculo de animal/veículo feito).
 - Matrículas: check-in pelo aluno; limite de aulas por semana na inscrição.
