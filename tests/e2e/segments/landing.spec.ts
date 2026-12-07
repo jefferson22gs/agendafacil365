@@ -163,6 +163,7 @@ test("página de segmento: SEO próprio, estado honesto dos recursos e FAQ", asy
 test("página de segmento: título e canonical voltam ao sair; slug inexistente cai no 404", async ({ page }) => {
   await page.goto("/petshop");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sistema para pet shop e banho e tosa");
+  await expect(page.getByRole("main").getByRole("link", { name: "Ver demonstração" })).toHaveAttribute("href", "https://demo.agendafacil365.com.br/admin?segmento=pet_shop");
   await page.getByRole("link", { name: "Início" }).first().click();
   await expect(page.locator('script[data-page="segment"]')).toHaveCount(0);
   await page.goto("/segmento-que-nao-existe");

@@ -59,7 +59,7 @@ export default function SegmentLanding({ slug: fixed }: { slug?: string }) {
               <Button asChild variant="brand" size="xl" className="group">
                 <Link to={`/register?segmento=${segment.key}`}>Começar grátis por 30 dias<ArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden /></Link>
               </Button>
-              <Button asChild variant="outline" size="xl"><a href={DEMO_URL}>Ver demonstração</a></Button>
+              <Button asChild variant="outline" size="xl"><a href={`${DEMO_URL}?segmento=${encodeURIComponent(segment.key)}`}>Ver demonstração</a></Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">Sem cartão de crédito · Cancele quando quiser</p>
             <div className="mt-10 aspect-[16/10] overflow-hidden rounded-3xl bg-brand-navy shadow-xl ring-1 ring-border">
