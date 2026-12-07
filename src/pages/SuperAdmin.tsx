@@ -96,6 +96,7 @@ import { StatCard } from "@/components/admin/StatCard";
 import { displayPlanName } from "@/config/brand";
 import { Layers, LifeBuoy } from "lucide-react";
 import { SupportConsole } from "@/features/support/SupportMode";
+import { PlatformMetrics } from "@/features/support/PlatformMetrics";
 import { SegmentGovernance } from "@/features/segments/SegmentGovernance";
 
 // Email do Super Admin (você!)
@@ -795,7 +796,7 @@ const SuperAdmin = () => {
                 <Tabs defaultValue="salons" className="w-full">
                     {/* Broadcast/atualizar/sair ficam só no cabeçalho (antes estavam duplicados aqui) */}
                     <div className="mb-6">
-                        <TabsList className="grid w-full max-w-3xl grid-cols-5">
+                        <TabsList className="flex w-full max-w-4xl flex-wrap justify-start gap-1 h-auto">
                             <TabsTrigger value="salons" className="flex items-center gap-2 min-w-0">
                                 <Building2 className="w-4 h-4 shrink-0 hidden sm:block" aria-hidden />
                                 <span className="truncate">Estabelecimentos</span>
@@ -819,6 +820,10 @@ const SuperAdmin = () => {
                             <TabsTrigger value="support" className="flex items-center gap-2 min-w-0">
                                 <LifeBuoy className="w-4 h-4 shrink-0 hidden sm:block" aria-hidden />
                                 <span className="truncate">Suporte</span>
+                            </TabsTrigger>
+                            <TabsTrigger value="metrics" className="flex items-center gap-2 min-w-0">
+                                <BarChart3 className="w-4 h-4 shrink-0 hidden sm:block" aria-hidden />
+                                <span className="truncate">Métricas</span>
                             </TabsTrigger>
                         </TabsList>
                     </div>
@@ -1373,6 +1378,10 @@ const SuperAdmin = () => {
 
                     <TabsContent value="support">
                         <SupportConsole salons={salons.map((s) => ({ id: s.id, name: s.name }))} />
+                    </TabsContent>
+
+                    <TabsContent value="metrics">
+                        <PlatformMetrics salons={salons.map((s) => ({ id: s.id, name: s.name }))} />
                     </TabsContent>
 
                 </Tabs>
