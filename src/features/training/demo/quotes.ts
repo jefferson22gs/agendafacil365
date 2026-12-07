@@ -14,6 +14,8 @@ function seed(db: DemoDb) {
   db.quotes = []; db.work_orders = [];
 }
 
+// Ativo (animal/veículo) só do mesmo cliente, como qo_check_links no banco.
+const assetOk = (db: DemoDb, asset: unknown, client: unknown) => !asset || (db.crm_assets ?? []).some((a) => a.id === asset && a.client_id === client);
 const clientName = (db: DemoDb, id: unknown) => String((db.clients ?? []).find((c) => c.id === id)?.name ?? "");
 const log = (r: DemoRow, action: string, detail: string | null = null) => (r.events as DemoRow[]).push({ action, at: now(), detail });
 
@@ -59,11 +61,12 @@ export function quotesDemoRpc(db: DemoDb, name: string, args: Record<string, unk
     if (!(db.clients ?? []).some((c) => c.id === args.p_client)) return err("client_not_found");
     const title = String(args.p_title ?? "").trim(); const disc = Number(args.p_discount_cents ?? 0);
     if (title.length < 2 || title.length > 160 || disc < 0) return err("invalid_quote");
+    if (!assetOk(db, args.p_asset, args.p_client)) return err("cross_tenant_crm");
     const items = validItems(args.p_items); if (!items) return err("invalid_items");
     const rows: (DemoRow & { total_cents: number })[] = items.map((i) => ({ ...i, id: crypto.randomUUID(), total_cents: itemTotal(Number(i.quantity), Number(i.unit_cents), Number(i.discount_cents ?? 0)) }));
     const draft_total = Math.max(rows.filter((i) => !i.optional).reduce((s, i) => s + i.total_cents, 0) - disc, 0);
     const q: DemoRow = { id: crypto.randomUUID(), number: quotes.length + 1, client_id: args.p_client, title, notes: args.p_notes ?? null, valid_until: args.p_valid_until ?? null,
-      discount_cents: disc, items: rows, draft_total, status: "draft", version: null, created_at: now(), decided_at: null, decided_name: null, decision_note: null, token_expires_at: null, events: [] };
+      asset_id: args.p_asset ?? null, discount_cents: disc, items: rows, draft_total, status: "draft", version: null, created_at: now(), decided_at: null, decided_name: null, decision_note: null, token_expires_at: null, events: [] };
     log(q, "created"); quotes.push(q);
     return ok(q.id);
   }
@@ -109,7 +112,7 @@ export function quotesDemoRpc(db: DemoDb, name: string, args: Record<string, unk
     if (!["approved", "partially_approved"].includes(String(q.status))) return err("quote_not_approved");
     if (orders.some((w) => w.quote_id === q.id && w.status !== "cancelled")) return err("already_converted");
     const v = q.version as DemoRow, ids = v.approved_item_ids as string[];
-    const w: DemoRow = { id: crypto.randomUUID(), number: orders.length + 1, client_id: q.client_id, quote_id: q.id, title: q.title, status: "open",
+    const w: DemoRow = { id: crypto.randomUUID(), number: orders.length + 1, client_id: q.client_id, asset_id: q.asset_id ?? null, quote_id: q.id, title: q.title, status: "open",
       total_cents: v.approved_total_cents, items: (v.items as DemoRow[]).filter((i) => ids.includes(String(i.id))), steps: mkSteps(args.p_steps),
       created_at: now(), delivered_to: null, delivered_at: null, events: [] };
     log(w, "created", `A partir do orçamento nº ${q.number}`); log(q, "converted"); orders.push(w);
@@ -121,7 +124,8 @@ export function quotesDemoRpc(db: DemoDb, name: string, args: Record<string, unk
     const raw = (args.p_items as DemoRow[] | null) ?? []; const items = raw.length ? validItems(raw) : [];
     if (!items) return err("invalid_items");
     const rows: (DemoRow & { total_cents: number })[] = items.map((i) => ({ ...i, id: crypto.randomUUID(), total_cents: itemTotal(Number(i.quantity), Number(i.unit_cents), Number(i.discount_cents ?? 0)) }));
-    const w: DemoRow = { id: crypto.randomUUID(), number: orders.length + 1, client_id: args.p_client, quote_id: null, title, status: "open",
+    if (!assetOk(db, args.p_asset, args.p_client)) return err("cross_tenant_crm");
+    const w: DemoRow = { id: crypto.randomUUID(), number: orders.length + 1, client_id: args.p_client, asset_id: args.p_asset ?? null, quote_id: null, title, status: "open",
       total_cents: rows.reduce((s, i) => s + i.total_cents, 0), items: rows, steps: mkSteps(args.p_steps), created_at: now(), delivered_to: null, delivered_at: null, events: [] };
     log(w, "created"); orders.push(w);
     return ok(w.id);

@@ -18,12 +18,13 @@ import { brl } from "@/features/quotes/money";
 import { useSalonContext } from "@/features/quotes/useSalonContext";
 import { useTenantProfile } from "@/features/segments/useTenantProfile";
 import { WorkOrderIntake } from "@/features/quotes/WorkOrderIntake";
+import { AssetLabel, AssetPicker } from "@/features/quotes/AssetPicker";
 
 /** Ordens de serviço (RPCs wo_* da migration 20261202002700): etapas, status e entrega registrada. */
 type Status = "open" | "in_progress" | "waiting_parts" | "waiting_client" | "ready" | "delivered" | "cancelled";
 interface Row { id: string; number: number; title: string; client_name: string; status: Status; total_cents: number; created_at: string; steps_total: number; steps_done: number }
 interface Detail {
-  id: string; number: number; title: string; status: Status; client_name: string; total_cents: number; delivered_to: string | null; delivered_at: string | null;
+  id: string; number: number; title: string; status: Status; client_id: string; asset_id: string | null; client_name: string; total_cents: number; delivered_to: string | null; delivered_at: string | null;
   items: { id: string; description: string; quantity: number; total_cents: number }[];
   steps: { id: string; label: string; done_at: string | null }[];
   events: { action: string; at: string; detail: string | null }[];
@@ -54,10 +55,10 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 
 function NewOrder({ salonId, clients, onDone }: { salonId: string; clients: { id: string; name: string }[]; onDone: () => void }) {
   const qc = useQueryClient();
-  const [f, setF] = useState({ client: "", title: "", steps: "Recepção\nExecução\nConferência" });
+  const [f, setF] = useState({ client: "", asset: "", title: "", steps: "Recepção\nExecução\nConferência" });
   const save = useMutation({
     mutationFn: () => rpc<string>("wo_create", { p_salon: salonId, p_client: f.client, p_title: f.title, p_items: [],
-      p_steps: f.steps.split("\n").map((s) => s.trim()).filter(Boolean), p_asset: null, p_appointment: null, p_assigned: null, p_due: null, p_description: null }),
+      p_steps: f.steps.split("\n").map((s) => s.trim()).filter(Boolean), p_asset: f.asset || null, p_appointment: null, p_assigned: null, p_due: null, p_description: null }),
     onSuccess: () => { toast.success("Ordem de serviço aberta."); void qc.invalidateQueries({ queryKey: ["work-orders", salonId] }); onDone(); },
     onError: (e: Error) => toast.error(errorText(e.message)),
   });
@@ -65,8 +66,9 @@ function NewOrder({ salonId, clients, onDone }: { salonId: string; clients: { id
     <form className="space-y-3" aria-label="Nova ordem de serviço" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1"><Label htmlFor="wo-client">Cliente</Label>
-          <select id="wo-client" className={select} value={f.client} onChange={(e) => setF({ ...f, client: e.target.value })}>
+          <select id="wo-client" className={select} value={f.client} onChange={(e) => setF({ ...f, client: e.target.value, asset: "" })}>
             <option value="">Escolha o cliente</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+        <AssetPicker id="wo-asset" salonId={salonId} clientId={f.client} value={f.asset} onChange={(v) => setF({ ...f, asset: v })} />
         <div className="space-y-1"><Label htmlFor="wo-title">Título</Label><Input id="wo-title" maxLength={160} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Ex.: Banho e tosa do Thor" /></div>
       </div>
       <div className="space-y-1"><Label htmlFor="wo-steps">Etapas (uma por linha)</Label>
@@ -99,6 +101,7 @@ function OrderDetail({ salonId, id, onClose }: { salonId: string; id: string; on
           <DialogDescription>{d ? `${d.client_name} · ${WO_STATUS[d.status]}` : "Carregando…"}</DialogDescription></DialogHeader>
         {!d ? <Skeleton className="h-40" /> : (
           <div className="space-y-4">
+            <AssetLabel salonId={salonId} clientId={d.client_id} assetId={d.asset_id} />
             {d.items.length > 0 && <ul className="space-y-1 text-sm">{d.items.map((i) => <li key={i.id} className="flex justify-between"><span>{i.description} × {i.quantity}</span><span>{brl(i.total_cents)}</span></li>)}
               <li className="flex justify-between border-t pt-1 font-semibold"><span>Total</span><span>{brl(d.total_cents)}</span></li></ul>}
             <fieldset><legend className="mb-2 text-sm font-medium">Etapas</legend>

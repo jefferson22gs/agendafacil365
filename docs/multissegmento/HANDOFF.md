@@ -1,12 +1,35 @@
 # HANDOFF — como continuar
 
-**Atualizado:** 06/12/2026, após documentos (2600) e orçamentos/OS (2700), locais e não publicados. Controles: `docs/EXECUCAO_INTEGRAL.md` e `docs/PLANO_MULTISSEGMENTOS.md`.
+**Atualizado:** 06/12/2026, 23h. Controles: `docs/EXECUCAO_INTEGRAL.md` e `docs/PLANO_MULTISSEGMENTOS.md`.
 
-## Retomada de 06/12, 20h — estado atual
-Financeiro 2.0 validado localmente após `d5db2b5`: 510/510 Node + PGlite; 140/140 Playwright; TypeScript, treinamento, build e build de demonstração aprovados. A palavra-chave duplicada `comissao` foi removida apenas do item novo do menu; o teste original passou sem alteração. A migration 2800 não foi aplicada em produção. Próxima tarefa: migration 2900 de estoque, fornecedores e compras, começando pelo recebimento idempotente por estabelecimento. Registros de pausa abaixo são históricos.
+## Estado atual (leia primeiro)
+- Branch `feat/multissegmento`, último commit `816889c`. Tudo local: **sem push, sem deploy, nenhuma migration de 2200 em diante aplicada em produção**.
+- Validação no último commit: `npm test` 544/544 (Node + PGlite); Playwright 172/172; TypeScript, treinamento, `build` e `build:demo` ok. Lint: 3 avisos preexistentes (AdminDashboard.tsx, guided.ts), nenhum novo.
+- Migrations locais, na ordem: 2200 fusão · 2300 empresas · 2400 preferências · 2500 governança · 2600 documentos · 2700 orçamentos/OS · 2800 financeiro · 2900/2910 estoque · 3000 entrada da OS · 3100 matrículas · 3200 painel por segmento · 3300 modo suporte · 3400 funções da equipe · 3500 serviço por atividade (WhatsApp).
+- Publicar exige, junto com as migrations: deploy do front e das Edge Functions do bot (3500 muda o atendente).
 
-### Estoque profissional — validado localmente (06/12)
-`46faf31` (2900: motor, compras, lotes, FEFO, ajustes, inventário, opt-in) + commit seguinte (2910: ficha técnica, consumo por atendimento/OS, compra → contas a pagar, tela `/admin/inventory`, demo, tour/artigos, E2E). 520/520 Node + PGlite; 148/148 Playwright; tsc, treinamento e builds ok. **Opt-in**: `business_modules.opt_in`; `tenant_active_modules` só inclui com `tenant_modules.enabled AND granted_by_platform`; `set_tenant_module`/`provision_tenant` recusam ligar (`module_requires_platform`). Para usar: Super Admin → aba Segmentos → liberar módulo Estoque com motivo. Pendências do estoque: venda no balcão baixando estoque; consumo a partir da agenda (hoje via OS ou RPC). Entrada da OS (3000) feita localmente: checklist congelado, fotos privadas, retirada autorizada (523/523; 150/150). Próxima tarefa: vínculo de animal/veículo na OS/orçamento e URL assinada das fotos; matrículas (3100) feitas localmente: planos, pacotes, chamada, reposição, mensalidades (527/527; 154/154). Seletor de atividade feito localmente (`src/features/segments/context.ts`, AdminLayout; 531/531; 158/158). Rotina de hoje por segmento feita (3200; 534/534; 162/162). Próxima tarefa: modo suporte feito (3300; 537/537; 166/166). Funções da equipe feitas (3400; 540/540; 168/168). WhatsApp por atividade feito (3500; 544/544; 172/172; Edge Functions do bot precisam de novo deploy junto com a migration). Próxima tarefa: rotinas administrativas clínicas (recursos profissionais seguem bloqueados) e matriz dos 25 segmentos com evidência. Pendência: menu do profissional com função ainda não mostra as telas liberadas (servidor já autoriza; front usa só tenant.modules).
+## Entregue nesta rodada (06/12, locais)
+| Módulo | Commit | Onde | Observação |
+|---|---|---|---|
+| Financeiro 2.0 | `56c47f4` | `/admin/finance` | contas, parcelas, caixa, estorno, comissões |
+| Estoque | `46faf31`, `1fe2a3f` | `/admin/inventory` | **opt-in**: só com liberação do Super Admin (aba Segmentos) |
+| Entrada da OS | `3075d88` | detalhe da OS | checklist congelado, fotos privadas, retirada autorizada |
+| Matrículas | `7927eb1` | `/admin/memberships` | planos, pacotes, chamada, reposição, mensalidades |
+| Seletor de atividade | `1f80165` | menu | empresa com 2+ segmentos |
+| Rotina de hoje | `f147765` | painel inicial | indicadores reais por módulo ativo |
+| Modo suporte | `e5d7539` | Super Admin → Suporte; Configurações → Notificações | consentimento, prazo, mascarado, auditoria |
+| Funções da equipe | `ef10ab9` | Configurações → Notificações | gestor, recepção, financeiro, estoquista, atendente |
+| WhatsApp por atividade | `816889c` | Serviços; robô | pergunta a atividade quando há 2+ |
+
+## Próxima tarefa exata
+1. Rotinas administrativas dos segmentos clínicos sem liberar `prontuario`/`odontograma`/`convenios` (seguem `restricted`): termos de consentimento por modelo (já em Documentos), retorno, consultórios como recurso, orçamento odontológico comercial (Orçamentos já serve). Antes, conferir o que falta de fato por segmento em `docs/PLANO_MULTISSEGMENTOS.md`.
+2. Matriz dos 25 segmentos com evidência (`scripts/gen-segment-matrix.cjs`).
+
+## Pendências conhecidas
+- Menu do profissional com função ainda não mostra as telas liberadas (servidor já autoriza; front usa só `tenant.modules`).
+- Estoque: venda no balcão baixando estoque; consumo a partir da agenda (hoje via OS).
+- OS/orçamento: ver fotos com URL assinada (vínculo de animal/veículo feito).
+- Matrículas: check-in pelo aluno; limite de aulas por semana na inscrição.
 
 ## Estado anterior (2700)
 - Branch `feat/multissegmento`. Entrega local: tela CRM (ver `git log -1`).

@@ -121,3 +121,31 @@ test("entrada da OS: checklist congelado e retirada só por autorizado", async (
   await dialog.getByRole("button", { name: "Registrar entrega" }).click();
   await expect(dialog.getByText(/Entregue a/)).toBeVisible();
 });
+
+test("OS com veículo: cadastrado no CRM, escolhido na abertura e mostrado no detalhe", async ({ page }) => {
+  await offline(page);
+  await page.goto("/admin/crm");
+  await page.getByRole("tab", { name: "Importar" }).click();
+  await page.locator('[data-tour="crm-asset-settings"]').getByRole("switch", { name: "Veículos dos proprietários" }).click();
+  await page.getByRole("tab", { name: "Histórico" }).click();
+  const box = page.getByRole("tabpanel").getByRole("combobox", { name: "Cliente" }).first();
+  await box.click();
+  const opt = page.getByRole("listbox").getByRole("option", { name: "Mariana Alves", exact: true });
+  await opt.scrollIntoViewIfNeeded();
+  await opt.click();
+  const assets = page.locator('[data-tour="crm-assets"]');
+  await assets.getByLabel("Modelo").fill("Onix");
+  await assets.getByLabel("Placa").fill("abc1d23");
+  await assets.getByRole("button", { name: "Adicionar" }).last().click();
+  await expect(assets.getByText("ABC1D23")).toBeVisible();
+
+  await page.goto("/admin/work-orders");
+  await page.getByRole("button", { name: "Nova ordem" }).click();
+  const form = page.getByRole("form", { name: "Nova ordem de serviço" });
+  await form.getByLabel("Cliente", { exact: true }).selectOption({ label: "Mariana Alves" });
+  await form.getByLabel("Veículo").selectOption({ label: "Onix · ABC1D23" });
+  await form.getByLabel("Título").fill("Revisão do Onix");
+  await form.getByRole("button", { name: "Abrir ordem" }).click();
+  await page.getByRole("list", { name: "Ordens de serviço" }).getByRole("button", { name: /Revisão do Onix/ }).click();
+  await expect(page.getByRole("dialog").getByTestId("asset-label")).toHaveText("Veículo: Onix · ABC1D23");
+});

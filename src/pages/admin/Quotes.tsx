@@ -17,13 +17,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { callRpc } from "@/lib/rpcFallback";
 import { brl, lineTotal, parseBRL } from "@/features/quotes/money";
 import { useSalonContext } from "@/features/quotes/useSalonContext";
+import { AssetLabel, AssetPicker } from "@/features/quotes/AssetPicker";
 
 /** Orçamentos (RPCs quote_* da migration 20261202002700). Valores em centavos; o banco calcula e congela os totais. */
 type Status = "draft" | "sent" | "approved" | "partially_approved" | "rejected" | "expired" | "cancelled";
 interface Row { id: string; number: number; title: string; client_name: string; status: Status; total_cents: number; valid_until: string | null; created_at: string; work_order_id: string | null }
 interface Item { key: string; kind: "service" | "product" | "custom"; ref: string; description: string; quantity: string; unit: string; optional: boolean }
 interface Detail {
-  id: string; number: number; title: string; status: Status; client_id: string;
+  id: string; number: number; title: string; status: Status; client_id: string; asset_id: string | null;
   version: { items: { id: string; description: string; quantity: number; unit_cents: number; total_cents: number; optional: boolean }[]; total_cents: number; approved_item_ids: string[] | null; approved_total_cents: number | null } | null;
   decided_name: string | null; decided_at: string | null; decision_note: string | null; events: { action: string; at: string; detail: string | null }[];
 }
@@ -53,6 +54,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 function QuoteEditor({ salonId, catalog, onDone }: { salonId: string; catalog: ReturnType<typeof useSalonContext>["catalog"]; onDone: () => void }) {
   const qc = useQueryClient();
   const [client, setClient] = useState("");
+  const [asset, setAsset] = useState("");
   const [title, setTitle] = useState("");
   const [validUntil, setValidUntil] = useState("");
   const [discount, setDiscount] = useState("");
@@ -70,7 +72,7 @@ function QuoteEditor({ salonId, catalog, onDone }: { salonId: string; catalog: R
   const subtotal = parsed.filter((i) => !i.optional).reduce((s, i) => s + lineTotal(i.q || 0, i.u ?? 0), 0);
   const save = useMutation({
     mutationFn: () => rpc<string>("quote_save", {
-      p_salon: salonId, p_quote: null, p_client: client, p_title: title, p_discount_cents: disc ?? 0, p_valid_until: validUntil || null, p_notes: notes || null, p_asset: null,
+      p_salon: salonId, p_quote: null, p_client: client, p_title: title, p_discount_cents: disc ?? 0, p_valid_until: validUntil || null, p_notes: notes || null, p_asset: asset || null,
       p_items: parsed.map((i) => ({ kind: i.kind, service_id: i.kind === "service" ? i.ref : null, product_id: i.kind === "product" ? i.ref : null,
         description: i.description.trim(), quantity: i.q, unit_cents: i.u, discount_cents: 0, optional: i.optional })),
     }),
@@ -81,9 +83,10 @@ function QuoteEditor({ salonId, catalog, onDone }: { salonId: string; catalog: R
     <form className="space-y-4" aria-label="Novo orçamento" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1"><Label htmlFor="q-client">Cliente</Label>
-          <select id="q-client" className={select} value={client} onChange={(e) => setClient(e.target.value)}>
+          <select id="q-client" className={select} value={client} onChange={(e) => { setClient(e.target.value); setAsset(""); }}>
             <option value="">Escolha o cliente</option>{catalog.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select></div>
+        <AssetPicker id="q-asset" salonId={salonId} clientId={client} value={asset} onChange={setAsset} />
         <div className="space-y-1"><Label htmlFor="q-title">Título</Label><Input id="q-title" maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Polimento e vitrificação" /></div>
       </div>
       <fieldset className="space-y-3"><legend className="text-sm font-medium">Itens</legend>
@@ -144,6 +147,7 @@ function QuoteDetail({ salonId, id, onClose }: { salonId: string; id: string; on
           <DialogDescription>{d ? STATUS[d.status].label : "Carregando…"}</DialogDescription></DialogHeader>
         {!d ? <Skeleton className="h-40" /> : (
           <div className="space-y-4">
+            <AssetLabel salonId={salonId} clientId={d.client_id} assetId={d.asset_id} />
             {d.version ? (
               <table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-1">Item</th><th>Qtd.</th><th className="text-right">Total</th></tr></thead>
                 <tbody>{d.version.items.map((i) => {
