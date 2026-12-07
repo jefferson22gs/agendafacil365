@@ -14,6 +14,8 @@ const RELEASED_LATER = {
   ordens_servico: { status: 'planned', paths: [], description: 'Execução, checklist e entrega.' },
   // 20261202002800_finance_v2.sql
   financeiro_completo: { status: 'planned', paths: [], description: 'Contas a pagar/receber, caixa e razão.' },
+  // 20261202003100_memberships.sql
+  matriculas: { status: 'planned', paths: [], description: 'Planos recorrentes, frequência e acesso.' },
   // 20261202002900_inventory.sql
   estoque: { status: 'planned', paths: [], description: 'Insumos, lotes, validade e fichas técnicas.' },
 };

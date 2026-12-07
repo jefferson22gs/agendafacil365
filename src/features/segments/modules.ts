@@ -57,7 +57,7 @@ export const MODULES: ModuleDef[] = [
   { key: "automacoes", label: "Automações", description: "Construtor de fluxos com gatilhos e ações.", status: "planned", requires: [], paths: [] },
   { key: "pets", label: "Pets", description: "Tutor e animais com histórico individual.", status: "planned", requires: ["clientes"], paths: [] },
   { key: "veiculos", label: "Veículos", description: "Proprietário e veículos com histórico.", status: "planned", requires: ["clientes"], paths: [] },
-  { key: "matriculas", label: "Matrículas e mensalidades", description: "Planos recorrentes, frequência e acesso.", status: "planned", requires: ["clientes"], paths: [] },
+  { key: "matriculas", label: "Matrículas e mensalidades", description: "Planos, matrículas, créditos, presença, reposições e mensalidades.", status: "available", requires: ["clientes"], paths: ["/admin/memberships"] },
   { key: "projetos", label: "Projetos e tarefas", description: "Entregáveis, prazos e horas.", status: "planned", requires: ["clientes"], paths: [] },
   // Clínicos: dependem de validação regulatória (prontuário, conselhos, LGPD de saúde).
   { key: "prontuario", label: "Prontuário profissional", description: "Registros por atendimento com autoria, versões e auditoria.", status: "restricted", requires: ["clientes", "agenda"], paths: [], sensitive: true },

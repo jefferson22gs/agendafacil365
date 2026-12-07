@@ -16,6 +16,7 @@ import { documentsDemoRpc } from "./documents";
 import { quotesDemoRpc } from "./quotes";
 import { financeDemoRpc } from "./finance";
 import { inventoryDemoRpc } from "./inventory";
+import { membershipsDemoRpc } from "./memberships";
 import { cnpjIsValid, cnpjNormalize } from "@/features/crm/cnpj";
 import { crmImportDemoRpc } from "@/features/crm/import/demo";
 
@@ -251,7 +252,7 @@ function pushDemoRpc(name: string, args: Record<string, unknown>): unknown {
   return null;
 }
 async function rpc(name: string, args: Record<string, unknown> = {}) {
-  const extra = documentsDemoRpc(db, name, args) ?? quotesDemoRpc(db, name, args) ?? financeDemoRpc(db, name, args) ?? inventoryDemoRpc(db, name, args) ?? contactPreferencesDemoRpc(db, name, args) ?? crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args) ?? mergeDemoRpc(db, name, args);
+  const extra = documentsDemoRpc(db, name, args) ?? quotesDemoRpc(db, name, args) ?? financeDemoRpc(db, name, args) ?? inventoryDemoRpc(db, name, args) ?? membershipsDemoRpc(db, name, args) ?? contactPreferencesDemoRpc(db, name, args) ?? crmExtraDemoRpc(db, name, args) ?? crmImportDemoRpc(db, name, args) ?? delegationsDemoRpc(db, name, args) ?? mergeDemoRpc(db, name, args);
   if (extra) {
     if (!extra.error && !["crm_get_custom_fields", "crm_client_assets", "crm_import_preview", "crm_delegations_for_client", "my_delegations",
       "delegated_services", "delegated_slots", "delegated_upcoming", "delegated_notices", "crm_merge_candidates", "crm_merge_preview",

@@ -7,8 +7,9 @@ type R = { data: unknown; error: { message: string } | null };
 const err = (message: string): R => ({ data: null, error: { message } });
 const ok = (data: unknown): R => ({ data, error: null });
 const now = () => new Date().toISOString();
-const today = () => now().slice(0, 10);
-const plusDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const localYmd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = () => localYmd(new Date());
+const plusDays = (n: number) => localYmd(new Date(Date.now() + n * 86400000));
 
 type Inv = { suppliers: DemoRow[]; orders: DemoRow[]; lots: DemoRow[]; moves: DemoRow[]; requests: Map<string, { action: string; target: unknown; result: unknown }>; recipes: DemoRow[]; consumed: Map<string, unknown> };
 const STATE = new WeakMap<DemoDb, Inv>();

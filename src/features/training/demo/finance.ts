@@ -179,3 +179,9 @@ export function financeDemoRpc(db: DemoDb, name: string, args: Record<string, un
 export function demoBillPurchase(db: DemoDb, a: { description: string; total: number; n: number; supplier: string; poId: unknown }) {
   return insert(db, state(db), { kind: "payable", description: a.description, total: a.total, n: a.n, due: today(), counterparty: a.supplier, category: "Compras", source: "purchase", source_id: a.poId });
 }
+
+/** Conta a receber de uma mensalidade (usado pela demo de matrículas). */
+export function demoBillMembership(db: DemoDb, a: { description: string; total: number; client: unknown; due: string }) {
+  if (!(a.total > 0)) return null;
+  return insert(db, state(db), { kind: "receivable", description: a.description, total: a.total, n: 1, due: a.due, client: a.client, category: "Mensalidades", source: "membership", source_id: crypto.randomUUID() });
+}

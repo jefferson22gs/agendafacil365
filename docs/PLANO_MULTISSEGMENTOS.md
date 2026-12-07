@@ -54,7 +54,7 @@ Legenda: ✅ feito · 🟡 parcial · ⬜ pendente · ⛔ bloqueado externamente
 3. Financeiro 2.0 ✅ local (2800): contas a pagar/receber, parcelas, baixas parciais, estornos, caixa, comissões e lançamento a partir de OS. Evidência: `tests/db/finance-v2.test.cjs` e `tests/e2e/segments/finance.spec.ts`. Sem cobrança automática nem homologação externa. Próximo lote: estoque, fornecedores e compras.
 3b. Estoque, fornecedores e compras ✅ local (2900/2910): motor único com tipo de item e unidade; compras parciais com lote/validade; FEFO; ajustes/devoluções/inventário; ficha técnica e consumo por atendimento/OS; compra → contas a pagar. Opt-in pela plataforma. Evidência: `tests/db/inventory.test.cjs`, `tests/e2e/segments/inventory.spec.ts`. Falta: venda de produto no balcão baixando estoque (hoje a loja usa `products.stock` direto), botão de consumo na agenda.
 4. Checklist/etapas por animal e por veículo (pet shop, automotivo) — 🟡 local (3000): checklist de entrada congelado, fotos privadas, etapas (2700) e retirada autorizada na OS. Falta: vínculo visível de animal/veículo na OS e nos orçamentos (banco já aceita `p_asset`), checklist de saída, visualização das fotos com URL assinada.
-5. Matrícula/créditos/presença (fitness).
+5. Matrícula/créditos/presença (fitness) — ✅ local (3100): planos, pacotes, chamada, reposição, mensalidades → contas a receber. Evidência: `tests/db/memberships.test.cjs`, `tests/e2e/segments/memberships.spec.ts`. Falta: check-in pelo próprio aluno (portal/QR), limite de aulas por semana aplicado na inscrição, avaliação física (personal).
 6. Base clínica (técnica) + odontograma — liberação depende de revisão externa.
 
 ## Regra de encerramento
