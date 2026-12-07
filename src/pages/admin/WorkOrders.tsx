@@ -17,6 +17,7 @@ import { callRpc } from "@/lib/rpcFallback";
 import { brl } from "@/features/quotes/money";
 import { useSalonContext } from "@/features/quotes/useSalonContext";
 import { useTenantProfile } from "@/features/segments/useTenantProfile";
+import { WorkOrderIntake } from "@/features/quotes/WorkOrderIntake";
 
 /** Ordens de serviço (RPCs wo_* da migration 20261202002700): etapas, status e entrega registrada. */
 type Status = "open" | "in_progress" | "waiting_parts" | "waiting_client" | "ready" | "delivered" | "cancelled";
@@ -38,7 +39,8 @@ const NEXT: Partial<Record<Status, Status[]>> = {
 };
 const ERRORS: Record<string, string> = {
   forbidden: "Sem permissão para esta ação.", module_disabled: "O módulo Ordens de serviço não está ativo no seu estabelecimento.",
-  work_order_locked: "Esta ordem já foi encerrada.", delivery_requires_ready_and_name: "Para entregar, a ordem precisa estar pronta e você deve informar quem retirou.",
+  work_order_locked: "Esta ordem já foi encerrada.",
+  pickup_not_authorized: "Essa pessoa não está autorizada a retirar. Confira a lista de autorizados.", delivery_requires_ready_and_name: "Para entregar, a ordem precisa estar pronta e você deve informar quem retirou.",
   reason_required: "Informe o motivo.", invalid_work_order: "Informe um título com pelo menos 2 caracteres.", client_not_found: "Cliente não encontrado.",
 };
 const errorText = (m = "") => ERRORS[Object.keys(ERRORS).find((k) => m.includes(k)) ?? ""] ?? "Não foi possível concluir. Tente de novo.";
@@ -114,6 +116,7 @@ function OrderDetail({ salonId, id, onClose }: { salonId: string; id: string; on
             {d.status === "delivered" && <p className="text-sm">Entregue a <strong>{d.delivered_to}</strong> em {d.delivered_at ? format(parseISO(d.delivered_at), "dd/MM/yyyy HH:mm") : ""}.</p>}
             {!closed && <div className="flex gap-2 border-t pt-3"><Input aria-label="Motivo do cancelamento da ordem" placeholder="Motivo do cancelamento" value={cancel} onChange={(e) => setCancel(e.target.value)} />
               <Button variant="ghost" disabled={cancel.trim().length < 3} onClick={() => status.mutate({ s: "cancelled", note: cancel })}>Cancelar ordem</Button></div>}
+            <WorkOrderIntake salonId={salonId} woId={id} closed={closed} isManager />
             <details><summary className="cursor-pointer text-sm font-medium">Histórico ({d.events.length})</summary>
               <ol className="mt-2 space-y-1 text-sm">{d.events.map((e, i) => <li key={i}>{format(parseISO(e.at), "dd/MM/yyyy HH:mm")} · {WO_STATUS[e.action as Status] ?? e.action}{e.detail ? ` — ${e.detail}` : ""}</li>)}</ol></details>
           </div>

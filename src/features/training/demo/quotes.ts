@@ -133,13 +133,41 @@ export function quotesDemoRpc(db: DemoDb, name: string, args: Record<string, unk
     s.done_at = args.p_done ? now() : null; log(w, args.p_done ? "step_done" : "step_undone", String(s.label));
     return ok(!!args.p_done);
   }
+  if (name === "wo_list_templates") return ok(db.wo_checklist_templates ??= [{ id: "demo-tpl-1", name: "Entrada do veículo", asset_kind: "veiculos", version: 1,
+    items: [{ label: "Riscos ou amassados", kind: "check" }, { label: "Objetos deixados no carro", kind: "text" }, { label: "Nível de combustível", kind: "text" }] }]);
+  if (name === "wo_save_template") {
+    const items = args.p_items as DemoRow[]; const n = String(args.p_name ?? "").trim();
+    if (n.length < 2 || !Array.isArray(items) || !items.length || items.some((i) => !String(i.label ?? "").trim() || !["check", "text"].includes(String(i.kind)))) return err("invalid_template");
+    const id = crypto.randomUUID(); (db.wo_checklist_templates ??= []).push({ id, name: n, asset_kind: args.p_asset_kind ?? null, items, version: 1 }); return ok(id);
+  }
   const w = orders.find((x) => x.id === args.p_wo); if (!w) return err("work_order_not_found");
+  const extra = (w.intake_data ??= { intake: null, photos: [], pickup_people: [] }) as { intake: DemoRow | null; photos: DemoRow[]; pickup_people: DemoRow[] };
+  if (name === "wo_intake_get") return ok(extra);
+  if (name === "wo_record_intake") {
+    if (["delivered", "cancelled"].includes(String(w.status))) return err("work_order_locked");
+    if (extra.intake) return err("intake_exists");
+    const t = (db.wo_checklist_templates ?? []).find((x) => x.id === args.p_template); if (!t) return err("template_not_found");
+    const items = t.items as DemoRow[]; const ans = args.p_answers as DemoRow[];
+    if (!Array.isArray(ans) || ans.length !== items.length) return err("invalid_answers");
+    extra.intake = { template_name: `${t.name} (v${t.version})`, answers: items.map((it, n) => ({ label: it.label, kind: it.kind, value: ans[n].value })),
+      notes: args.p_notes ?? null, client_ack_name: args.p_client_ack ?? null, created_at: now() };
+    log(w, "intake", String(t.name)); return ok(true);
+  }
+  if (name === "wo_reserve_photo") return err("invalid_photo"); // a demo não guarda arquivos
+  if (name === "wo_set_pickup_people") {
+    if (["delivered", "cancelled"].includes(String(w.status))) return err("work_order_locked");
+    const ps = args.p_people as DemoRow[];
+    if (!Array.isArray(ps) || ps.length > 5 || ps.some((p) => String(p.name ?? "").trim().length < 3)) return err("invalid_people");
+    extra.pickup_people = ps.map((p) => ({ name: String(p.name).trim(), document_last4: null })); return ok(ps.length);
+  }
   if (name === "wo_get") return ok({ ...w, client_name: clientName(db, w.client_id) });
   if (name === "wo_set_status") {
     const s = String(args.p_status), note = args.p_note ? String(args.p_note) : null, to = args.p_delivered_to ? String(args.p_delivered_to).trim() : "";
     if (["delivered", "cancelled"].includes(String(w.status))) return err("work_order_locked");
     if (!["open", "in_progress", "waiting_parts", "waiting_client", "ready", "delivered", "cancelled"].includes(s)) return err("invalid_status");
     if (s === "delivered" && (w.status !== "ready" || to.length < 3)) return err("delivery_requires_ready_and_name");
+    const norm = (x: unknown) => String(x ?? "").trim().replace(/s+/g, " ").toLowerCase();
+    if (s === "delivered" && extra.pickup_people.length && norm(to) !== norm(clientName(db, w.client_id)) && !extra.pickup_people.some((p) => norm(p.name) === norm(to))) return err("pickup_not_authorized");
     if (s === "cancelled" && (note ?? "").trim().length < 3) return err("reason_required");
     w.status = s;
     if (s === "delivered") Object.assign(w, { delivered_to: to, delivered_at: now() });

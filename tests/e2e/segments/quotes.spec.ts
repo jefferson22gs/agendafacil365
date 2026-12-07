@@ -90,3 +90,34 @@ test("link público de orçamento inválido mostra orientação, sem expor dados
   await page.goto("/orcamento/" + "a".repeat(64));
   await expect(page.getByRole("alert")).toContainText("não é válido ou já foi usado");
 });
+
+test("entrada da OS: checklist congelado e retirada só por autorizado", async ({ page }) => {
+  await offline(page);
+  await page.goto("/admin/work-orders");
+  await page.getByRole("button", { name: "Nova ordem" }).click();
+  const form = page.getByRole("form", { name: "Nova ordem de serviço" });
+  await form.getByLabel("Cliente", { exact: true }).selectOption({ index: 1 });
+  await form.getByLabel("Título").fill("Higienização interna");
+  await form.getByRole("button", { name: "Abrir ordem" }).click();
+  await page.getByRole("list", { name: "Ordens de serviço" }).getByRole("button", { name: /Higienização interna/ }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Modelo", { exact: true }).selectOption({ label: "Entrada do veículo" });
+  const intake = dialog.getByRole("form", { name: "Registrar entrada" });
+  await intake.getByRole("checkbox", { name: "Riscos ou amassados" }).check();
+  await intake.getByLabel("Objetos deixados no carro").fill("Guarda-chuva");
+  await intake.getByLabel("Nível de combustível").fill("Meio tanque");
+  await intake.getByRole("button", { name: "Registrar entrada" }).click();
+  await expect(dialog.getByTestId("intake-recorded")).toContainText("Objetos deixados no carro: Guarda-chuva");
+  await dialog.getByRole("button", { name: "Definir autorizados" }).click();
+  await dialog.getByLabel(/Nomes completos/).fill("João Pereira");
+  await dialog.getByRole("button", { name: "Salvar autorizados" }).click();
+  await expect(dialog.getByTestId("pickup-people")).toContainText("Titular e João Pereira");
+  await dialog.getByRole("button", { name: "Em andamento" }).click();
+  await dialog.getByRole("button", { name: "Pronta para entrega" }).click();
+  await dialog.getByLabel("Quem retirou").fill("Pessoa Estranha");
+  await dialog.getByRole("button", { name: "Registrar entrega" }).click();
+  await expect(page.getByText("Essa pessoa não está autorizada a retirar.")).toBeVisible();
+  await dialog.getByLabel("Quem retirou").fill("João Pereira");
+  await dialog.getByRole("button", { name: "Registrar entrega" }).click();
+  await expect(dialog.getByText(/Entregue a/)).toBeVisible();
+});
