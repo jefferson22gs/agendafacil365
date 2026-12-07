@@ -3,8 +3,8 @@
 **Atualizado:** 06/12/2026, 23h. Controles: `docs/EXECUCAO_INTEGRAL.md` e `docs/PLANO_MULTISSEGMENTOS.md`.
 
 ## Estado atual (leia primeiro)
-- Branch `feat/multissegmento`, último commit `816889c`. Tudo local: **sem push, sem deploy, nenhuma migration de 2200 em diante aplicada em produção**.
-- Validação no último commit: `npm test` 544/544 (Node + PGlite); Playwright 172/172; TypeScript, treinamento, `build` e `build:demo` ok. Lint: 3 avisos preexistentes (AdminDashboard.tsx, guided.ts), nenhum novo.
+- Branch `feat/multissegmento`, último commit `cac3730` (vínculo de animal/veículo; HANDOFF consolidado). Tudo local: **sem push, sem deploy, nenhuma migration de 2200 em diante aplicada em produção**.
+- Validação no último commit: `npm test` 544/544 (Node + PGlite); Playwright 174/174; TypeScript, treinamento, `build` e `build:demo` ok. Lint: 3 avisos preexistentes (AdminDashboard.tsx, guided.ts), nenhum novo.
 - Migrations locais, na ordem: 2200 fusão · 2300 empresas · 2400 preferências · 2500 governança · 2600 documentos · 2700 orçamentos/OS · 2800 financeiro · 2900/2910 estoque · 3000 entrada da OS · 3100 matrículas · 3200 painel por segmento · 3300 modo suporte · 3400 funções da equipe · 3500 serviço por atividade (WhatsApp).
 - Publicar exige, junto com as migrations: deploy do front e das Edge Functions do bot (3500 muda o atendente).
 
@@ -20,6 +20,7 @@
 | Modo suporte | `e5d7539` | Super Admin → Suporte; Configurações → Notificações | consentimento, prazo, mascarado, auditoria |
 | Funções da equipe | `ef10ab9` | Configurações → Notificações | gestor, recepção, financeiro, estoquista, atendente |
 | WhatsApp por atividade | `816889c` | Serviços; robô | pergunta a atividade quando há 2+ |
+| Animal/veículo no orçamento e na OS | `cac3730` | Orçamentos, OS | escolhe o cadastro do CRM |
 
 ## Próxima tarefa exata
 1. Rotinas administrativas dos segmentos clínicos sem liberar `prontuario`/`odontograma`/`convenios` (seguem `restricted`): termos de consentimento por modelo (já em Documentos), retorno, consultórios como recurso, orçamento odontológico comercial (Orçamentos já serve). Antes, conferir o que falta de fato por segmento em `docs/PLANO_MULTISSEGMENTOS.md`.
