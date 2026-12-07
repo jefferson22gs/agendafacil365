@@ -11,6 +11,7 @@
 - Comandas: os 10 salões são legado e têm Financeiro completo, então veem o item Comandas no menu (nenhum dado criado).
 - Estoque está liberado no catálogo mas é opt-in: nenhuma empresa tem até o Super Admin liberar.
 - **Local, não publicado:** `00c6346` fila de chegada (encaixe) na Recepção — migration `20261202003700_walkin_queue.sql` (não aplicada; exige nova autorização: backup + `apply.cjs 20261202003700 20261202003700` + pós-checagem: tabela `walkin_queue` com RLS e vazia, anônimo sem acesso às RPCs `walkin_*`, mapa de fusão com `walkin_queue`, grade idêntica). Validação: `npm test` 564/564, Playwright 182/182, tsc, training:check, `build`, `build:demo`.
+- **Local, não publicado:** `d0e30ca` Super Admin → aba Métricas e ficha da empresa — migration `20261202003800_sa_metrics.sql` (não aplicada; só funções de leitura). Pós-checagem quando autorizado: `sa_platform_metrics`/`sa_company_sheet` negadas para anônimo e para dono; `sa_count` só service_role. `npm test` 567/567, Playwright 188/188.
 - **Local, não publicado (só front):** `0e0ae69` seletor de segmento na demonstração e `897f653` botão "Ver demonstração" das páginas de segmento com `?segmento=`. Último commit: Playwright 188/188 (+2 do link), `npm test` 564/564, tsc, `build`.
 
 ## Entregue nesta rodada (06/12, locais)
@@ -28,7 +29,7 @@
 | Animal/veículo no orçamento e na OS | `cac3730` | Orçamentos, OS | escolhe o cadastro do CRM |
 
 ## Próxima tarefa exata
-0. Pendências do plano por ordem de valor/risco (feitos: fila de encaixe `00c6346`; seletor de segmento na demo `0e0ae69`/`897f653` — publicar a demo depende de B9): central de automações por segmento (eventos → outbox, idempotente); sinal da tatuagem (pagamento antecipado); projetos/horas (serviços gerais). Clínicos (prontuário, odontograma, convênios) seguem `restricted` — implementar só com revisão profissional/regulatória.
+0. Pendências do plano por ordem de valor/risco (feitos: fila de encaixe `00c6346`; seletor de segmento na demo `0e0ae69`/`897f653` — publicar a demo depende de B9; métricas e ficha no Super Admin `d0e30ca`): central de automações por segmento (eventos → outbox, idempotente); sinal da tatuagem (pagamento antecipado); projetos/horas (serviços gerais). Clínicos (prontuário, odontograma, convênios) seguem `restricted` — implementar só com revisão profissional/regulatória.
 1. Rotinas administrativas dos segmentos clínicos sem liberar `prontuario`/`odontograma`/`convenios` (seguem `restricted`): termos de consentimento por modelo (já em Documentos), retorno, consultórios como recurso, orçamento odontológico comercial (Orçamentos já serve). Antes, conferir o que falta de fato por segmento em `docs/PLANO_MULTISSEGMENTOS.md`.
 2. Matriz dos 25 segmentos com evidência (`scripts/gen-segment-matrix.cjs`).
 
