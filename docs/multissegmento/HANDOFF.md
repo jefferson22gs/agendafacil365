@@ -5,6 +5,7 @@
 ## Estado atual (leia primeiro)
 - **Publicado em 07/12 (autorizado):** `main` = `81fb127`; migrations 2200–3500 aplicadas em produção; Edge Functions do robô (`whatsapp-inbound-worker` v47, `whatsapp-chatbot` v43) publicadas. Detalhes e verificação em PROGRESS ("Quarta aplicação"). **Demonstração não publicada** (projeto Vercel separado; sem sessão da Vercel nesta máquina).
 - Novas migrations a partir de agora exigem nova autorização do dono.
+- **Local, ainda não publicado (07/12):** `09f1e0e` menu por função (só front) e `418961c` comandas (migration 3600). `main` remoto continua em `81fb127`. Validação local no último commit: `npm test` 552/552, Playwright 178/178, tsc, training:check, `build`, `build:demo`. Publicar exige nova autorização: aplicar 3600 (backup + `apply.cjs 20261202003600 20261202003600` + pós-checagem) e avançar a `main`.
 - Validação no último commit: `npm test` 544/544 (Node + PGlite); Playwright 174/174; TypeScript, treinamento, `build` e `build:demo` ok. Lint: 3 avisos preexistentes (AdminDashboard.tsx, guided.ts), nenhum novo.
 - Migrations locais, na ordem: 2200 fusão · 2300 empresas · 2400 preferências · 2500 governança · 2600 documentos · 2700 orçamentos/OS · 2800 financeiro · 2900/2910 estoque · 3000 entrada da OS · 3100 matrículas · 3200 painel por segmento · 3300 modo suporte · 3400 funções da equipe · 3500 serviço por atividade (WhatsApp).
 - Estoque está liberado no catálogo mas é opt-in: nenhuma empresa tem até o Super Admin liberar.
@@ -24,6 +25,7 @@
 | Animal/veículo no orçamento e na OS | `cac3730` | Orçamentos, OS | escolhe o cadastro do CRM |
 
 ## Próxima tarefa exata
+0. Pendências do plano por ordem de valor/risco: fila de encaixe da barbearia (walk-in sobre recepção); seletor de segmento na demonstração; central de automações por segmento (eventos → outbox, idempotente); sinal da tatuagem (pagamento antecipado); projetos/horas (serviços gerais). Clínicos (prontuário, odontograma, convênios) seguem `restricted` — implementar só com revisão profissional/regulatória.
 1. Rotinas administrativas dos segmentos clínicos sem liberar `prontuario`/`odontograma`/`convenios` (seguem `restricted`): termos de consentimento por modelo (já em Documentos), retorno, consultórios como recurso, orçamento odontológico comercial (Orçamentos já serve). Antes, conferir o que falta de fato por segmento em `docs/PLANO_MULTISSEGMENTOS.md`.
 2. Matriz dos 25 segmentos com evidência (`scripts/gen-segment-matrix.cjs`).
 
