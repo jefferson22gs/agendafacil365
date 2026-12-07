@@ -22,6 +22,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { DEFAULT_TENANT_COLOR, publicOrigin, safeHexColor } from "@/config/brand";
 import { PageHeader } from "@/components/ui/page-header";
 import { SupportAccessCard } from "@/features/support/SupportMode";
+import { StaffRolesCard } from "@/features/support/StaffRolesCard";
 import { isStoredFile } from "@/lib/storageUrl";
 
 interface SalonData {
@@ -1028,6 +1029,7 @@ const SalonSettings = () => {
               <NotificationSettings salonId={salon.id} />
             </CardContent>
           </Card>
+          {salon.id && <StaffRolesCard salonId={salon.id} />}
           {salon.id && <SupportAccessCard salonId={salon.id} />}
           </TabsContent>
         </Tabs>

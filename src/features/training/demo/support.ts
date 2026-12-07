@@ -7,6 +7,7 @@ const ok = (data: unknown): R => ({ data, error: null });
 const now = () => new Date().toISOString();
 
 export function supportDemoRpc(db: DemoDb, name: string, args: Record<string, unknown>): R | null {
+  if (name === "staff_list" || name === "staff_set_role" || name === "my_permissions") return staffDemo(db, name, args);
   if (!["support_status", "support_decide", "support_end"].includes(name) && !name.startsWith("sa_support_")) return null;
   if (name.startsWith("sa_support_")) return err("forbidden"); // a demo não tem Super Admin
   if (args.p_salon !== SALON_ID) return err("forbidden");
@@ -26,4 +27,17 @@ export function supportDemoRpc(db: DemoDb, name: string, args: Record<string, un
   if (!open || open.status !== "active") return ok(false);
   open.status = "ended"; log("ended", "Encerrada pela empresa");
   return ok(true);
+}
+
+function staffDemo(db: DemoDb, name: string, args: Record<string, unknown>): R {
+  if (args.p_salon !== SALON_ID) return err("forbidden");
+  const roles = (db.staff_roles ??= []);
+  const pros = (db.professionals ?? []).filter((p) => p.salon_id === SALON_ID && p.user_id);
+  if (name === "my_permissions") return ok(["clients.manage", "finance.manage", "memberships.manage", "reports.read", "schedule.manage", "stock.manage", "work_orders.manage"]);
+  if (name === "staff_list") return ok(pros.map((p) => ({ user_id: p.user_id, base_role: "professional", name: p.name, role: roles.find((r) => r.user_id === p.user_id)?.role ?? null })));
+  if (!pros.some((p) => p.user_id === args.p_user)) return err("not_staff");
+  const i = roles.findIndex((r) => r.user_id === args.p_user);
+  if (i >= 0) roles.splice(i, 1);
+  if (args.p_role) roles.push({ user_id: args.p_user, role: args.p_role });
+  return ok(args.p_role ?? null);
 }

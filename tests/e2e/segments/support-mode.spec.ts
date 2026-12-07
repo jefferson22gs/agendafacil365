@@ -26,3 +26,14 @@ test("empresa recusa o pedido de suporte", async ({ page }) => {
   await card.getByRole("button", { name: "Recusar" }).click();
   await expect(card).toContainText("Nenhum pedido.");
 });
+
+test("funções da equipe: dono define e remove a função de um profissional", async ({ page }) => {
+  await offline(page);
+  await page.goto("/admin/settings?aba=avisos");
+  const card = page.getByTestId("staff-roles");
+  const first = card.getByRole("list", { name: "Equipe" }).getByRole("listitem").first();
+  await first.getByRole("combobox").selectOption({ label: "Estoquista" });
+  await expect(first).toContainText("Pode: estoque e compras");
+  await first.getByRole("combobox").selectOption({ label: "Sem função" });
+  await expect(first).not.toContainText("Pode:");
+});
