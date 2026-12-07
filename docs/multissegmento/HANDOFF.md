@@ -3,10 +3,11 @@
 **Atualizado:** 06/12/2026, 23h. Controles: `docs/EXECUCAO_INTEGRAL.md` e `docs/PLANO_MULTISSEGMENTOS.md`.
 
 ## Estado atual (leia primeiro)
-- Branch `feat/multissegmento`, último commit `cac3730` (vínculo de animal/veículo; HANDOFF consolidado). Tudo local: **sem push, sem deploy, nenhuma migration de 2200 em diante aplicada em produção**.
+- **Publicado em 07/12 (autorizado):** `main` = `81fb127`; migrations 2200–3500 aplicadas em produção; Edge Functions do robô (`whatsapp-inbound-worker` v47, `whatsapp-chatbot` v43) publicadas. Detalhes e verificação em PROGRESS ("Quarta aplicação"). **Demonstração não publicada** (projeto Vercel separado; sem sessão da Vercel nesta máquina).
+- Novas migrations a partir de agora exigem nova autorização do dono.
 - Validação no último commit: `npm test` 544/544 (Node + PGlite); Playwright 174/174; TypeScript, treinamento, `build` e `build:demo` ok. Lint: 3 avisos preexistentes (AdminDashboard.tsx, guided.ts), nenhum novo.
 - Migrations locais, na ordem: 2200 fusão · 2300 empresas · 2400 preferências · 2500 governança · 2600 documentos · 2700 orçamentos/OS · 2800 financeiro · 2900/2910 estoque · 3000 entrada da OS · 3100 matrículas · 3200 painel por segmento · 3300 modo suporte · 3400 funções da equipe · 3500 serviço por atividade (WhatsApp).
-- Publicar exige, junto com as migrations: deploy do front e das Edge Functions do bot (3500 muda o atendente).
+- Estoque está liberado no catálogo mas é opt-in: nenhuma empresa tem até o Super Admin liberar.
 
 ## Entregue nesta rodada (06/12, locais)
 | Módulo | Commit | Onde | Observação |

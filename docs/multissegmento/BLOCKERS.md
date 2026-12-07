@@ -9,6 +9,7 @@
 | B5 | Validação regulatória (conselhos, LGPD saúde, TISS) | Prontuário, odontograma, convênios, planos de tratamento ficam `restricted` | Especialista jurídico/regulatório |
 | B6 | Sem Postgres real local para teste com 2 conexões | Concorrência provada só por desenho, não por teste | Dono: instalar Docker/Postgres ou usar staging; teste pronto para escrever |
 | B7 | ~~Envio ao GitHub~~ — RESOLVIDO 03/12: branch e `main` publicadas com credencial já salva no Windows (dono autorizou "publicar") | — | Novos pushes/deploys continuam exigindo pedido do dono |
+| B9 | Demonstração (`demo.agendafacil365.com.br`) é um projeto Vercel estático separado e esta máquina não tem sessão da Vercel | Demo pública ainda no build anterior a 07/12 (telas novas não aparecem lá) | Dono: `vercel login` nesta máquina ou publicar `dist-demo/` (gerado por `npm run build:demo`) no projeto da demo, como em `docs/DEMO.md` |
 | B8 | Subagentes com worktree falham nesta sessão ("not in a git repository") | Trabalho sequencial | Sem impacto em correção; só em velocidade |
 
 Nenhum destes impede o desenvolvimento local dos próximos módulos.
