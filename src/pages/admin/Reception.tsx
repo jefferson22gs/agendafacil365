@@ -8,10 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth } from "@/hooks/useAuth";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { callRpc } from "@/lib/rpcFallback";
 import { cn } from "@/lib/utils";
+import { useSalonContext } from "@/features/quotes/useSalonContext";
+import { WalkinQueue } from "@/features/reception/WalkinQueue";
 
 type Stage = "arrived" | "waiting" | "in_service" | "awaiting_payment" | "done" | "no_show";
 interface Row {
@@ -39,15 +41,11 @@ const errorText = (m = "") =>
   : /forbidden/.test(m) ? "Sem permissão para esta ação." : "Não foi possível atualizar. Tente de novo.";
 
 export default function ReceptionPage() {
-  const { user } = useAuth();
   const qc = useQueryClient();
   const [board, setBoard] = useState(false);
-
-  const salon = useQuery({
-    queryKey: ["reception-salon", user?.id], enabled: !!user,
-    queryFn: async () => (await supabase.from("salons").select("id").eq("owner_id", user!.id).order("created_at").limit(1).maybeSingle()).data?.id ?? null,
-  });
-  const salonId = salon.data ?? null;
+  // Dono ou equipe (profissional/admin vinculado): mesma regra das outras telas de operação.
+  const salon = useSalonContext();
+  const salonId = salon.salonId;
 
   const queue = useQuery({
     queryKey: ["reception", salonId], enabled: !!salonId, refetchInterval: 30_000,
@@ -105,53 +103,64 @@ export default function ReceptionPage() {
         description="Fila de hoje: marque a chegada, chame para o atendimento e finalize. Atualiza sozinha a cada 30 segundos."
         actions={salonId && <Button variant="outline" onClick={() => setBoard(true)}><MonitorPlay className="mr-2 h-4 w-4" aria-hidden />Painel de chamada</Button>} />
 
-      {queue.isLoading || salon.isLoading ? (
-        <div className="space-y-3" role="status" aria-label="Carregando">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}</div>
-      ) : queue.isError ? (
-        <EmptyState title="Não foi possível carregar a fila" description={errorText((queue.error as Error)?.message)}
-          action={<Button variant="outline" onClick={() => queue.refetch()}>Tentar de novo</Button>} />
-      ) : !salonId ? (
-        <EmptyState title="Cadastre o estabelecimento primeiro" />
-      ) : rows.length === 0 ? (
-        <EmptyState icon={ConciergeBell} title="Nenhum atendimento hoje" description="Os agendamentos de hoje aparecem aqui para check-in." />
-      ) : (
-        <>
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" role="status">
-            {([["Previstos", null], ["Aguardando", "waiting"], ["Em atendimento", "in_service"], ["Finalizados", "done"]] as [string, Stage | null][]).map(([l, s]) => (
-              <Card key={l}><CardContent className="p-4"><p className="text-sm text-muted-foreground">{l}</p>
-                <p className="text-2xl font-semibold">{s === "waiting" ? count("waiting") + count("arrived") : count(s)}</p></CardContent></Card>
-            ))}
-          </div>
-          <ul className="space-y-3" data-tour="reception-queue">
-            {rows.map((r) => {
-              const actions = r.stage && ["done", "no_show"].includes(r.stage) ? [] : NEXT[r.stage ?? "none"] ?? [];
-              return (
-                <li key={r.appointment_id}><Card className={cn(r.stage === "in_service" && "border-primary", r.stage && ["done", "no_show"].includes(r.stage) && "opacity-60")}>
-                  <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-2 font-medium">
-                        <span className="tabular-nums">{r.start_time.slice(0, 5)}</span> {r.client_name ?? "Cliente"}
-                        {r.stage && <Badge variant={r.stage === "in_service" ? "default" : "secondary"}>{STAGE_LABEL[r.stage]}</Badge>}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{[r.service_name, r.professional_name].filter(Boolean).join(" · ")}</p>
-                      {r.wait_minutes != null && <p className="mt-1 flex items-center gap-1 text-sm"><Clock className="h-4 w-4" aria-hidden />Esperando há {r.wait_minutes} min</p>}
-                      {r.late_minutes != null && r.late_minutes > 0 && <p className="mt-1 text-sm text-destructive">Atrasado {r.late_minutes} min</p>}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {actions.map((a) => (
-                        <Button key={a.stage} size="sm" variant={a.variant ?? "default"} disabled={advance.isPending}
-                          onClick={() => advance.mutate({ id: r.appointment_id, stage: a.stage })}>
-                          {a.stage === "arrived" && <UserCheck className="mr-1 h-4 w-4" aria-hidden />}{a.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card></li>
-              );
-            })}
-          </ul>
-        </>
-      )}
+      <Tabs defaultValue="scheduled">
+        <TabsList className="mb-4">
+          <TabsTrigger value="scheduled">Agendados</TabsTrigger>
+          <TabsTrigger value="walkin" data-tour="walkin-tab">Fila de chegada</TabsTrigger>
+        </TabsList>
+        <TabsContent value="walkin">
+          {salonId ? <WalkinQueue salonId={salonId} /> : salon.loading ? <Skeleton className="h-24 rounded-xl" /> : <EmptyState title="Cadastre o estabelecimento primeiro" />}
+        </TabsContent>
+        <TabsContent value="scheduled">
+          {queue.isLoading || salon.loading ? (
+            <div className="space-y-3" role="status" aria-label="Carregando">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}</div>
+          ) : queue.isError ? (
+            <EmptyState title="Não foi possível carregar a fila" description={errorText((queue.error as Error)?.message)}
+              action={<Button variant="outline" onClick={() => queue.refetch()}>Tentar de novo</Button>} />
+          ) : !salonId ? (
+            <EmptyState title="Cadastre o estabelecimento primeiro" />
+          ) : rows.length === 0 ? (
+            <EmptyState icon={ConciergeBell} title="Nenhum atendimento hoje" description="Os agendamentos de hoje aparecem aqui para check-in." />
+          ) : (
+            <>
+              <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4" role="status">
+                {([["Previstos", null], ["Aguardando", "waiting"], ["Em atendimento", "in_service"], ["Finalizados", "done"]] as [string, Stage | null][]).map(([l, s]) => (
+                  <Card key={l}><CardContent className="p-4"><p className="text-sm text-muted-foreground">{l}</p>
+                    <p className="text-2xl font-semibold">{s === "waiting" ? count("waiting") + count("arrived") : count(s)}</p></CardContent></Card>
+                ))}
+              </div>
+              <ul className="space-y-3" data-tour="reception-queue">
+                {rows.map((r) => {
+                  const actions = r.stage && ["done", "no_show"].includes(r.stage) ? [] : NEXT[r.stage ?? "none"] ?? [];
+                  return (
+                    <li key={r.appointment_id}><Card className={cn(r.stage === "in_service" && "border-primary", r.stage && ["done", "no_show"].includes(r.stage) && "opacity-60")}>
+                      <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="flex flex-wrap items-center gap-2 font-medium">
+                            <span className="tabular-nums">{r.start_time.slice(0, 5)}</span> {r.client_name ?? "Cliente"}
+                            {r.stage && <Badge variant={r.stage === "in_service" ? "default" : "secondary"}>{STAGE_LABEL[r.stage]}</Badge>}
+                          </p>
+                          <p className="text-sm text-muted-foreground">{[r.service_name, r.professional_name].filter(Boolean).join(" · ")}</p>
+                          {r.wait_minutes != null && <p className="mt-1 flex items-center gap-1 text-sm"><Clock className="h-4 w-4" aria-hidden />Esperando há {r.wait_minutes} min</p>}
+                          {r.late_minutes != null && r.late_minutes > 0 && <p className="mt-1 text-sm text-destructive">Atrasado {r.late_minutes} min</p>}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {actions.map((a) => (
+                            <Button key={a.stage} size="sm" variant={a.variant ?? "default"} disabled={advance.isPending}
+                              onClick={() => advance.mutate({ id: r.appointment_id, stage: a.stage })}>
+                              {a.stage === "arrived" && <UserCheck className="mr-1 h-4 w-4" aria-hidden />}{a.label}
+                            </Button>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card></li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </TabsContent>
+      </Tabs>
     </AdminLayout>
   );
 }
