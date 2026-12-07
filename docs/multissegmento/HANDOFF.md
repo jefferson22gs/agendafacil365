@@ -1,13 +1,14 @@
 # HANDOFF — como continuar
 
-**Atualizado:** 06/12/2026, 23h. Controles: `docs/EXECUCAO_INTEGRAL.md` e `docs/PLANO_MULTISSEGMENTOS.md`.
+**Atualizado:** 07/12/2026, ~06h40. Controles: `docs/EXECUCAO_INTEGRAL.md` e `docs/PLANO_MULTISSEGMENTOS.md`.
 
 ## Estado atual (leia primeiro)
-- **Publicado em 07/12 (autorizado):** `main` = `81fb127`; migrations 2200–3500 aplicadas em produção; Edge Functions do robô (`whatsapp-inbound-worker` v47, `whatsapp-chatbot` v43) publicadas. Detalhes e verificação em PROGRESS ("Quarta aplicação"). **Demonstração não publicada** (projeto Vercel separado; sem sessão da Vercel nesta máquina).
-- Novas migrations a partir de agora exigem nova autorização do dono.
-- **Local, ainda não publicado (07/12):** `09f1e0e` menu por função (só front) e `418961c` comandas (migration 3600). `main` remoto continua em `81fb127`. Validação local no último commit: `npm test` 552/552, Playwright 178/178, tsc, training:check, `build`, `build:demo`. Publicar exige nova autorização: aplicar 3600 (backup + `apply.cjs 20261202003600 20261202003600` + pós-checagem) e avançar a `main`.
-- Validação no último commit: `npm test` 544/544 (Node + PGlite); Playwright 174/174; TypeScript, treinamento, `build` e `build:demo` ok. Lint: 3 avisos preexistentes (AdminDashboard.tsx, guided.ts), nenhum novo.
-- Migrations locais, na ordem: 2200 fusão · 2300 empresas · 2400 preferências · 2500 governança · 2600 documentos · 2700 orçamentos/OS · 2800 financeiro · 2900/2910 estoque · 3000 entrada da OS · 3100 matrículas · 3200 painel por segmento · 3300 modo suporte · 3400 funções da equipe · 3500 serviço por atividade (WhatsApp).
+- **Publicado em 07/12 (autorizado):** `main` = `0a5f1a5`; migrations 2200–3600 aplicadas em produção (3600 comandas aplicada ~06h30, ver PROGRESS "Quinta aplicação"); Edge Functions do robô (`whatsapp-inbound-worker` v47, `whatsapp-chatbot` v43). Bundle no ar `index-C9DQ0Vse.js`. **Demonstração não publicada** (projeto Vercel separado; sem sessão da Vercel nesta máquina — B9).
+- Novas migrations a partir de agora (3700+) exigem nova autorização do dono.
+- Validação do commit publicado: `npm test` 552/552, Playwright 178/178, tsc, training:check, `build`, `build:demo`.
+- Lint: 3 avisos preexistentes (AdminDashboard.tsx, guided.ts), nenhum novo.
+- Migrations do lote (todas aplicadas): 2200 fusão · 2300 empresas · 2400 preferências · 2500 governança · 2600 documentos · 2700 orçamentos/OS · 2800 financeiro · 2900/2910 estoque · 3000 entrada da OS · 3100 matrículas · 3200 painel por segmento · 3300 modo suporte · 3400 funções da equipe · 3500 serviço por atividade (WhatsApp) · 3600 comandas.
+- Comandas: os 10 salões são legado e têm Financeiro completo, então veem o item Comandas no menu (nenhum dado criado).
 - Estoque está liberado no catálogo mas é opt-in: nenhuma empresa tem até o Super Admin liberar.
 
 ## Entregue nesta rodada (06/12, locais)
