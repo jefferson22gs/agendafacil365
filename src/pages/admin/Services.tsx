@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/ui/page-header";
 import { Tables } from "@/integrations/supabase/types";
 import { Switch } from "@/components/ui/switch";
 import { ReturnDaysPicker } from "@/components/admin/ReturnDaysPicker";
+import { ServiceSegmentSelect } from "@/features/segments/ServiceSegmentSelect";
 import { SERVICE_ICON_GROUPS, iconName } from "@/features/services/serviceIcons";
 import { DEFAULT_RETURN_TEMPLATE, RETURN_TEMPLATE_VARS, RETURNS_MIGRATION_NOTICE, humanDays, returnsAvailable, type ServiceReturnConfig } from "@/lib/procedureReturns";
 
@@ -401,6 +402,7 @@ const Services = () => {
                   <h3 className="text-lg font-semibold text-foreground mb-1">
                     {service.name}
                   </h3>
+                  {salonId && <ServiceSegmentSelect salonId={salonId} serviceId={service.id} value={(service as { segment_key?: string | null }).segment_key ?? null} />}
                   {!!service.default_return_days && service.auto_return_alert !== false && (
                     <p className="mb-2 text-xs font-medium text-primary">Retorno em {humanDays(service.default_return_days)}</p>
                   )}

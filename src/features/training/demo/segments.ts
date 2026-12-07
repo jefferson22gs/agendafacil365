@@ -39,6 +39,11 @@ export function segmentDemoRpc(db: DemoDb, name: string, args: Record<string, un
 
 /** Indicadores do painel por segmento (mesmo formato de dash_segment_metrics). */
 export function dashboardDemoRpc(db: DemoDb, name: string, args: Record<string, unknown>) {
+  if (name === 'set_service_segment') {
+    const s = (db.services ?? []).find((x) => x.id === args.p_service && x.salon_id === SALON_ID);
+    if (!s) return { data: null, error: { message: 'service_not_found' } };
+    s.segment_key = args.p_segment ?? null; return { data: true, error: null };
+  }
   if (name !== 'dash_segment_metrics') return null;
   if (args.p_salon !== SALON_ID) return { data: null, error: { message: 'forbidden' } };
   const row = (db.tenant_settings ?? [])[0];

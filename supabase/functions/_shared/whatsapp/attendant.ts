@@ -18,7 +18,9 @@ export type OutMessage =
 
 export interface Flow {
   kind: "flow";
-  step: "service" | "professional" | "date" | "time" | "name" | "phone_confirm" | "phone" | "birth" | "coupon" | "review" | "payment" | "proof";
+  step: "segment" | "service" | "professional" | "date" | "time" | "name" | "phone_confirm" | "phone" | "birth" | "coupon" | "review" | "payment" | "proof";
+  /** Atividade escolhida (empresa com mais de um segmento): o atendente só oferece serviços dela. */
+  segment?: string | null;
   serviceId?: string; professionalId?: string | null; date?: string; start?: string;
   name?: string; phone?: string; birth?: string | null; coupon?: string | null;
   /** Fluxo guiado: e-mail informado (null = cliente não tem/pulou; undefined = ainda não perguntado). */
@@ -54,10 +56,20 @@ export function menuMessage(menu: Menu, interactive: boolean, salon?: string): O
 /** Uma leitura do salão por mensagem (cache em salonOf). */
 const salonRow = (ctx: BotContext) => salonOf(ctx);
 const settings = (ctx: BotContext) => automationOf(ctx);
-async function services(ctx: BotContext) {
+async function services(ctx: BotContext, segment?: string | null) {
+  // Com atividade escolhida: serviços dela + gerais (RPC services_for_context, migration 20261202003500). Sem: todos os ativos, como sempre.
+  if (segment) {
+    const { data, error } = await ctx.db.rpc("services_for_context", { p_salon: ctx.salonId, p_segment: segment });
+    if (!error) return ((data ?? []) as { id: string; name: string; price: number; duration_minutes: number }[]).slice(0, 60);
+  }
   const { data, error } = await ctx.db.from("services").select("id,name,price,duration_minutes").eq("salon_id", ctx.salonId).eq("is_active", true).order("name").limit(60);
   if (error) fail();
   return (data ?? []) as { id: string; name: string; price: number; duration_minutes: number }[];
+}
+/** Atividades com serviço próprio. Menos de duas = não pergunta (comportamento de hoje). Sem a migration: lista vazia. */
+async function bookingSegments(ctx: BotContext): Promise<{ segment_key: string; label: string }[]> {
+  const { data, error } = await ctx.db.rpc("booking_segments", { p_salon: ctx.salonId });
+  return error ? [] : (data ?? []) as { segment_key: string; label: string }[];
 }
 /** Profissionais ativos que fazem o serviço (sem vínculo cadastrado = todos, igual ao link público). */
 // Cache por mensagem: a busca de datas consulta "qualquer profissional" em até 21 dias e relia isto a cada dia.
@@ -90,7 +102,7 @@ export async function freeTimes(ctx: BotContext, f: Flow): Promise<string[]> {
   const all = await Promise.all(pros.slice(0, 12).map(p => slots(ctx, f.serviceId!, p.id, f.date!, f.excludeAppointmentId)));
   return [...new Set(all.flat())].sort();
 }
-export { professionalsFor, services };
+export { bookingSegments, professionalsFor, services };
 
 function today(tz: string) { return Temporal.Now.plainDateISO(tz); }
 
@@ -101,8 +113,13 @@ async function step(ctx: BotContext, f: Flow, interactive: boolean, page = 0, in
     return { messages: [menuMessage(menu, interactive, salonName)], state: { ...f, menu: stored }, model: `flow_${f.step}` };
   };
   const say = (text: string): FlowReply => ({ messages: [{ type: "text", text: pre + text }], state: { ...f, menu: null }, model: `flow_${f.step}` });
+  if (f.step === "segment") {
+    const segs = await bookingSegments(ctx);
+    if (segs.length < 2) return step(ctx, { ...f, step: "service", segment: null }, interactive, page, intro);
+    return ask("Atendimento", "Para qual atendimento é o agendamento?", segs.map(s => ({ title: s.label, value: { segment: s.segment_key } })));
+  }
   if (f.step === "service") {
-    const list = await services(ctx);
+    const list = await services(ctx, f.segment);
     if (!list.length) return { messages: [{ type: "text", text: "Ainda não temos serviços disponíveis para agendar por aqui. Vou pedir para a equipe te ajudar." }], state: null, model: "flow_no_services" };
     return ask("Serviços", "Qual serviço você quer agendar?", list.map(s => ({ title: s.name, description: `${brl(s.price)} · ${s.duration_minutes} min`, value: { id: s.id } })));
   }
@@ -170,7 +187,7 @@ export async function startFlow(ctx: BotContext, interactive: boolean, serviceId
   const { data: client, error } = await ctx.db.from("clients").select("name,birth_date").eq("salon_id", ctx.salonId).eq("phone_normalized", ctx.phone).order("created_at").limit(1).maybeSingle();
   if (error) fail();
   const known = { name: !!fullName(client?.name), birth: !!client?.birth_date };
-  const f: Flow = { kind: "flow", step: "service", known, ...(known.name ? { name: fullName(client!.name)! } : {}), requestKey: crypto.randomUUID() };
+  const f: Flow = { kind: "flow", step: "segment", known, ...(known.name ? { name: fullName(client!.name)! } : {}), requestKey: crypto.randomUUID() };
   if (serviceId && (await services(ctx)).some(s => s.id === serviceId)) return step(ctx, { ...f, serviceId, step: "professional" }, interactive);
   const hello = known.name ? `Oi, ${f.name!.split(" ")[0]}! Vamos agendar.` : "";
   return step(ctx, f, interactive, 0, hello);
@@ -178,7 +195,7 @@ export async function startFlow(ctx: BotContext, interactive: boolean, serviceId
 
 /** Próximo passo após coletar a escolha. */
 function after(f: Flow): Flow["step"] {
-  const order: Flow["step"][] = ["service", "professional", "date", "time", "name", "phone_confirm", "birth", "coupon", "review"];
+  const order: Flow["step"][] = ["segment", "service", "professional", "date", "time", "name", "phone_confirm", "birth", "coupon", "review"];
   let i = order.indexOf(f.step === "phone" ? "phone_confirm" : f.step) + 1;
   while (order[i] === "name" && f.known?.name && f.name) i++;
   if (order[i] === "phone_confirm" && f.known?.name && f.phone) i++;
@@ -195,6 +212,7 @@ export async function continueFlow(ctx: BotContext, f: Flow, input: Input, inter
   const salon = await salonRow(ctx);
   const tz = salon.timezone ?? "America/Sao_Paulo";
   switch (f.step) {
+    case "segment": return picked ? next({ segment: String(picked.segment) }) : null;
     case "service": return picked ? next({ serviceId: String(picked.id) }) : null;
     case "professional": return picked ? next({ professionalId: (picked.id as string | null) ?? null }) : null;
     case "date": return picked ? next({ date: String(picked.date) }) : null;

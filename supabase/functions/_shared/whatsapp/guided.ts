@@ -7,7 +7,7 @@ import { WhatsAppError } from "./errors.ts";
 import { automationOf, salonOf, type AutomationRow, type BotContext, type SalonRow } from "./chatbot-domain.ts";
 import { dayChunk, firstMatches } from "./latency.ts";
 import { brl, buildMenu, clip, dateBR, fullName, LIST_ROWS, resolveChoice, weekday, type Option, type StoredMenu } from "./interactive.ts";
-import { freeTimes, professionalsFor, services, type Flow, type Input, type OutMessage } from "./attendant.ts";
+import { bookingSegments, freeTimes, professionalsFor, services, type Flow, type Input, type OutMessage } from "./attendant.ts";
 import { bookingPix } from "../pix/payment.ts";
 import { chargeAppointment, createPackageOrder, paySettings, settleCharge } from "../payments/service.ts";
 import { pixBRCode } from "../pix/brcode.ts";
@@ -15,10 +15,10 @@ import { PROVIDER_LABEL } from "../payments/gateways.ts";
 import { renderMenu } from "./evolutionSender.ts";
 import { BUTTON_TEXT, MAX_BUTTONS, POLL_MAX, buttonPage, prependIntro, renderButtons, renderPoll } from "./evolutionButtons.ts";
 
-export type Step = "IDLE" | "MAIN_MENU" | "SELECT_SERVICE" | "SELECT_PROFESSIONAL" | "SELECT_DATE" | "SELECT_TIME" | "CONFIRM_NAME" | "CONFIRM_BOOKING"
+export type Step = "IDLE" | "MAIN_MENU" | "SELECT_SEGMENT" | "SELECT_SERVICE" | "SELECT_PROFESSIONAL" | "SELECT_DATE" | "SELECT_TIME" | "CONFIRM_NAME" | "CONFIRM_BOOKING"
   | "MY_APPOINTMENTS" | "APPOINTMENT_ACTIONS" | "CONFIRM_CANCEL_APPOINTMENT" | "RESCHEDULE_SELECT_DATE" | "RESCHEDULE_SELECT_TIME" | "HUMAN_HANDOFF"
   | "RATE_APPOINTMENT" | "RATE_COMMENT" | "PAYMENT" | "CONFIRM_EMAIL" | "PACKAGES" | "PACKAGE_BUY";
-export const STEPS: Step[] = ["IDLE", "MAIN_MENU", "SELECT_SERVICE", "SELECT_PROFESSIONAL", "SELECT_DATE", "SELECT_TIME", "CONFIRM_NAME", "CONFIRM_BOOKING",
+export const STEPS: Step[] = ["IDLE", "MAIN_MENU", "SELECT_SEGMENT", "SELECT_SERVICE", "SELECT_PROFESSIONAL", "SELECT_DATE", "SELECT_TIME", "CONFIRM_NAME", "CONFIRM_BOOKING",
   "MY_APPOINTMENTS", "APPOINTMENT_ACTIONS", "CONFIRM_CANCEL_APPOINTMENT", "RESCHEDULE_SELECT_DATE", "RESCHEDULE_SELECT_TIME", "HUMAN_HANDOFF",
   "RATE_APPOINTMENT", "RATE_COMMENT", "PAYMENT", "CONFIRM_EMAIL", "PACKAGES", "PACKAGE_BUY"];
 
@@ -291,7 +291,15 @@ async function mainMenu(c: Ctx, greet = true, page = 0): Promise<Out> {
 }
 
 async function selectService(c: Ctx, intro = "", page = 0): Promise<Out> {
-  const [all, credits] = await Promise.all([services(c.ctx), creditsOf(c)]);
+  // Empresa com duas ou mais atividades (ex.: salão + pet shop): pergunta antes qual atendimento, fora do pacote.
+  if (c.s.data.flow?.segment === undefined && !c.s.data.pkg?.services?.length) {
+    const segs = await bookingSegments(c.ctx);
+    if (segs.length >= 2) {
+      c.s.data.flow ??= { kind: "flow", step: "service", requestKey: crypto.randomUUID() };
+      return prefix(menu(c, "SELECT_SEGMENT", "Atendimento", "Para qual atendimento é o agendamento?", segs.map(x => ({ title: x.label, value: { segment: x.segment_key } })), page), intro);
+    }
+  }
+  const [all, credits] = await Promise.all([services(c.ctx, c.s.data.flow?.segment ?? null), creditsOf(c)]);
   // Assinando um pacote e agendando hoje: só os serviços do pacote.
   const only = c.s.data.pkg?.services;
   const list = only?.length ? all.filter(s => only.includes(s.id)) : all;
@@ -754,6 +762,7 @@ async function back(c: Ctx): Promise<Out> {
   const prev = c.s.data.stack?.pop();
   const f = c.s.data.flow;
   switch (prev) {
+    case "SELECT_SEGMENT": if (f) f.segment = undefined; return selectService(c);
     case "SELECT_SERVICE": return selectService(c);
     case "SELECT_PROFESSIONAL": if (f) f.professionalId = undefined; return selectProfessional(c);
     case "SELECT_DATE": case "RESCHEDULE_SELECT_DATE": if (f) { f.date = undefined; f.start = undefined; } c.s.data.period = null; return selectDate(c);
@@ -895,6 +904,12 @@ async function handle(c: Ctx, input: Input, deps: GuidedDeps): Promise<Out> {
       push(c, step);
       switch (picked.go) { case "mine": return myAppointments(c); case "prices": return pricesInfo(c); case "info": return infoMenu(c); case "human": return handoff(c); case "rate": return rateList(c); default: return mainMenu(c, false); }
     }
+    case "SELECT_SEGMENT": {
+      if (choice === "more") return selectService(c, "", page + 1);
+      if (!picked || !f) return unknown();
+      push(c, step); f.segment = String(picked.segment);
+      return selectService(c);
+    }
     case "SELECT_SERVICE": {
       if (choice === "more") return selectService(c, "", page + 1); // lista (> 9) ou botões (> 3): próxima página
       if (!picked || !f) return unknown();
@@ -985,7 +1000,7 @@ async function unknownInput(c: Ctx, text: string, deps: GuidedDeps): Promise<Out
 async function repeat(c: Ctx): Promise<Out> {
   const page = c.s.data.menu?.page ?? 0;
   switch (c.s.step) {
-    case "SELECT_SERVICE": return selectService(c);
+    case "SELECT_SEGMENT": case "SELECT_SERVICE": return selectService(c);
     case "SELECT_PROFESSIONAL": return selectProfessional(c);
     case "SELECT_DATE": case "RESCHEDULE_SELECT_DATE": return selectDate(c, "", page);
     case "SELECT_TIME": case "RESCHEDULE_SELECT_TIME": return selectTime(c, "", page);

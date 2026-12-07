@@ -48,3 +48,20 @@ test("empresa de um segmento não vê seletor", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Menu principal" })).toBeVisible();
   await expect(page.getByTestId("segment-context")).toHaveCount(0);
 });
+
+test("serviço por atividade: empresa com dois segmentos escolhe a atividade de cada serviço", async ({ page }) => {
+  await offline(page);
+  await provisionBeautyAndPet(page);
+  await page.goto("/admin/services");
+  const select = page.getByRole("combobox", { name: "Atividade do serviço" }).first();
+  await expect(select).toHaveValue("");
+  await select.selectOption({ label: "Pet shop" });
+  await expect(page.getByText("Atividade do serviço atualizada.")).toBeVisible();
+  await expect(select).toHaveValue("pet_shop");
+});
+
+test("serviço por atividade: empresa de um segmento não vê o seletor", async ({ page }) => {
+  await offline(page);
+  await page.goto("/admin/services");
+  await expect(page.getByRole("combobox", { name: "Atividade do serviço" })).toHaveCount(0);
+});

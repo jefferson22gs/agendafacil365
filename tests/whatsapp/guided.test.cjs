@@ -361,7 +361,10 @@ test('migração: aditiva, idempotente, RLS e índice por salão+telefone', () =
   assert.match(sql, /ON public\.whatsapp_chatbot_sessions \(salon_id, client_phone\)/);
   assert.match(sql, /ENABLE ROW LEVEL SECURITY/); assert.match(sql, /guided_render_mode IN \('poll', 'buttons', 'hybrid', 'numbered', 'native'\)/);
   // Etapas novas (avaliação, pagamento, e-mail, pacotes): a CHECK mais recente do banco aceita todas.
-  const latest = fs.readFileSync(path.join(root, 'supabase/migrations/20261113000400_bot_packages_client_email.sql'), 'utf8');
+  // A CHECK vigente é a da migration mais recente que a redefine (hoje 20261202003500, com SELECT_SEGMENT).
+  const dir = path.join(root, 'supabase/migrations');
+  const latestFile = fs.readdirSync(dir).filter(f => f.endsWith('.sql') && fs.readFileSync(path.join(dir, f), 'utf8').includes('ADD CONSTRAINT whatsapp_chatbot_sessions_current_step_check')).sort().pop();
+  const latest = fs.readFileSync(path.join(dir, latestFile), 'utf8');
   for (const s of guided.STEPS) assert.ok(latest.includes(`'${s}'`), s);
 });
 
@@ -467,4 +470,33 @@ test('pagamento: escolher Pix gera a cobrança no gateway do salão e manda o co
   assert.equal(d.charge.provider, 'mercadopago'); assert.equal(d.charge.amount_cents, 4500); assert.equal(d.charge.method, 'pix');
   assert.equal(d.chargeUpdate.status, 'failed', 'cobrança que falhou fica registrada como falha');
   r = await send(d, '', 'pay_salon'); assert.match(r.text, /pagamento fica para o dia no salão/); assert.equal(r.session.step, 'IDLE');
+});
+
+test('empresa com duas atividades: pergunta o atendimento antes; só serviços da atividade; V volta para a escolha', async () => {
+  const d = db();
+  const rpc = d.rpc;
+  d.rpc = async (name, args) => {
+    if (name === 'booking_segments') return { data: [{ segment_key: 'salao_beleza', label: 'Salão de beleza' }, { segment_key: 'pet_shop', label: 'Pet shop' }], error: null };
+    if (name === 'services_for_context') return { data: args.p_segment === 'pet_shop' ? [{ id: 'banho', name: 'Banho', price: 60, duration_minutes: 60 }] : [{ id: SVC, name: 'Corte Degradê', price: 45, duration_minutes: 40 }], error: null };
+    return rpc(name, args);
+  };
+  await send(d, 'oi');
+  let r = await send(d, '1');
+  assert.equal(r.session.step, 'SELECT_SEGMENT'); assert.match(r.text, /Para qual atendimento/); assert.match(r.text, /1\. Salão de beleza/); assert.match(r.text, /2\. Pet shop/);
+  r = await send(d, '2');
+  assert.equal(r.session.step, 'SELECT_SERVICE'); assert.equal(r.session.data.flow.segment, 'pet_shop');
+  assert.match(r.text, /1\. Banho/); assert.doesNotMatch(r.text, /Corte/);
+  r = await send(d, 'v');
+  assert.equal(r.session.step, 'SELECT_SEGMENT', 'voltar retorna à escolha da atividade');
+  r = await send(d, '1');
+  assert.match(r.text, /Corte Degradê/); assert.doesNotMatch(r.text, /Banho/);
+});
+
+test('empresa com uma atividade: não pergunta (comportamento de antes)', async () => {
+  const d = db();
+  const rpc = d.rpc;
+  d.rpc = async (name, args) => name === 'booking_segments' ? { data: [{ segment_key: 'barbearia', label: 'Barbearia' }], error: null } : rpc(name, args);
+  await send(d, 'oi');
+  const r = await send(d, '1');
+  assert.equal(r.session.step, 'SELECT_SERVICE');
 });
